@@ -19,11 +19,17 @@
   font-weight: 500;
 }
 
+.requiredAsterisk {
+  color: #dc2626;
+  font-weight: 700;
+}
+
 .languageSelect {
   min-width: 10rem;
 }
 
 .editorFrame {
+  max-height: var(--polyform-code-editor-max-height, none);
   overflow: hidden;
   border: 1px solid var(--app-divider, #cbd5e1);
   border-radius: 0.5rem;
@@ -31,11 +37,14 @@
 
   :global(.cm-editor) {
     min-height: 15rem;
+    max-height: var(--polyform-code-editor-max-height, none);
     font-size: 0.875rem;
   }
 
   :global(.cm-scroller) {
     min-height: 15rem;
+    max-height: var(--polyform-code-editor-max-height, none);
+    overflow-y: auto;
     font-family: var(--ops-font-mono, ui-monospace, monospace);
   }
 

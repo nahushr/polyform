@@ -1,11 +1,11 @@
 import { forwardRef } from "react";
 
-import { type TextFieldProps } from "@/components/material-ui-component-wrappers";
+import { type TextFieldProps } from "../material-ui-component-wrappers";
 import {
   AppAdapterDateFns,
   AppLocalizationProvider,
   AppTimePicker,
-} from "@/components/material-ui-component-wrappers/date-time";
+} from "../material-ui-component-wrappers/date-time";
 
 import styles from "../../styles/FormInput.module.scss";
 import layoutStyles from "./TimePickerInput.module.scss";

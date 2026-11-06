@@ -9,16 +9,16 @@ body button,
 body input,
 body textarea,
 body select,
-body :global(.MuiTypography-root),
-body :global(.MuiButtonBase-root),
-body :global(.MuiInputBase-root),
-body :global(.MuiFormLabel-root) {
+body .MuiTypography-root,
+body .MuiButtonBase-root,
+body .MuiInputBase-root,
+body .MuiFormLabel-root {
   font-family: var(--polyform-font-sans) !important;
 }
 
 code,
 pre,
-:global(.font-mono),
+.font-mono,
 [data-font-family="mono"] {
   font-family: var(--polyform-font-mono) !important;
   font-variant-numeric: tabular-nums;

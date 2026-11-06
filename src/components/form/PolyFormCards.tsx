@@ -45,7 +45,9 @@ export interface PolyFormContentCardProps {
   title: ReactNode;
   subtitle?: ReactNode;
   badge?: ReactNode;
+  headerAction?: ReactNode;
   children: ReactNode;
+  variant?: "default" | "view";
   className?: string;
   testId?: string;
 }
@@ -54,29 +56,48 @@ export const PolyFormContentCard = ({
   title,
   subtitle,
   badge,
+  headerAction,
   children,
+  variant = "default",
   className,
   testId,
 }: Readonly<PolyFormContentCardProps>): JSX.Element => (
   <AppPaper
     component="section"
     elevation={0}
-    className={[styles.card, className].filter(Boolean).join(" ")}
+    className={[
+      styles.card,
+      variant === "view" ? styles.cardView : undefined,
+      className,
+    ].filter(Boolean).join(" ")}
     aria-label={typeof title === "string" ? `${title} permissions` : undefined}
     data-test-id={testId}
   >
     <header className={styles.cardHeader}>
       <div className={styles.cardHeading}>
-        <AppTypography component="h3" className={styles.cardTitle}>
+        <AppTypography
+          component="h3"
+          variant={variant === "view" ? "h6" : undefined}
+          className={styles.cardTitle}
+        >
           {title}
         </AppTypography>
         {subtitle && (
-          <AppTypography component="p" className={styles.cardSubtitle}>
+          <AppTypography
+            component="p"
+            variant={variant === "view" ? "body2" : undefined}
+            className={styles.cardSubtitle}
+          >
             {subtitle}
           </AppTypography>
         )}
       </div>
-      {badge != null && <span className={styles.badge}>{badge}</span>}
+      {(badge != null || headerAction != null) && (
+        <div className={styles.cardHeaderAction}>
+          {badge != null && <span className={styles.badge}>{badge}</span>}
+          {headerAction}
+        </div>
+      )}
     </header>
     <div className={styles.cardBody}>{children}</div>
   </AppPaper>
@@ -141,7 +162,7 @@ export const PolyFormActionRow = ({
 );
 
 export interface PolyFormActionButtonProps extends Omit<ButtonProps, "color"> {
-  appearance?: "primary" | "secondary";
+  appearance?: "primary" | "secondary" | "teal";
 }
 
 export const PolyFormActionButton = ({
@@ -153,7 +174,7 @@ export const PolyFormActionButton = ({
     {...props}
     className={[
       styles.actionButton,
-      styles[`actionButton${appearance === "primary" ? "Primary" : "Secondary"}`],
+      styles[`actionButton${appearance === "primary" ? "Primary" : appearance === "teal" ? "Teal" : "Secondary"}`],
       className,
     ].filter(Boolean).join(" ")}
   />

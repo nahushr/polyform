@@ -1,11 +1,11 @@
 import { forwardRef, useCallback, useMemo } from "react";
 
-import { type TextFieldProps } from "@/components/material-ui-component-wrappers";
+import { type TextFieldProps } from "../material-ui-component-wrappers";
 import {
   AppAdapterDateFns,
   AppDatePicker,
   AppLocalizationProvider,
-} from "@/components/material-ui-component-wrappers/date-time";
+} from "../material-ui-component-wrappers/date-time";
 import { parseDateForInput } from "@/utils/dateTimeHelper";
 
 import styles from "../../styles/FormInput.module.scss";
@@ -32,7 +32,7 @@ export const parseDateValue = (
 ): Date | null => parseDateForInput(val);
 
 /**
- * DatePickerInput - A modern date picker built on @/components/material-ui-component-wrappers/date-time
+ * DatePickerInput - A modern date picker built on ../material-ui-component-wrappers/date-time
  * Supports Date objects and string formats ("YYYY-MM-DD", ISO) seamlessly.
  */
 const DatePickerInput = forwardRef<HTMLDivElement, DatePickerInputProps>(

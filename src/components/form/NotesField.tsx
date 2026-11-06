@@ -7,7 +7,7 @@ import {
   get,
 } from "react-hook-form";
 
-import { AppTextField } from "@/components/material-ui-component-wrappers";
+import { AppTextField } from "../material-ui-component-wrappers";
 
 export interface NotesFieldProps<TFieldValues extends FieldValues = FieldValues> {
   name: Path<TFieldValues>;

@@ -6,12 +6,12 @@ import {
   CloudUpload as CloudUploadIcon,
   Delete as DeleteIcon,
   InsertDriveFile as FileIcon,
-} from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers/icons";
 import {
   AppBox,
   AppIconButton,
   AppTooltip,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import { BodyText, SecondaryFont } from "../fonts";
 import styles from "../../styles/FormInput.module.scss";

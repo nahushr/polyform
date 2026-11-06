@@ -13,7 +13,12 @@ import { TableRow } from "@tiptap/extension-table-row";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Underline } from "@tiptap/extension-underline";
+import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
+import { html as htmlLanguage } from "@codemirror/lang-html";
+import { markdown as markdownLanguage } from "@codemirror/lang-markdown";
+import CodeMirror from "@uiw/react-codemirror";
+import DOMPurify from "dompurify";
 import {
   FontSize,
   MenuButtonAddImage,
@@ -46,15 +51,20 @@ import {
   type RichTextEditorRef,
 } from "mui-tiptap";
 import type React from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   AppBox,
   AppFormHelperText,
   AppInputLabel,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
+
+type RichTextEditorMode = "visual" | "html" | "markdown";
+
+const isHtmlContent = (content: string): boolean =>
+  /^\s*(?:<!doctype\s+html|<!--|<[a-z][\w:-]*(?:\s|\/?>))/i.test(content);
 
 // Component for adding images (needs editor context)
 const ImageButton: React.FC = () => {
@@ -110,6 +120,23 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
   placeholder = "Enter text...",
 }) => {
   const editorRef = useRef<RichTextEditorRef>(null);
+  const hasSyncedValueRef = useRef(false);
+  const lastEmittedValueRef = useRef<string | undefined>();
+  const [mode, setMode] = useState<RichTextEditorMode>("visual");
+  const [htmlSource, setHtmlSource] = useState(value ?? "");
+  const [markdownSource, setMarkdownSource] = useState("");
+  const [markdownDirty, setMarkdownDirty] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState(value ?? "");
+
+  const emitHtml = useCallback((html: string) => {
+    lastEmittedValueRef.current = html;
+    onChange(html);
+  }, [onChange]);
+
+  const sanitizedPreview = useMemo(
+    () => DOMPurify.sanitize(previewHtml, { USE_PROFILES: { html: true } }),
+    [previewHtml],
+  );
 
   // Configure all extensions
   const extensions = useMemo(
@@ -143,6 +170,7 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
       TableRow,
       TableHeader,
       TableCell,
+      Markdown,
       Placeholder.configure({
         placeholder,
       }),
@@ -150,25 +178,122 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
     [placeholder],
   );
 
-  // Sync editor content when value prop changes externally (e.g., form reset or test data)
+  // Keep HTML as the form value. Plain text/Markdown supplied by a caller is
+  // upgraded once so the visual editor always receives equivalent HTML.
   useEffect(() => {
     const editor = editorRef.current?.editor;
-    if (!editor || editor.isDestroyed || value === undefined) {
+    if (!editor || editor.isDestroyed) {
       return;
     }
 
-    const currentContent = editor.getHTML();
-    // Only update if the content is different to avoid unnecessary updates.
-    if (currentContent !== value) {
-      // This is an external form-value synchronization, not a user edit.
-      // Tiptap's default emits an update here, which causes the editor's
-      // normalized fragment to overwrite complete HTML documents (including
-      // <head>/<style> content) when the user switches templates.
-      editor.commands.setContent(value || "", {
-        emitUpdate: false,
-      });
+    const incoming = value ?? "";
+    if (hasSyncedValueRef.current && incoming === lastEmittedValueRef.current) {
+      return;
     }
-  }, [value]);
+
+    hasSyncedValueRef.current = true;
+    const contentType = incoming.trim() && !isHtmlContent(incoming)
+      ? "markdown"
+      : "html";
+    editor.commands.setContent(incoming, {
+      emitUpdate: false,
+      contentType,
+    });
+
+    const html = contentType === "markdown" ? editor.getHTML() : incoming;
+    lastEmittedValueRef.current = incoming;
+    setHtmlSource(html);
+    setMarkdownSource(contentType === "markdown" ? incoming : editor.getMarkdown());
+    setMarkdownDirty(false);
+    setPreviewHtml(html);
+
+    if (contentType === "markdown" && incoming.trim()) {
+      emitHtml(html);
+    }
+  }, [emitHtml, value]);
+
+  const handleModeChange = (nextMode: RichTextEditorMode) => {
+    if (nextMode === mode) return;
+
+    const editor = editorRef.current?.editor;
+    if (!editor || editor.isDestroyed) {
+      setMode(nextMode);
+      return;
+    }
+
+    if (mode === "visual") {
+      const currentHtml = editor.getHTML();
+      setHtmlSource(currentHtml);
+      setPreviewHtml(currentHtml);
+
+      if (nextMode === "markdown") {
+        setMarkdownSource(editor.getMarkdown());
+        setMarkdownDirty(false);
+      }
+    } else if (mode === "html") {
+      editor.commands.setContent(htmlSource, {
+        emitUpdate: false,
+        contentType: "html",
+      });
+      const currentHtml = editor.getHTML();
+      setPreviewHtml(htmlSource);
+
+      if (nextMode === "markdown") {
+        setMarkdownSource(editor.getMarkdown());
+        setMarkdownDirty(false);
+      } else {
+        emitHtml(htmlSource);
+      }
+
+      // Preserve the exact HTML draft until Markdown is actually edited.
+      if (!htmlSource.trim()) setPreviewHtml("");
+      else setPreviewHtml(nextMode === "markdown" ? currentHtml : htmlSource);
+    } else {
+      const currentHtml = editor.getHTML();
+      if (markdownDirty) {
+        setHtmlSource(currentHtml);
+        setPreviewHtml(currentHtml);
+      } else {
+        editor.commands.setContent(htmlSource, {
+          emitUpdate: false,
+          contentType: "html",
+        });
+        setPreviewHtml(htmlSource);
+      }
+
+      if (nextMode === "html") {
+        setHtmlSource(markdownDirty ? currentHtml : htmlSource);
+      } else {
+        emitHtml(markdownDirty ? currentHtml : htmlSource);
+      }
+    }
+
+    setMode(nextMode);
+  };
+
+  const handleSourceChange = (source: string) => {
+    if (mode === "html") {
+      setHtmlSource(source);
+      setPreviewHtml(source);
+      // Keep the HTML exactly as authored. Only the preview is sanitized.
+      emitHtml(source);
+      return;
+    }
+
+    setMarkdownSource(source);
+    setMarkdownDirty(true);
+    const editor = editorRef.current?.editor;
+    if (!editor || editor.isDestroyed) return;
+
+    editor.commands.setContent(source, {
+      emitUpdate: false,
+      contentType: "markdown",
+    });
+    const html = source.trim() ? editor.getHTML() : "";
+    setHtmlSource(html);
+    setPreviewHtml(html);
+    emitHtml(html);
+  };
 
   return (
     <AppBox className={styles["rich-text-editor-wrapper"]}>
@@ -182,22 +307,61 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
       <AppBox
         className={`${styles["rich-text-editor"]} ${error ? styles["rich-text-editor--error"] : ""} ${disabled ? styles["rich-text-editor--disabled"] : ""}`}
       >
-        <RichTextEditor
-          ref={editorRef}
-          extensions={extensions}
-          content={value || ""}
-          onUpdate={({ editor }) => {
-            onChange(editor.getHTML());
-          }}
-          editable={!disabled}
-          className={styles["rich-text-editor-component"]}
-          renderControls={(editor) => {
-            if (!editor || editor.isDestroyed) {
-              return null;
-            }
+        <div className={styles["rich-text-editor-modebar"]}>
+          <div className={styles["rich-text-editor-modebar__controls"]}>
+            <span className={styles["rich-text-editor-modebar__label"]}>EDITING MODE</span>
+            <div
+              className={styles["rich-text-editor-mode-switch"]}
+              role="group"
+              aria-label={`${label} editing mode`}
+            >
+              {([
+                ["visual", "Visual editor"],
+                ["html", "HTML source"],
+                ["markdown", "Markdown"],
+              ] as const).map(([nextMode, title]) => (
+                <button
+                  key={nextMode}
+                  type="button"
+                  className={`${styles["rich-text-editor-mode-switch__button"]} ${mode === nextMode ? styles["rich-text-editor-mode-switch__button--active"] : ""}`}
+                  aria-pressed={mode === nextMode}
+                  disabled={disabled}
+                  onClick={() => handleModeChange(nextMode)}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+          </div>
+          <span className={styles["rich-text-editor-modebar__note"]}>
+            Saved as HTML · switch modes without losing your text
+          </span>
+        </div>
 
-            return (
-              <MenuControlsContainer>
+        <div
+          className={styles["rich-text-editor-visual"]}
+          hidden={mode !== "visual"}
+          aria-hidden={mode !== "visual"}
+        >
+          <RichTextEditor
+            ref={editorRef}
+            extensions={extensions}
+            content={isHtmlContent(value ?? "") ? value ?? "" : ""}
+            onUpdate={({ editor }) => {
+              const html = editor.getHTML();
+              setHtmlSource(html);
+              setPreviewHtml(html);
+              emitHtml(html);
+            }}
+            editable={!disabled}
+            className={styles["rich-text-editor-component"]}
+            renderControls={(editor) => {
+              if (!editor || editor.isDestroyed) {
+                return null;
+              }
+
+              return (
+                <MenuControlsContainer>
                 {/* Headings and Font Controls */}
                 <MenuSelectHeading />
                 <MenuSelectFontFamily
@@ -327,10 +491,76 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
                 {/* Undo/Redo */}
                 <MenuButtonUndo />
                 <MenuButtonRedo />
-              </MenuControlsContainer>
-            );
-          }}
-        />
+                </MenuControlsContainer>
+              );
+            }}
+          />
+        </div>
+
+        {mode !== "visual" && (
+          <div className={styles["rich-text-editor-source"]}>
+            <div className={styles["rich-text-editor-source__header"]}>
+              <div>
+                <span className={styles["rich-text-editor-source__eyebrow"]}>
+                  {mode === "html" ? "HTML SOURCE" : "MARKDOWN SOURCE"}
+                </span>
+                <span className={styles["rich-text-editor-source__hint"]}>
+                  {mode === "html"
+                    ? "Write HTML directly. The preview updates as you type."
+                    : "Write Markdown. It converts to HTML as you type."}
+                </span>
+              </div>
+              <span className={styles["rich-text-editor-source__format"]}>FORMATS TO HTML</span>
+            </div>
+
+            <div className={styles["rich-text-editor-source__panels"]}>
+              <section className={styles["rich-text-editor-source__panel"]}>
+                <div className={styles["rich-text-editor-source__panel-title"]}>
+                  <span>Source</span>
+                  <span>{mode === "html" ? "HTML" : "Markdown"}</span>
+                </div>
+                <div className={styles["rich-text-editor-code-frame"]}>
+                  <CodeMirror
+                    value={mode === "html" ? htmlSource : markdownSource}
+                    onChange={handleSourceChange}
+                    extensions={[
+                      mode === "html" ? htmlLanguage() : markdownLanguage(),
+                    ]}
+                    editable={!disabled}
+                    className={styles["rich-text-editor-code"]}
+                    aria-label={`${label} ${mode} source`}
+                    basicSetup={{
+                      lineNumbers: true,
+                      foldGutter: true,
+                      highlightActiveLine: true,
+                      bracketMatching: true,
+                      closeBrackets: true,
+                    }}
+                  />
+                </div>
+              </section>
+
+              <section className={styles["rich-text-editor-source__panel"]}>
+                <div className={styles["rich-text-editor-source__panel-title"]}>
+                  <span>Live preview</span>
+                  <span className={styles["rich-text-editor-source__safe-label"]}>
+                    Safe render
+                  </span>
+                </div>
+                <div className={styles["rich-text-editor-preview"]}>
+                  {sanitizedPreview ? (
+                    <div dangerouslySetInnerHTML={{ __html: sanitizedPreview }} />
+                  ) : (
+                    <div className={styles["rich-text-editor-preview__empty"]}>
+                      <span aria-hidden="true">✦</span>
+                      <span>Your rendered content will appear here</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </div>
+          </div>
+        )}
       </AppBox>
       {helperText && (
         <AppFormHelperText

@@ -4,7 +4,7 @@ import {
   AppCheckbox,
   AppChip,
   AppTextField,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import type { FieldOption } from "../form/PolyForm";
 import formStyles from "../../styles/FormInput.module.scss";

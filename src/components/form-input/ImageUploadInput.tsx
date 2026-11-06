@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import ImageSlotsUpload from "./ImageSlotsUpload";
 
 interface ImageUploadInputProps {
@@ -8,6 +10,7 @@ interface ImageUploadInputProps {
   required?: boolean;
   accept?: string;
   maxSizeMB?: number;
+  uploadAction?: ReactNode;
 }
 
 /**
@@ -21,6 +24,7 @@ const ImageUploadInput = ({
   required = false,
   accept = "image/*",
   maxSizeMB = 5,
+  uploadAction,
 }: ImageUploadInputProps): JSX.Element => {
   return (
     <ImageSlotsUpload
@@ -31,6 +35,7 @@ const ImageUploadInput = ({
       showHeader={false}
       maxSizeMB={maxSizeMB}
       accept={accept}
+      uploadAction={uploadAction}
     />
   );
 };

@@ -7,12 +7,12 @@ import {
   AppIconButton,
   AppTooltip,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 import {
   CloudUpload as CloudUploadIcon,
   Delete as DeleteIcon,
   InsertDriveFile as FileIcon,
-} from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers/icons";
 
 import styles from "./MultipleFileUploadInput.module.scss";
 

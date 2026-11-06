@@ -29,10 +29,11 @@ import {
   AppPaper,
   AppSwitch,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import { FieldType } from "../../constants/appConstants";
 import type { CurrencyOption } from "../../constants/currency";
+import { RequiredAsterisk } from "../fonts";
 import type { AddressFormControllerProps } from "./AddressFormController";
 import { isRecord } from "../../utils/typeGuards";
 import {
@@ -77,6 +78,8 @@ import styles from "./PolyForm.module.scss";
 import PolyFormView from "./PolyFormView";
 import { registerPolyFormFillHandler } from "./testFillRegistry";
 import { fillPolyFormTestData } from "./testFillData";
+import RichTextEditorComponent from "./RichTextEditor";
+import FormCurrencyNumberInput from "./FormCurrencyNumberInput";
 
 const LazyAddressFormController = lazy(
   () => import("./AddressFormController"),
@@ -98,7 +101,10 @@ export const AddressFormController = <TFieldValues extends FieldValues>(
   </Suspense>
 );
 
-export const RichTextEditor = lazy(() => import("./RichTextEditor"));
+// Keep the editor in PolyForm's main module. The split editor chunk can remain
+// behind Suspense in the Admin app's optimized local-package build, leaving a
+// blank loading placeholder in product forms.
+export const RichTextEditor = RichTextEditorComponent;
 const LazyCodeEditorInput = lazy(() => import("../form-input/CodeEditorInput"));
 
 export { FieldType };
@@ -110,6 +116,8 @@ export type { LazyFetchFunction, LazyOption };
 export interface FieldOption {
   value: string | number;
   label: string;
+  /** Optional swatch shown beside the option in searchable dropdowns. */
+  color?: string;
 }
 
 /**
@@ -123,6 +131,8 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   variant?: "outlined" | "filled" | "standard";
   required?: boolean;
   disabled?: boolean;
+  /** Reduce the vertical grid gutter for compact controls such as a single switch. */
+  compact?: boolean;
   gridSize?: {
     xs: number;
     sm: number;
@@ -150,8 +160,13 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   maxFiles?: number;
   accept?: string;
   onImageChange?: (value: string) => void;
+  /** Optional action rendered beside the add button in an image upload field. */
+  uploadAction?: ReactNode;
   // For syntax-highlighted source fields
   codeLanguage?: CodeLanguage;
+  showLanguageSelector?: boolean;
+  /** Pretty-print HTML supplied to a code field when it loads or is reset. */
+  formatHtmlOnLoad?: boolean;
   // For address fields
   states?: string[];
   cities?: string[];
@@ -171,6 +186,8 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   sliderMarks?: boolean | SliderMark[];
   sliderValueLabelDisplay?: "auto" | "on" | "off";
   sliderUnit?: string;
+  /** Optional unit suffix (e.g. " cm", " kg", " items") displayed in view mode for numeric fields. */
+  unit?: string;
   // For rating fields
   ratingMax?: number;
   ratingPrecision?: number;
@@ -215,12 +232,37 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   testValue?: () => unknown;
 }
 
+/** A custom React element placed in the same responsive grid as form fields. */
+export interface CustomFormItemConfig {
+  type: FieldType.Custom;
+  id: string;
+  component: ReactNode;
+  gridSize?: {
+    xs: number;
+    sm: number;
+  };
+  className?: string;
+}
+
+export type PolyFormSectionItem<
+  TFieldValues extends FieldValues = FieldValues,
+> = FieldConfig<TFieldValues> | CustomFormItemConfig;
+
+export const isCustomFormItemConfig = <
+  TFieldValues extends FieldValues,
+>(item: PolyFormSectionItem<TFieldValues>): item is CustomFormItemConfig =>
+  item.type === FieldType.Custom;
+
 /**
  * Configuration for a form section
  */
 export interface SectionConfig<TFieldValues extends FieldValues = FieldValues> {
   title?: string;
-  fields: Array<FieldConfig<TFieldValues>>;
+  /** Mark a titled section as required using PolyForm's standard asterisk. */
+  required?: boolean;
+  /** Omit the default horizontal rule and spacing below the section title. */
+  hideDivider?: boolean;
+  fields: Array<PolyFormSectionItem<TFieldValues>>;
   customContent?: ReactNode;
   headerAction?: ReactNode;
   afterContent?: ReactNode;
@@ -233,6 +275,10 @@ export interface SectionConfig<TFieldValues extends FieldValues = FieldValues> {
 export interface FormCardConfig<TFieldValues extends FieldValues = FieldValues> {
   /** Stable identifier used as the React key when card content is duplicated. */
   id?: string;
+  /** Use when the card's fields are composed inside another design-system card. */
+  appearance?: "default" | "embedded";
+  /** Compact padding for cards containing full-width grids or other cards. */
+  spacing?: "default" | "compact";
   header?: ReactNode;
   subtitle?: ReactNode;
   sections: Array<SectionConfig<TFieldValues>>;
@@ -339,6 +385,7 @@ export const PolyForm = <
     return registerPolyFormFillHandler(root, () =>
       fillPolyFormTestData({
         cards,
+        values,
         setValue: formSetValue,
         trigger: formTrigger,
         disabled,
@@ -348,7 +395,7 @@ export const PolyForm = <
         },
       }),
     );
-  }, [cards, disabled, formSetValue, formTrigger, isView]);
+  }, [cards, disabled, formSetValue, formTrigger, isView, values]);
 
   if (!isView && !control) {
     throw new Error("PolyForm requires React Hook Form's control prop in edit mode.");
@@ -372,7 +419,26 @@ export const PolyForm = <
 
   const formControl = control as Control<TFieldValues>;
 
-  const renderField = (fieldConfig: FieldConfig<TFieldValues>): JSX.Element => {
+  const renderField = (fieldConfig: PolyFormSectionItem<TFieldValues>): JSX.Element => {
+    if (isCustomFormItemConfig(fieldConfig)) {
+      const gridSize = fieldConfig.gridSize ?? { xs: 12, sm: 12 };
+      return (
+        <AppGrid
+          item
+          xs={gridSize.xs}
+          sm={gridSize.sm}
+          key={fieldConfig.id}
+          className={joinClassNames(
+            styles["field-grid-item"],
+            classNames.fieldGridItem,
+            fieldConfig.className,
+          )}
+        >
+          {fieldConfig.component}
+        </AppGrid>
+      );
+    }
+
     const {
       name,
       label = "",
@@ -380,6 +446,7 @@ export const PolyForm = <
       variant = "filled",
       required = false,
       disabled: fieldDisabled = false,
+      compact = false,
       gridSize = {
         xs: 12,
         sm: 6,
@@ -388,6 +455,7 @@ export const PolyForm = <
       leadLabelOptions = [],
       row = false,
       currencyOptions,
+      currencyFieldName,
       sortOptions = false,
       maxHeight = undefined,
       fetchOptions,
@@ -401,7 +469,10 @@ export const PolyForm = <
       maxFiles = 10,
       accept,
       onImageChange,
+      uploadAction,
       codeLanguage,
+      showLanguageSelector = true,
+      formatHtmlOnLoad = false,
       states = [],
       cities = [],
       allowedCountries,
@@ -499,6 +570,7 @@ export const PolyForm = <
         key={name as string}
         className={joinClassNames(
           styles["field-grid-item"],
+          compact ? styles["compact-field-grid-item"] : undefined,
           classNames.fieldGridItem,
         )}
       >
@@ -756,6 +828,8 @@ export const PolyForm = <
                       label={label}
                       required={required}
                       maxSizeMB={maxSizeMB}
+                      accept={accept}
+                      uploadAction={uploadAction}
                     />
                   );
                   }
@@ -815,6 +889,8 @@ export const PolyForm = <
                         error={!!fieldError}
                         helperText={fieldError?.message}
                         language={codeLanguage}
+                        showLanguageSelector={showLanguageSelector}
+                        formatHtmlOnLoad={formatHtmlOnLoad}
                         placeholder={placeholder}
                       />
                     </Suspense>
@@ -1061,7 +1137,12 @@ export const PolyForm = <
                             color="primary"
                           />
                         }
-                        label={switchLabel || label}
+                        label={
+                          <>
+                            {switchLabel || label}
+                            {required && <RequiredAsterisk />}
+                          </>
+                        }
                         labelPlacement={switchLabelPlacement}
                       />
                     </AppBox>
@@ -1071,20 +1152,16 @@ export const PolyForm = <
                   // RichText field (rich text editor)
                   case FieldType.RichText: {
                   return (
-                    <Suspense
-                      fallback={<AppBox className={styles["field-loading"]} role="status" />}
-                    >
-                      <RichTextEditor
-                        label={label}
-                        value={(fieldProps.value as string) ?? ""}
-                        onChange={fieldProps.onChange}
-                        disabled={isFieldDisabled}
-                        error={!!fieldError}
-                        helperText={fieldError?.message}
-                        placeholder={placeholder}
-                        required={required}
-                      />
-                    </Suspense>
+                    <RichTextEditor
+                      label={label}
+                      value={(fieldProps.value as string) ?? ""}
+                      onChange={fieldProps.onChange}
+                      disabled={isFieldDisabled}
+                      error={!!fieldError}
+                      helperText={fieldError?.message}
+                      placeholder={placeholder}
+                      required={required}
+                    />
                   );
                   }
 
@@ -1114,6 +1191,28 @@ export const PolyForm = <
                       (fieldProps.value === 0 || fieldProps.value == null)
                       ? ""
                       : fieldProps.value ?? "";
+                    if (isNumberField && currencyFieldName) {
+                      return (
+                        <FormCurrencyNumberInput
+                          {...fieldProps}
+                          control={formControl}
+                          currencyFieldName={currencyFieldName}
+                          currencyOptions={currencyOptions}
+                          value={displayValue}
+                          onChange={(event) => {
+                            const value = Number(event.target.value);
+                            fieldProps.onChange(Number.isFinite(value) ? value : 0);
+                          }}
+                          variant={variant}
+                          label={label}
+                          required={required}
+                          disabled={isFieldDisabled}
+                          error={!!fieldError}
+                          helperText={fieldError?.message}
+                          placeholder={placeholder}
+                        />
+                      );
+                    }
                     return (
                   <TextFieldInput
                     {...fieldProps}
@@ -1164,10 +1263,16 @@ export const PolyForm = <
         <AppPaper
           component="section"
           key={card.id ?? card.sections
-            .flatMap((section) => section.fields.map((field) => String(field.name)))
+            .flatMap((section) => section.fields.map((field) =>
+              isCustomFormItemConfig(field) ? `custom:${field.id}` : String(field.name),
+            ))
             .join("|")}
           className={joinClassNames(
             styles["form-card"],
+            card.appearance === "embedded"
+              ? styles["form-card-embedded"]
+              : undefined,
+            card.spacing === "compact" ? styles["form-card-compact"] : undefined,
             classNames.card,
             card.className,
           )}
@@ -1253,23 +1358,28 @@ export const PolyForm = <
                       )}
                     >
                       {section.title}
+                      {section.required && <RequiredAsterisk />}
                     </AppTypography>
                     {section.headerAction}
                   </AppBox>
-                  <AppDivider
-                    className={joinClassNames(
-                      styles.divider,
-                      classNames.divider,
-                      section.dividerClassName,
-                    )}
-                  />
-                  <AppBox
-                    className={joinClassNames(
-                      styles["divider-spacer"],
-                      classNames.dividerSpacer,
-                      section.dividerSpacerClassName,
-                    )}
-                  />
+                  {!section.hideDivider && (
+                    <>
+                      <AppDivider
+                        className={joinClassNames(
+                          styles.divider,
+                          classNames.divider,
+                          section.dividerClassName,
+                        )}
+                      />
+                      <AppBox
+                        className={joinClassNames(
+                          styles["divider-spacer"],
+                          classNames.dividerSpacer,
+                          section.dividerSpacerClassName,
+                        )}
+                      />
+                    </>
+                  )}
                 </>
               )}
 

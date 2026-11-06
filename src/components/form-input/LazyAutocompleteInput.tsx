@@ -15,7 +15,7 @@ import {
   AppTextField,
   type AutocompleteProps,
   type AutocompleteRenderInputParams,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import { SecondaryFont } from "../fonts";
 import styles from "../../styles/FormInput.module.scss";

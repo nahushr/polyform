@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { format as formatDate, isValid } from "date-fns";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { get } from "react-hook-form";
 
 import { FieldType } from "../../constants/appConstants";
@@ -63,14 +63,17 @@ const flagForCountry = (countryCode?: string): string => {
     .join("");
 };
 
-const countryFlag = (country?: string): string => {
+const normalizedCountryCode = (country?: string): CountryCode | undefined => {
   const normalized = country?.trim();
-  if (!normalized) return "";
+  if (!normalized) return undefined;
   const code = /^[a-z]{2}$/i.test(normalized)
     ? normalized.toUpperCase()
-    : getCountryCode(normalized);
-  return flagForCountry(code);
+    : getCountryCode(normalized)?.toUpperCase();
+  return code && /^[A-Z]{2}$/.test(code) ? code as CountryCode : undefined;
 };
+
+const countryFlag = (country?: string): string =>
+  flagForCountry(normalizedCountryCode(country));
 
 const matchOption = (
   value: unknown,
@@ -107,14 +110,72 @@ const formatBytes = (size: number): string => {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const PhoneValue = ({ value }: { value: unknown }) => {
-  const phone = parsePhoneNumberFromString(String(value), "US");
+const formatMaskedPhone = (phone: NonNullable<ReturnType<typeof parsePhoneNumberFromString>>): string => {
+  const international = phone.formatInternational();
+  const callingCode = `+${phone.countryCallingCode}`;
+  const nationalPart = international.startsWith(callingCode)
+    ? international.slice(callingCode.length)
+    : "";
+  const groups = nationalPart.match(/\d+/g) ?? [];
+  const extension = phone.ext ? ` ext. ${phone.ext}` : "";
+  if (!groups.length) return `${international}${extension}`;
+
+  const maskedNational = `(${groups[0]})${groups.length > 1 ? ` ${groups.slice(1).join("-")}` : ""}`;
+  return `${callingCode} ${maskedNational}${extension}`;
+};
+
+const PhoneValue = ({
+  value,
+  defaultCountry = "US",
+}: {
+  value: unknown;
+  defaultCountry?: CountryCode;
+}) => {
+  const rawValue = asString(value);
+  const phone = parsePhoneNumberFromString(rawValue, defaultCountry);
+  const telephone = phone?.number ?? rawValue.replace(/[^\d+]/g, "");
+  const display = phone ? formatMaskedPhone(phone) : rawValue;
+  const flagCountry = phone?.country
+    ?? (phone?.countryCallingCode === "1" ? defaultCountry : undefined);
   return (
-    <span className={styles["phone-value"]}>
-      {phone?.country && <span className={styles.flag}>{flagForCountry(phone.country)}</span>}
-      <span>{phone?.formatInternational() ?? asString(value)}</span>
-    </span>
+    <a className={styles["contact-link"]} href={telephone ? `tel:${telephone}` : undefined}>
+      {flagCountry && <span className={styles.flag}>{flagForCountry(flagCountry)}</span>}
+      <span>{display}</span>
+    </a>
   );
+};
+
+const EmailValue = ({ value }: { value: unknown }) => {
+  const email = asString(value);
+  return <a className={styles["contact-link"]} href={`mailto:${email}`}>{email}</a>;
+};
+
+const WebsiteValue = ({ value }: { value: unknown }) => {
+  const website = asString(value);
+  const href = /^https?:\/\//i.test(website) ? website : `https://${website}`;
+  try {
+    const parsedUrl = new URL(href);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") return website;
+    return (
+      <a
+        className={styles["contact-link"]}
+        href={parsedUrl.href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {website}
+      </a>
+    );
+  } catch {
+    return website;
+  }
+};
+
+const renderContactValue = (label: string, value: string): ReactNode => {
+  if (/e-?mail/i.test(label)) return <EmailValue value={value} />;
+  if (/phone|telephone|mobile|fax/i.test(label)) return <PhoneValue value={value} />;
+  if (/website|web site|\burl\b/i.test(label)) return <WebsiteValue value={value} />;
+  return value;
 };
 
 const cleanRichText = (value: string): string =>
@@ -185,7 +246,7 @@ const renderNumberValues = <TFieldValues extends DataRecord>(
   value: unknown,
   values?: TFieldValues,
 ): ReactNode => {
-  const unit = field.sliderUnit ?? "";
+  const unit = field.unit ?? field.sliderUnit ?? "";
   const currencyCode = field.currencyFieldName && values
     ? String(get(values, field.currencyFieldName) ?? "")
     : "";
@@ -295,7 +356,8 @@ const renderAddress = (value: unknown): ReactNode => {
     .map(asString)
     .filter(Boolean);
   const locality = [address.city, address.state].map(asString).filter(Boolean).join(", ");
-  const regionLine = [locality, asString(address.postalCode)].filter(Boolean).join("  ·  ");
+  const postalCode = asString(address.postalCode ?? address.zipCode);
+  const regionLine = [locality, postalCode].filter(Boolean).join("  ·  ");
   const country = asString(address.country);
   const addressType = asString(address.addressType);
   const additional: Array<[string, unknown]> = [
@@ -319,7 +381,11 @@ const renderAddress = (value: unknown): ReactNode => {
           {additional.map(([title, item]) => (
             <span key={title}>
               <small>{title}</small>
-              {title === "Phone" ? <PhoneValue value={item} /> : asString(item)}
+              {title === "Phone"
+                ? <PhoneValue value={item} defaultCountry={normalizedCountryCode(country) ?? "US"} />
+                : title === "Email"
+                  ? <EmailValue value={item} />
+                  : asString(item)}
             </span>
           ))}
         </div>
@@ -389,7 +455,7 @@ const renderMetadata = <TFieldValues extends DataRecord>(
         const entryValue = isSelect ? resolve(entry.value, candidates) : asString(entry.value);
         return (
           <div className={styles["metadata-row"]} key={`${key}-${index}`}>
-            <strong>{key}</strong><span>{entryValue}</span>
+            <strong>{key}</strong><span>{renderContactValue(key, entryValue)}</span>
           </div>
         );
       })}
@@ -433,6 +499,8 @@ const renderReadOnlyContent = <TFieldValues extends DataRecord>(
 
   switch (type) {
     case FieldType.Phone: return <PhoneValue value={value} />;
+    case FieldType.Email: return <EmailValue value={value} />;
+    case FieldType.Url: return <WebsiteValue value={value} />;
     case FieldType.Password: return <span className={styles["masked-value"]}>••••••••</span>;
     case FieldType.Currency: {
       const currency = findCurrencyOption(String(value), field.currencyOptions);

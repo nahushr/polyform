@@ -6,8 +6,8 @@ import {
   AppFormHelperText,
   AppIconButton,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
-import { Delete as DeleteIcon } from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers";
+import { Delete as DeleteIcon } from "../material-ui-component-wrappers/icons";
 
 import TextFieldInput from "./TextFieldInput";
 import styles from "./KeyValueInput.module.scss";

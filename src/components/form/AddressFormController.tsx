@@ -13,7 +13,7 @@ import {
   get,
 } from "react-hook-form";
 
-import { AppGrid } from "@/components/material-ui-component-wrappers";
+import { AppGrid } from "../material-ui-component-wrappers";
 
 import { ADDRESS_TYPES_ARRAY } from "../../constants/appConstants";
 import {
@@ -288,7 +288,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: countryFieldPath,
         label: "Country",
-        type: FieldType.Autocomplete as FieldType,
+        type: FieldType.Autocomplete,
         required: true,
         disabled,
         gridSize: {
@@ -302,7 +302,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: toAddressPath(name, "addressType"),
         label: "Address Type",
-        type: FieldType.Select as FieldType,
+        type: FieldType.Select,
         required: true,
         disabled,
         gridSize: {
@@ -315,7 +315,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: stateFieldPath,
         label: "State",
-        type: FieldType.Autocomplete as FieldType,
+        type: FieldType.Autocomplete,
         required: true,
         disabled: isStateDisabled,
         gridSize: {
@@ -329,7 +329,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: cityFieldPath,
         label: "City",
-        type: FieldType.Autocomplete as FieldType,
+        type: FieldType.Autocomplete,
         required: true,
         disabled: isCityDisabled,
         gridSize: {
@@ -344,7 +344,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: toAddressPath(name, "nameOnAddress"),
         label: "Name on Address",
-        type: FieldType.Text as FieldType,
+        type: FieldType.Text,
         disabled,
         gridSize: {
           xs: 12,
@@ -355,7 +355,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: toAddressPath(name, "emailOnAddress"),
         label: "Email on Address",
-        type: FieldType.Email as FieldType,
+        type: FieldType.Email,
         disabled,
         gridSize: {
           xs: 12,
@@ -366,7 +366,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       {
         name: toAddressPath(name, "phoneOnAddress"),
         label: "Phone on Address",
-        type: FieldType.Phone as FieldType,
+        type: FieldType.Phone,
         disabled,
         gridSize: {
           xs: 12,

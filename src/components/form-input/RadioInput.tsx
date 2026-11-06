@@ -1,12 +1,11 @@
 import { forwardRef } from "react";
+import type { RadioGroupProps, RadioProps } from "@mui/material";
 
 import {
   AppFormControlLabel,
   AppRadio,
   AppRadioGroup,
-  type RadioGroupProps,
-  type RadioProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
 

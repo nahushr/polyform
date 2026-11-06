@@ -1,0 +1,21 @@
+.pagination-component {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-top: 32px;
+  padding-bottom: 16px;
+  padding-left: 8px;
+  padding-right: 8px;
+  box-sizing: border-box;
+
+  &__count {
+    flex-shrink: 0;
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+

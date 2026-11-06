@@ -1,0 +1,16 @@
+.floating-test-data-fab {
+  position: fixed;
+  right: 168px;
+  bottom: 24px;
+  z-index: 1200;
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%) !important;
+  transition: all 0.3s ease-in-out !important;
+
+  &:hover {
+    background-color: #1565c0 !important;
+    transform: scale(1.05);
+  }
+}
+

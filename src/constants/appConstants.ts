@@ -1,6 +1,7 @@
 export enum FieldType {
   Text = "text",
   Email = "email",
+  Url = "url",
   Phone = "phone",
   Password = "password",
   Number = "number",
@@ -33,6 +34,7 @@ export enum FieldType {
   Color = "color",
   KeyValue = "key-value",
   KeyValueSelect = "key-value-select",
+  Custom = "custom",
 }
 
 export const ADDRESS_TYPES_ARRAY = [

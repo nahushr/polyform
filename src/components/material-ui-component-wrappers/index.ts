@@ -18,6 +18,8 @@ export {
   ListItemText as AppListItemText,
   MenuItem as AppMenuItem,
   Paper as AppPaper,
+  Pagination as AppPagination,
+  PaginationItem as AppPaginationItem,
   Popover as AppPopover,
   Radio as AppRadio,
   RadioGroup as AppRadioGroup,
@@ -39,6 +41,8 @@ export {
 } from "@simplishelf/opscards";
 
 export type { AutocompleteProps, AutocompleteRenderInputParams } from "@mui/material/Autocomplete";
+export type { PaginationProps } from "@mui/material/Pagination";
+export type { PaginationItemProps } from "@mui/material/PaginationItem";
 export type { RadioGroupProps } from "@mui/material/RadioGroup";
 export type { RadioProps } from "@mui/material/Radio";
 export type { TextFieldProps } from "@mui/material/TextField";

@@ -6,6 +6,7 @@ const packageRoot = fileURLToPath(new URL(".", import.meta.url));
 const externalPackages = [
   "react",
   "react-dom",
+  "react-native",
   "react-hook-form",
   "@mui/material",
   "@mui/icons-material",
@@ -22,6 +23,7 @@ const externalPackages = [
   "react-imask",
   "react-toastify",
   "@simplishelf/opscards",
+  "@simplishelf/threadcraft",
 ];
 
 export default defineConfig({
@@ -33,9 +35,15 @@ export default defineConfig({
   },
   build: {
     lib: {
-      entry: `${packageRoot}src/index.ts`,
+      entry: {
+        polyform: `${packageRoot}src/index.ts`,
+        buttons: `${packageRoot}src/components/buttons/index.ts`,
+        mui: `${packageRoot}src/components/admin-ui/mui.ts`,
+        icons: `${packageRoot}src/components/admin-ui/icons.ts`,
+        storefront: `${packageRoot}src/storefront/index.ts`,
+      },
       formats: ["es"],
-      fileName: "polyform",
+      fileName: (_format, entryName) => entryName === "polyform" ? "polyform.js" : `${entryName}.js`,
       cssFileName: "style",
     },
     rollupOptions: {

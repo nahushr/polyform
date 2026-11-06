@@ -5,6 +5,8 @@ import type {
   UseFormSetValue,
   UseFormTrigger,
 } from "react-hook-form";
+import { format } from "date-fns";
+import { get } from "react-hook-form";
 
 import { FieldType } from "../../constants/appConstants";
 import type { CurrencyOption } from "../../constants/currency";
@@ -14,6 +16,7 @@ import type {
   FormCardConfig,
   FieldOption,
 } from "./PolyForm";
+import { isCustomFormItemConfig } from "./PolyForm";
 import type { PolyFormTestFillResult } from "./testFillRegistry";
 
 const SKIP = Symbol("skip-test-value");
@@ -65,6 +68,7 @@ const getTextValue = (
   if (["firstname", "givenname"].includes(key)) return identity.firstName;
   if (["lastname", "familyname", "surname"].includes(key)) return identity.lastName;
   if (["email", "loginname", "username"].includes(key)) return email;
+  if (["promocode", "couponcode"].includes(key)) return `DEMO${identity.suffix}`;
   if (["phone", "fax", "phoneonaddress"].includes(key)) return "+14155552671";
   if (["website", "url"].includes(key)) return "https://example.com";
   if (["company", "organization"].includes(key)) return sample(companies) ?? companies[0];
@@ -81,7 +85,11 @@ const getTextValue = (
   if (["nameonaddress"].includes(key)) return `${identity.firstName} ${identity.lastName}`;
   if (["emailonaddress"].includes(key)) return email;
 
-  return field.placeholder?.trim() || `Sample ${field.label || key}`;
+  // Placeholders are instructions for the user, not valid sample values. Using
+  // them as data can leave required fields containing example text (for example,
+  // "e.g., Sales Team, Marketing Department") and make the generated form
+  // impossible to submit reliably.
+  return `Demo ${field.label || key} ${identity.suffix}`;
 };
 
 const pickOption = (options: readonly FieldOption[]): FieldOption | undefined =>
@@ -295,8 +303,12 @@ const getDateTestValue = (
   type: FieldType,
   field: FieldConfig<FieldValues>,
   today: Date,
+  currentValue: unknown,
 ): unknown => {
-  if (type === FieldType.Date) return fitDate(addDays(today, 1), field.minDate, field.maxDate);
+  if (type === FieldType.Date) {
+    const value = fitDate(addDays(today, 1), field.minDate, field.maxDate);
+    return typeof currentValue === "string" ? format(value, "yyyy-MM-dd") : value;
+  }
   if (type === FieldType.DateRange) {
     const start = fitDate(addDays(today, 1), field.minDate, field.maxDate);
     const end = fitDate(addDays(start, 4), field.minDate, field.maxDate);
@@ -372,6 +384,7 @@ const getSafeAddressTestValue = async (
 const getTestValue = async (
   field: FieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
+  currentValue: unknown,
 ): Promise<unknown> => {
   const type = field.type ?? FieldType.Text;
   const today = new Date();
@@ -383,6 +396,7 @@ const getTestValue = async (
   switch (type) {
     case FieldType.Text:
     case FieldType.Email:
+    case FieldType.Url:
     case FieldType.Phone:
     case FieldType.Password:
     case FieldType.Number:
@@ -395,7 +409,7 @@ const getTestValue = async (
     case FieldType.DateRange:
     case FieldType.Time:
     case FieldType.DateTime:
-      return getDateTestValue(type, field, today);
+      return getDateTestValue(type, field, today, currentValue);
     case FieldType.Select:
     case FieldType.Autocomplete:
     case FieldType.RadioGroup: {
@@ -450,6 +464,7 @@ const getTestValue = async (
 
 export interface FillPolyFormTestDataOptions<TFieldValues extends FieldValues> {
   cards: Array<FormCardConfig<TFieldValues>>;
+  values?: TFieldValues;
   setValue?: UseFormSetValue<TFieldValues>;
   trigger?: UseFormTrigger<TFieldValues>;
   disabled?: boolean;
@@ -461,6 +476,7 @@ export const fillPolyFormTestData = async <
   TFieldValues extends FieldValues,
 >({
   cards,
+  values,
   setValue,
   trigger,
   disabled = false,
@@ -468,7 +484,12 @@ export const fillPolyFormTestData = async <
   onLazyOption,
 }: FillPolyFormTestDataOptions<TFieldValues>): Promise<PolyFormTestFillResult> => {
   const fields = cards.flatMap((card) =>
-    card.sections.flatMap((section) => section.fields),
+    card.sections.flatMap((section) =>
+      section.fields.filter(
+        (field): field is FieldConfig<TFieldValues> =>
+          !isCustomFormItemConfig(field),
+      ),
+    ),
   );
   if (
     fields.length > 0 &&
@@ -489,6 +510,7 @@ export const fillPolyFormTestData = async <
       value: await getTestValue(
         field as unknown as FieldConfig<FieldValues>,
         identity,
+        get(values, field.name),
       ),
     })),
   );

@@ -1,0 +1,19 @@
+@mixin title {
+  margin: 0;
+  color: #0e7490;
+  font-family: var(--polyform-font-sans, var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif));
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+@mixin subtitle {
+  margin: 0;
+  color: #527481;
+  font-family: var(--polyform-font-sans, var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif));
+  font-size: 0.8125rem;
+  font-weight: 450;
+  letter-spacing: 0.005em;
+  line-height: 1.5;
+}

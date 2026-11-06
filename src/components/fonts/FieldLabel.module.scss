@@ -1,0 +1,13 @@
+.fieldLabel:global(.MuiTypography-root) {
+  display: block;
+  box-sizing: border-box;
+  min-height: 24px;
+  overflow: visible;
+  margin-bottom: 8px;
+  padding-block: 2px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}

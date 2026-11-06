@@ -10,7 +10,7 @@ import {
 import {
   ArrowDropDown as ArrowDropDownIcon,
   Search as SearchIcon,
-} from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers/icons";
 import {
   AppBox,
   AppButtonBase,
@@ -22,7 +22,7 @@ import {
   AppTextField,
   AppTypography,
   type TextFieldProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 import {
   getCountries,
   getCountryCallingCode,

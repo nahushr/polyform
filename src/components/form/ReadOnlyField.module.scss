@@ -51,6 +51,27 @@
   flex-wrap: wrap;
 }
 
+.contact-link {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.45rem;
+  color: #0284c7;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #7dd3fc;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+
+  &:hover {
+    color: #0369a1;
+    text-decoration-color: #0284c7;
+  }
+}
+
 .flag {
   display: inline-grid;
   width: 1.5rem;

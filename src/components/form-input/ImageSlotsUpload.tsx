@@ -1,11 +1,12 @@
 import { useCallback, useId } from "react";
+import type { ReactNode } from "react";
 
 import { toast } from "react-toastify";
 
-import AddPhotoAlternateIcon from "@/components/material-ui-component-wrappers/icons/AddPhotoAlternate";
-import CancelOutlinedIcon from "@/components/material-ui-component-wrappers/icons/CancelOutlined";
-import CloudUploadIcon from "@/components/material-ui-component-wrappers/icons/CloudUpload";
-import ImageOutlinedIcon from "@/components/material-ui-component-wrappers/icons/ImageOutlined";
+import AddPhotoAlternateIcon from "../material-ui-component-wrappers/icons/AddPhotoAlternate";
+import CancelOutlinedIcon from "../material-ui-component-wrappers/icons/CancelOutlined";
+import CloudUploadIcon from "../material-ui-component-wrappers/icons/CloudUpload";
+import ImageOutlinedIcon from "../material-ui-component-wrappers/icons/ImageOutlined";
 import {
   AppBox,
   AppButton,
@@ -14,7 +15,8 @@ import {
   AppStack,
   AppTooltip,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
+import RequiredAsterisk from "../fonts/RequiredAsterisk";
 
 import styles from "../../styles/ImageSlotsUpload.module.scss";
 
@@ -33,6 +35,7 @@ export interface ImageSlotsUploadProps {
   headerLabel?: string;
   maxSizeMB?: number;
   accept?: string;
+  uploadAction?: ReactNode;
 }
 
 const getImageSource = (value: string): string => {
@@ -51,6 +54,7 @@ const ImageSlotsUpload = ({
   headerLabel = "Images",
   maxSizeMB = 5,
   accept = "image/*",
+  uploadAction,
 }: ImageSlotsUploadProps): JSX.Element => {
   const inputIdPrefix = useId().replace(/:/g, "");
   const normalizedValues = slots.map((_, index) => values[index] ?? "");
@@ -209,25 +213,30 @@ const ImageSlotsUpload = ({
                     className={styles["image-slots-upload__slot-label"]}
                   >
                     {slot.label}
-                    {slot.required ? " *" : ""}
+                    {slot.required && <RequiredAsterisk />}
                   </AppTypography>
-                  {canEdit && !value && (
-                    <AppButton data-test-id="src-components-form-input-imageslotsupload-button-219"
-                      component="label"
-                      size="small"
-                      variant="outlined"
-                      startIcon={<CloudUploadIcon />}
-                      className={styles["image-slots-upload__add-button"]}
-                    >
-                      <span>Add</span>
-                      <input
-                        id={`${inputIdPrefix}-${index}`}
-                        hidden
-                        type="file"
-                        accept={accept}
-                        onChange={(event) => handleImageSelected(index, event)}
-                      />
-                    </AppButton>
+                  {canEdit && (
+                    <AppStack direction="row" alignItems="center" gap={0.5}>
+                      {!value && (
+                        <AppButton data-test-id="src-components-form-input-imageslotsupload-button-219"
+                          component="label"
+                          size="small"
+                          variant="outlined"
+                          startIcon={<CloudUploadIcon />}
+                          className={styles["image-slots-upload__add-button"]}
+                        >
+                          <span>Add</span>
+                          <input
+                            id={`${inputIdPrefix}-${index}`}
+                            hidden
+                            type="file"
+                            accept={accept}
+                            onChange={(event) => handleImageSelected(index, event)}
+                          />
+                        </AppButton>
+                      )}
+                      {uploadAction}
+                    </AppStack>
                   )}
                   {!canEdit && value && (
                     <ImageOutlinedIcon color="action" fontSize="small" />

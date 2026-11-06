@@ -1,0 +1,39 @@
+.card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--ops-border, #e2e8f0);
+  border-radius: 0.875rem;
+  background: var(--ops-surface, #fff);
+}
+
+.title {
+  color: var(--ops-text-strong, #0f172a);
+  font-weight: 700;
+}
+
+.divider {
+  margin-top: 0.75rem;
+}
+
+.dividerSpacer {
+  height: 0.75rem;
+}
+
+.field {
+  min-width: 0;
+}
+
+.value {
+  overflow-wrap: anywhere;
+  color: var(--ops-text, #334155);
+}
+
+.link {
+  color: var(--ops-primary, #0e7490);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

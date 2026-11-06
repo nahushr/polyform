@@ -63,12 +63,38 @@ describe("ReadOnlyField", () => {
     expect(renderField(FieldType.Text, { detail: "visible" })).toContain("visible");
   });
 
-  it("formats phone numbers with country flags and falls back for invalid input", () => {
+  it("renders clickable, country-aware phone numbers with flags and masked formatting", () => {
     const phone = renderField(FieldType.Phone, "+14155552671");
     expect(phone).toContain("🇺🇸");
-    expect(phone).toContain("+1 415 555 2671");
+    expect(phone).toContain("+1 (415) 555-2671");
+    expect(phone).toContain('href="tel:+14155552671"');
+
+    const internationalPhone = renderField(FieldType.Phone, "+33612345678");
+    expect(internationalPhone).toContain("🇫🇷");
+    expect(internationalPhone).toContain("+33 (6) 12-34-56-78");
+    expect(internationalPhone).toContain('href="tel:+33612345678"');
 
     expect(renderField(FieldType.Phone, "not a number")).toContain("not a number");
+  });
+
+  it("renders email and website values as blue-style links", () => {
+    expect(renderField(FieldType.Email, "hello@example.com"))
+      .toContain('href="mailto:hello@example.com"');
+    expect(renderField(FieldType.Url, "example.com"))
+      .toContain('href="https://example.com/"');
+  });
+
+  it("links phone, email, and website values inside metadata", () => {
+    const metadata = renderField(FieldType.KeyValue, [
+      { key: "Phone", value: "4155552671" },
+      { key: "Email", value: "hello@example.com" },
+      { key: "Website", value: "example.com" },
+    ]);
+
+    expect(metadata).toContain('href="tel:+14155552671"');
+    expect(metadata).toContain("+1 (415) 555-2671");
+    expect(metadata).toContain('href="mailto:hello@example.com"');
+    expect(metadata).toContain('href="https://example.com/"');
   });
 
   it("masks passwords and formats currencies and amounts", () => {
@@ -182,6 +208,9 @@ describe("ReadOnlyField", () => {
     expect(address).toContain("San Francisco, California");
     expect(address).toContain("🇺🇸");
     expect(address).toContain("avery@example.com");
+    expect(address).toContain('href="mailto:avery@example.com"');
+    expect(address).toContain('+1 (415) 555-2671');
+    expect(address).toContain('href="tel:+14155552671"');
 
     expect(renderField(FieldType.Address, {})).toContain("—");
   });

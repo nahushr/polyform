@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
@@ -13,7 +13,7 @@ import {
   AppFormHelperText,
   AppMenuItem,
   AppTextField,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "./CodeEditorInput.module.scss";
 
@@ -30,8 +30,45 @@ export const CODE_LANGUAGES = [
 
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]["value"];
 
+const PRETTIER_PARSER_BY_LANGUAGE: Partial<Record<CodeLanguage, string>> = {
+  html: "html",
+  css: "css",
+  javascript: "babel",
+  typescript: "babel-ts",
+};
+
+export const formatCodeSource = async (
+  source: string,
+  language: CodeLanguage,
+): Promise<string> => {
+  const parser = PRETTIER_PARSER_BY_LANGUAGE[language];
+  if (!parser || !source.trim()) return source;
+
+  try {
+    const [prettier, htmlPlugin, postcssPlugin, babelPlugin, estreePlugin] =
+      await Promise.all([
+        import("prettier/standalone"),
+        import("prettier/plugins/html"),
+        import("prettier/plugins/postcss"),
+        import("prettier/plugins/babel"),
+        import("prettier/plugins/estree"),
+      ]);
+    return await prettier.format(source, {
+      parser,
+      plugins: [htmlPlugin, postcssPlugin, babelPlugin, estreePlugin],
+      printWidth: 100,
+      tabWidth: 2,
+      useTabs: false,
+    });
+  } catch {
+    // Preserve malformed or unsupported source rather than blocking an upload.
+    return source;
+  }
+};
+
 export interface CodeEditorInputProps {
   value?: string;
+  maxHeight?: string;
   onChange: (value: string) => void;
   label?: string;
   required?: boolean;
@@ -40,10 +77,16 @@ export interface CodeEditorInputProps {
   helperText?: string;
   language?: CodeLanguage;
   placeholder?: string;
+  showLanguageSelector?: boolean;
+  /** Format externally loaded HTML before it is shown in the editor. */
+  formatHtmlOnLoad?: boolean;
+  /** Format supported source files before they are shown in the editor. */
+  formatOnLoad?: boolean;
 }
 
 const CodeEditorInput = ({
   value = "",
+  maxHeight,
   onChange,
   label,
   required = false,
@@ -52,10 +95,55 @@ const CodeEditorInput = ({
   helperText,
   language: initialLanguage = "typescript",
   placeholder: placeholderText,
+  showLanguageSelector = true,
+  formatHtmlOnLoad = false,
+  formatOnLoad = false,
 }: CodeEditorInputProps): JSX.Element => {
   const [language, setLanguage] = useState<CodeLanguage>(initialLanguage);
+  const [displayValue, setDisplayValue] = useState(value);
+  const lastEditorValueRef = useRef<string | null>(null);
+  const editorFrameStyle: CSSProperties & {
+    "--polyform-code-editor-max-height"?: string;
+  } = maxHeight ? { "--polyform-code-editor-max-height": maxHeight } : {};
 
   useEffect(() => setLanguage(initialLanguage), [initialLanguage]);
+
+  useEffect(() => {
+    // User edits are already in progress. Format only initial or externally
+    // supplied values so the editor never reformats on every keystroke.
+    if (lastEditorValueRef.current === value) {
+      lastEditorValueRef.current = null;
+      setDisplayValue(value);
+      return;
+    }
+    const shouldFormat =
+      formatOnLoad || (formatHtmlOnLoad && language === "html");
+    const parser = PRETTIER_PARSER_BY_LANGUAGE[language];
+    if (!shouldFormat || !parser) {
+      setDisplayValue(value);
+      return;
+    }
+    setDisplayValue(value);
+    if (!value.trim()) return;
+
+    let active = true;
+    const source = value;
+
+    void formatCodeSource(source, language).then((formatted) => {
+      if (!active || formatted === source) return;
+      setDisplayValue(formatted);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [formatHtmlOnLoad, formatOnLoad, language, value]);
+
+  const handleEditorChange = (nextValue: string): void => {
+    lastEditorValueRef.current = nextValue;
+    setDisplayValue(nextValue);
+    onChange(nextValue);
+  };
 
   const extensions = (() => {
     switch (language) {
@@ -83,31 +171,37 @@ const CodeEditorInput = ({
       <AppBox className={styles.toolbar}>
         {label && (
           <AppBox component="label" className={styles.label}>
-            {label}{required ? " *" : ""}
+            {label}
+            {required && <span className={styles.requiredAsterisk}> *</span>}
           </AppBox>
         )}
-        <AppTextField
-          select
-          size="small"
-          label="Language"
-          value={language}
-          disabled={disabled}
-          onChange={(event) => setLanguage(event.target.value as CodeLanguage)}
-          className={styles.languageSelect}
-        >
-          {CODE_LANGUAGES.map((option) => (
-            <AppMenuItem key={option.value} value={option.value}>
-              {option.label}
-            </AppMenuItem>
-          ))}
-        </AppTextField>
+        {showLanguageSelector && (
+          <AppTextField
+            select
+            size="small"
+            label="Language"
+            value={language}
+            disabled={disabled}
+            onChange={(event) =>
+              setLanguage(event.target.value as CodeLanguage)
+            }
+            className={styles.languageSelect}
+          >
+            {CODE_LANGUAGES.map((option) => (
+              <AppMenuItem key={option.value} value={option.value}>
+                {option.label}
+              </AppMenuItem>
+            ))}
+          </AppTextField>
+        )}
       </AppBox>
       <AppBox
         className={`${styles.editorFrame} ${error ? styles.editorError : ""} ${disabled ? styles.editorDisabled : ""}`}
+        style={editorFrameStyle}
       >
         <CodeMirror
-          value={value}
-          onChange={onChange}
+          value={displayValue}
+          onChange={handleEditorChange}
           extensions={[
             ...extensions,
             ...(placeholderText ? [codePlaceholder(placeholderText)] : []),
@@ -124,7 +218,9 @@ const CodeEditorInput = ({
           }}
         />
       </AppBox>
-      {helperText && <AppFormHelperText error={error}>{helperText}</AppFormHelperText>}
+      {helperText && (
+        <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
+      )}
     </AppBox>
   );
 };

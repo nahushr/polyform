@@ -1,12 +1,14 @@
 import type { RefObject } from "react";
 import { Controller, get, type Control, type FieldValues } from "react-hook-form";
 
-import { AppTypography } from "@/components/material-ui-component-wrappers";
+import { AppTypography } from "../material-ui-component-wrappers";
 import type {
   FieldConfig,
   FormCardConfig,
   PolyFormClassNames,
+  PolyFormSectionItem,
 } from "./PolyForm";
+import { isCustomFormItemConfig } from "./PolyForm";
 import ReadOnlyField from "./ReadOnlyField";
 import styles from "./PolyFormView.module.scss";
 
@@ -70,6 +72,43 @@ const SummaryField = <TFieldValues extends FieldValues>({
   );
 };
 
+const SummaryItem = <TFieldValues extends FieldValues>({
+  item,
+  control,
+  values,
+  lazyOptions,
+  className,
+}: {
+  item: PolyFormSectionItem<TFieldValues>;
+  control?: Control<TFieldValues>;
+  values?: TFieldValues;
+  lazyOptions: Record<string, { value: string | number; label: string }>;
+  className?: string;
+}): JSX.Element => {
+  if (isCustomFormItemConfig(item)) {
+    const { xs, sm } = item.gridSize ?? { xs: 12, sm: 12 };
+    return (
+      <div
+        className={joinClassNames(styles["summary-field"], className, item.className)}
+        data-xs={xs}
+        data-sm={sm}
+      >
+        {item.component}
+      </div>
+    );
+  }
+
+  return (
+    <SummaryField
+      field={item}
+      control={control}
+      values={values}
+      lazyOptions={lazyOptions}
+      className={className}
+    />
+  );
+};
+
 /**
  * A separate, data-only presentation for PolyForm. It intentionally does not
  * render edit slots, field controls, or the edit form's grid and card elements.
@@ -92,6 +131,10 @@ const PolyFormView = <TFieldValues extends FieldValues>({
       <article
         className={joinClassNames(
           styles["summary-card"],
+          card.appearance === "embedded"
+            ? styles["summary-card-embedded"]
+            : undefined,
+          card.spacing === "compact" ? styles["summary-card-compact"] : undefined,
           classNames.card,
           classNames.viewCard,
           card.className,
@@ -154,6 +197,8 @@ const PolyFormView = <TFieldValues extends FieldValues>({
           />
         ) : null}
 
+        {card.customContent}
+
         {card.sections.map((section, sectionIndex) => (
           <section
             className={joinClassNames(
@@ -187,11 +232,13 @@ const PolyFormView = <TFieldValues extends FieldValues>({
               </>
             )}
 
+            {section.customContent}
+
             <div className={styles["summary-fields"]}>
-              {section.fields.map((field) => (
-                <SummaryField
-                  key={String(field.name)}
-                  field={field}
+              {section.fields.map((item) => (
+                <SummaryItem
+                  key={isCustomFormItemConfig(item) ? `custom:${item.id}` : String(item.name)}
+                  item={item}
                   control={control}
                   values={values}
                   lazyOptions={lazyOptions}

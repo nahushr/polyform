@@ -3,7 +3,7 @@ import {
   AppFormHelperText,
   AppSlider,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "./SliderInput.module.scss";
 

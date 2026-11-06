@@ -10,8 +10,8 @@ import {
   AppIconButton,
   AppInputAdornment,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
-import { CancelOutlined } from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers";
+import { CancelOutlined } from "../material-ui-component-wrappers/icons";
 import { EMOJI_GROUPS, searchEmojis, type EmojiItem } from "@/data/emoji";
 
 import TextFieldInput from "./TextFieldInput";

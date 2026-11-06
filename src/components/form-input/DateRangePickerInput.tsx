@@ -27,13 +27,13 @@ import {
   AppInputAdornment,
   AppPopover,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 import {
   AppAdapterDateFns,
   AppDateCalendar,
   AppLocalizationProvider,
-} from "@/components/material-ui-component-wrappers/date-time";
-import { DateRange as DateRangeIcon } from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers/date-time";
+import { DateRange as DateRangeIcon } from "../material-ui-component-wrappers/icons";
 
 import TextFieldInput from "./TextFieldInput";
 import styles from "./DateRangePickerInput.module.scss";

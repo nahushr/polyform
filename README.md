@@ -101,6 +101,19 @@ function LeadForm() {
 }
 ```
 
+Use a `Custom` item in a section's `fields` array to place any React component
+inside the same responsive layout. Give it a stable `id`; custom items are
+rendered in edit and view modes and are ignored by the test-data filler.
+
+```tsx
+{
+  type: FieldType.Custom,
+  id: "storefront-guidance",
+  component: <StorefrontGuidance />,
+  gridSize: { xs: 12, sm: 12 },
+}
+```
+
 `classNames` accepts class names for the root, card, card header/title/subtitle/divider, sections, and field grid items. Each card and section can also override its own classes with `className`, `headerClassName`, `titleClassName`, `subtitleClassName`, and related section props. A horizontal divider appears below each card heading. Set `titleTypography` and `subtitleTypography` per card to customize `fontStyle`, `color`, `fontSize`, and `fontFamily`. View mode has its own summary layout and accepts `viewRoot`, `viewCard`, `viewCardTitle`, `viewSection`, and related `view*` class names for independent styling.
 
 ### Optional test-data button

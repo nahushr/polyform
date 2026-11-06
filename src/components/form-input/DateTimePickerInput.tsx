@@ -5,12 +5,12 @@ import {
   AppBox,
   AppTextField,
   type TextFieldProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 import {
   AppAdapterDateFns,
   AppDateTimePicker,
   AppLocalizationProvider,
-} from "@/components/material-ui-component-wrappers/date-time";
+} from "../material-ui-component-wrappers/date-time";
 
 import { TIMEZONE_OPTIONS } from "../../constants/timezones";
 import { DEFAULT_OPERATIONAL_TIMEZONE } from "../../constants/dateTimeConstants";

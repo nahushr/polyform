@@ -1,0 +1,82 @@
+.root {
+  display: flex;
+  min-width: 0;
+  max-height: min(68vh, 760px);
+  flex-direction: column;
+  gap: 18px;
+  overflow: auto;
+  padding: 2px 4px 4px 2px;
+}
+
+.group { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+
+.group + .group {
+  padding-top: 14px;
+  border-top: 1px solid var(--app-divider, #dce6eb);
+}
+
+.groupLabel {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--app-text-muted, #64748b);
+  font: 700 11px/1.4 var(--polyform-font-sans, var(--ops-font-sans, system-ui, sans-serif));
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.options { display: flex; flex-direction: column; gap: 5px; }
+
+.option {
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  color: var(--app-text, #172033);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font: 600 13px/1.4 var(--polyform-font-sans, var(--ops-font-sans, system-ui, sans-serif));
+  text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--app-hover, #f3f7f9);
+}
+
+.option:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--app-primary, #0e7490) 28%, transparent);
+  outline-offset: 1px;
+}
+
+.selected {
+  color: var(--app-primary-dark, #0e6f80);
+  background: color-mix(in srgb, var(--app-primary, #0e7490) 10%, var(--app-surface, #fff));
+  border-color: color-mix(in srgb, var(--app-primary, #0e7490) 28%, var(--app-divider, #dce6eb));
+}
+
+.indicator {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--app-primary, #0e7490) 24%, var(--app-divider, #dce6eb));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-primary, #0e7490) 7%, var(--app-surface, #fff));
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.option:hover:not(:disabled) .indicator {
+  border-color: var(--app-primary, #0e7490);
+}
+
+.selected .indicator {
+  background: var(--app-highlight, #22d3ee);
+  border-color: var(--app-highlight, #22d3ee);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-highlight, #22d3ee) 24%, transparent);
+}
+
+.option:disabled { cursor: not-allowed; opacity: .55; }

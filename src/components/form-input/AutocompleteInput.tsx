@@ -2,9 +2,10 @@ import { forwardRef, useMemo, type CSSProperties } from "react";
 
 import {
   AppAutocomplete,
+  AppInputAdornment,
   AppTextField,
   type AutocompleteProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
 
@@ -12,7 +13,7 @@ export interface AutocompleteInputProps extends Omit<
   AutocompleteProps<string | number, false, false, false>,
   "renderInput" | "options" | "variant" | "margin"
 > {
-  options: Array<{ value: string | number; label: string }>;
+  options: Array<{ value: string | number; label: string; color?: string }>;
   label?: string;
   variant?: "outlined" | "filled" | "standard";
   margin?: "none" | "dense" | "normal";
@@ -72,6 +73,10 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
       const option = sortedOptions.find((opt) => opt.value === value);
       return option?.label ?? null;
     }, [value, sortedOptions]);
+    const selectedOption = useMemo(
+      () => sortedOptions.find((option) => option.value === value),
+      [sortedOptions, value],
+    );
 
     return (
       <AppAutocomplete
@@ -96,6 +101,25 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
               onChange(syntheticEvent, newValue, reason, details);
             }
           }
+        }}
+        renderOption={(optionProps, optionLabel) => {
+          const option = sortedOptions.find((item) => item.label === optionLabel);
+          return (
+            <li
+              {...optionProps}
+              key={option ? String(option.value) : optionLabel}
+              className={`${optionProps.className ?? ""} ${styles["autocomplete-input__option"]}`}
+            >
+              {option?.color && (
+                <span
+                  aria-hidden="true"
+                  className={styles["autocomplete-input__option-color"]}
+                  style={{ backgroundColor: option.color }}
+                />
+              )}
+              <span>{optionLabel}</span>
+            </li>
+          );
         }}
         disabled={disabled}
         fullWidth={fullWidth}
@@ -122,6 +146,21 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
             InputProps={{
               ...params.InputProps,
               disableUnderline: true,
+              startAdornment: selectedOption?.color ? (
+                <>
+                  <AppInputAdornment
+                    position="start"
+                    className={styles["autocomplete-input__selected-color-adornment"]}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={styles["autocomplete-input__selected-color"]}
+                      style={{ backgroundColor: selectedOption.color }}
+                    />
+                  </AppInputAdornment>
+                  {params.InputProps.startAdornment}
+                </>
+              ) : params.InputProps.startAdornment,
             }}
           />
         )}

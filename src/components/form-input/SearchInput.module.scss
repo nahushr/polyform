@@ -1,0 +1,53 @@
+.field {
+  :global(.MuiOutlinedInput-root) {
+    min-height: 52px;
+    padding-right: 5px;
+    border-radius: 12px;
+    background: var(--app-input, #f1f5f9);
+  }
+
+  :global(.MuiOutlinedInput-notchedOutline) {
+    border-color: var(--app-divider, #d8e2ea);
+  }
+
+  &:hover :global(.MuiOutlinedInput-notchedOutline) {
+    border-color: #087d70;
+  }
+
+  :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+    border-width: 2px;
+    border-color: #087d70;
+  }
+}
+
+.searchAdornment {
+  color: #087d70;
+}
+
+.actionAdornment {
+  margin-left: 8px;
+}
+
+.searchButton {
+  width: 38px;
+  height: 38px;
+  color: #fff !important;
+  background: #087d70 !important;
+  border-radius: 9px !important;
+  transition: background-color 140ms ease, transform 140ms ease;
+
+  &:hover:not(:disabled) {
+    background: #05695f !important;
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #087d70;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: #fff !important;
+    background: #94bdb7 !important;
+  }
+}

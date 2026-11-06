@@ -5,10 +5,11 @@ import {
   AppFormGroup,
   AppFormHelperText,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import type { FieldOption } from "../form/PolyForm";
 import styles from "./CheckboxInput.module.scss";
+import RequiredAsterisk from "../fonts/RequiredAsterisk";
 
 export interface CheckboxInputProps {
   label: string;
@@ -80,7 +81,7 @@ export const CheckboxGroupInput = ({
     <AppBox className={styles.root}>
       {label && (
         <AppTypography component="div" variant="body2" className={styles.label}>
-          {label}{required ? " *" : ""}
+          {label}{required && <RequiredAsterisk />}
         </AppTypography>
       )}
       <AppFormGroup row={row} className={styles.group}>

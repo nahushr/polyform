@@ -12,7 +12,7 @@ import {
   AppDialogTitle,
   AppTextField,
   AppTypography,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import formStyles from "../../styles/FormInput.module.scss";
 import styles from "./LeadLabels.module.scss";
@@ -276,8 +276,12 @@ const LeadLabels = ({
           <AppTextField
             {...params}
             variant="filled"
-            label={label}
-            required={required}
+            // The selected chips satisfy this field, but MUI's native text
+            // input remains empty. Keep the required marker visible while
+            // leaving validation to the form schema instead of browser input
+            // validation, which incorrectly blocks a valid chip selection.
+            label={required ? `${label} *` : label}
+            required={false}
             error={error}
             helperText={helperText}
             placeholder={value.length ? undefined : "Search and select labels"}

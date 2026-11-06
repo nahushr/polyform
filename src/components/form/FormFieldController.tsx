@@ -6,7 +6,7 @@ import {
   type Path,
 } from "react-hook-form";
 
-import { AppGrid } from "@/components/material-ui-component-wrappers";
+import { AppGrid } from "../material-ui-component-wrappers";
 
 import { TextFieldInput } from "../form-input";
 

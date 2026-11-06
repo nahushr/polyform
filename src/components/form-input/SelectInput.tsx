@@ -4,7 +4,7 @@ import {
   AppMenuItem,
   AppTextField,
   type TextFieldProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
 

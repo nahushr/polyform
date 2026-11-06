@@ -3,13 +3,13 @@ import { forwardRef, useState } from "react";
 import {
   Visibility,
   VisibilityOff,
-} from "@/components/material-ui-component-wrappers/icons";
+} from "../material-ui-component-wrappers/icons";
 import {
   AppIconButton,
   AppInputAdornment,
   AppTextField,
   type TextFieldProps,
-} from "@/components/material-ui-component-wrappers";
+} from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
 
