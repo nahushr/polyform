@@ -73,6 +73,8 @@ export { default as FlightTakeoff } from "@mui/icons-material/FlightTakeoff";
 export { default as Group } from "@mui/icons-material/Group";
 export { default as GroupWorkOutlined } from "@mui/icons-material/GroupWorkOutlined";
 export { default as HelpOutline } from "@mui/icons-material/HelpOutline";
+export { default as ImageNotSupported } from "@mui/icons-material/ImageNotSupported";
+
 export { default as Info } from "@mui/icons-material/Info";
 export { default as InfoOutlined } from "@mui/icons-material/InfoOutlined";
 export { default as Instagram } from "@mui/icons-material/Instagram";

@@ -11,6 +11,9 @@ vi.mock("@simplishelf/opscards", () => ({
   SecondaryFont: ({ children, ...props }: any) => <span {...props}>{children}</span>,
   Subheader: ({ children, ...props }: any) => <span {...props}>{children}</span>,
   BodyText: ({ children, ...props }: any) => <span {...props}>{children}</span>,
+  PolyFormContentCard: ({ children, ...props }: any) => <div data-test-id="mock-content-card" {...props}>{children}</div>,
+  PolyFormCardGrid: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+  PolyFormGridFrame: ({ children, ...props }: any) => <div {...props}>{children}</div>,
 }));
 
 vi.mock("../../src/components/form-input/CodeEditorInput", () => ({

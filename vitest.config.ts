@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-const sourceRoot = fileURLToPath(new URL("./src", import.meta.url));
+const packageRoot = fileURLToPath(new URL(".", import.meta.url));
+const sourceRoot = `${packageRoot}src`;
 
 export default defineConfig({
   plugins: [react()],
@@ -10,12 +11,34 @@ export default defineConfig({
     alias: [
       {
         find: /^@simplishelf\/polyform$/,
-        replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+        replacement: `${sourceRoot}/index.ts`,
+      },
+      {
+        find: /^@mui\/material\/styles$/,
+        replacement: `${packageRoot}node_modules/@mui/material/node/styles/index.js`,
+      },
+      {
+        find: /^@mui\/system\/(.+)$/,
+        replacement: `${packageRoot}node_modules/@mui/system/$1`,
+      },
+      {
+        find: /^@mui\/system$/,
+        replacement: `${packageRoot}node_modules/@mui/system/index.js`,
       },
       { find: "@", replacement: sourceRoot },
     ],
   },
   test: {
+    server: {
+      deps: {
+        inline: [
+          "@mui/x-data-grid",
+          "@mui/x-charts",
+          "@simplishelf/opscards",
+          "@simplishelf/super-data-grid",
+        ],
+      },
+    },
     include: ["tests/**/*.test.tsx"],
     coverage: {
       provider: "v8",
