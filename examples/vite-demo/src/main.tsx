@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
 import { ToastContainer } from "@simplishelf/polyform";
 import App from "./App";
-import "./styles.scss";
+import "./styles/styles.scss";
 
 const theme = createTheme({
   palette: {

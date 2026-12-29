@@ -8,7 +8,7 @@ import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import polyformLogo from "../../../../assets/polyform-logo.png";
-import "./PolyFormShowcaseShell.css";
+import "../styles/PolyFormShowcaseShell.css";
 
 export interface ShowcaseComponentItem {
   id: string;

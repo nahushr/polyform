@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import "./DevicePreview.scss";
+import "../styles/DevicePreview.scss";
 
 type PreviewMode = "desktop" | "phone";
 

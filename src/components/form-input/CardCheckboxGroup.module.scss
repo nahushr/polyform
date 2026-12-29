@@ -1,0 +1,158 @@
+.root {
+  border: 1px solid #d5e5d9;
+  border-radius: 12px;
+  background: #fbfdfb;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4ece6;
+}
+
+.titleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.accentDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  flex: 0 0 10px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #173e2c;
+  line-height: 1.3;
+}
+
+.count {
+  font-size: 11.5px;
+  color: #5c7268;
+  font-weight: 600;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.actionButton {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 120ms ease;
+
+  &:disabled {
+    color: #94a3b8;
+    cursor: default;
+  }
+}
+
+.selectAll {
+  color: #087d70;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.clear {
+  color: #b91c1c;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-checkbox-min-width, 210px), 1fr));
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #dce9df;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 120ms ease;
+  min-width: 0;
+  box-sizing: border-box;
+
+  &:hover:not(.cardDisabled) {
+    border-color: #b7d7c5;
+    background: #f5faf7;
+  }
+}
+
+.cardChecked {
+  border-color: #087d70;
+  background: #eaf5ef;
+
+  &:hover:not(.cardDisabled) {
+    border-color: #087d70;
+    background: #e1f2e8;
+  }
+}
+
+.cardDisabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.labelText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #2e463b;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labelChecked {
+  font-weight: 650;
+  color: #0d4a3f;
+}
+
+.description {
+  font-size: 11px;
+  color: #5c7268;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -35,7 +35,7 @@
 .formatButton {
   height: 32px !important;
   min-height: 32px !important;
-  padding: 0 0.75rem !important;
+  padding: 0 12px !important;
   border-color: #c6e2d5 !important;
   background: #eef8f3 !important;
   color: #087d70 !important;
@@ -43,6 +43,7 @@
   font-weight: 600 !important;
   text-transform: none !important;
   border-radius: 8px !important;
+  box-shadow: none !important;
   white-space: nowrap;
 
   &:hover:not(:disabled) {
@@ -125,6 +126,8 @@
 
 .editorSurface {
   display: flex;
+  flex: 1 1 auto;
+  height: 100%;
   min-height: 15rem;
   max-height: var(--polyform-code-editor-max-height, none);
   overflow: hidden;
@@ -138,6 +141,8 @@
   display: flex;
   flex: 0 0 3rem;
   flex-direction: column;
+  height: 100%;
+  min-height: 100%;
   overflow: hidden;
   padding: 0.875rem 0.65rem 1rem 0.25rem;
   border-right: 1px solid #dce9df;
@@ -145,8 +150,12 @@
   color: #52665b;
   text-align: right;
   user-select: none;
+  box-sizing: border-box;
 
-  span { min-height: 1.36em; }
+  span {
+    height: 1.55em;
+    line-height: 1.55;
+  }
 }
 
 .codeViewport {
@@ -168,22 +177,29 @@
   margin: 0;
   padding: 0.875rem 1rem 1rem;
   border: 0;
-  font: inherit;
-  line-height: inherit;
+  box-sizing: border-box;
+  font-family: var(--ops-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  line-height: 1.55;
   tab-size: 2;
   white-space: pre;
   overflow-wrap: normal;
+  word-break: normal;
 }
 
 .codeHighlight {
-  overflow: auto;
+  overflow: hidden;
   color: #17252a;
   pointer-events: none;
 }
 
 .codeInput {
   z-index: 1;
-  resize: vertical;
+  resize: none;
   overflow: auto;
   background: transparent;
   color: transparent;
@@ -196,11 +212,51 @@
   &::placeholder { color: #8b9991; -webkit-text-fill-color: #8b9991; }
 }
 
-.tokenKeyword { color: #7453cf; font-weight: 700; }
-.tokenString { color: #ae5c2f; }
-.tokenNumber { color: #087d70; }
-.tokenComment { color: #83928a; font-style: italic; }
-.tokenOperator { color: #3573a7; }
+.tokenKeyword { color: #9333ea; }
+.tokenString { color: #c2410c; }
+.tokenNumber { color: #059669; }
+.tokenComment { color: #6b7280; }
+.tokenOperator { color: #2563eb; }
+.tokenTag { color: #0f766e; }
+.tokenAttr { color: #7c3aed; }
+.tokenProperty { color: #0369a1; }
+.tokenSelector { color: #0f766e; }
+.tokenFunction { color: #1d4ed8; }
+
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid #dce9df;
+  background: #f4f9f6;
+  padding: 0.42rem 0.75rem;
+  color: #5c7268;
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+
+.footerMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  strong {
+    color: #087d70;
+    font-weight: 700;
+  }
+}
+
+.footerEncoding {
+  font-family: var(--ops-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+}
 
 @media (max-width: 480px) {
   .toolbar {

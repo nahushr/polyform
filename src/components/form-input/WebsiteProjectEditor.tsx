@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
+import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
 import CodeEditorInput, {
   formatCodeSource,
   type CodeLanguage,
@@ -1581,15 +1582,16 @@ const WebsiteProjectEditor = ({
     }
     return (
       <CodeEditorInput
+        key={selectedFile.path}
+        className={styles.embeddedCodeEditor}
         value={selectedFile.content}
         onChange={handleFileContentChange}
         language={getLanguage(selectedFile.path)}
         showLanguageSelector={false}
-        formatOnLoad={["html", "css", "javascript", "typescript"].includes(
-          getLanguage(selectedFile.path),
-        )}
-        maxHeight="58vh"
-        label={selectedFile.path}
+        showToolbar={false}
+        showFooter={false}
+        borderless
+        maxHeight="none"
         disabled={disabled}
       />
     );
@@ -1872,32 +1874,45 @@ const WebsiteProjectEditor = ({
               </div>
               <div
                 className={styles.panelTabs}
-                role="tablist"
-                aria-label="Editor view"
+                role="toolbar"
+                aria-label="Editor actions"
               >
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={activePanel === "editor"}
-                  className={
-                    activePanel === "editor" ? styles.activePanelTab : ""
+                  className={styles.formatButton}
+                  disabled={
+                    disabled ||
+                    !selectedFile ||
+                    selectedFile.contentEncoding === "BASE64"
                   }
-                  onClick={() => setActivePanel("editor")}
-                  data-test-id="website-project-editor-tab"
+                  onClick={() => {
+                    if (!selectedFile || selectedFile.contentEncoding === "BASE64") return;
+                    const formatted = formatCodeSource(
+                      selectedFile.content,
+                      getLanguage(selectedFile.path),
+                    );
+                    handleFileContentChange(formatted);
+                    setActivePanel("editor");
+                  }}
+                  data-test-id="website-project-format-button"
                 >
-                  Editor
+                  <AutoFixHighOutlinedIcon sx={{ fontSize: 15 }} /> Format
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={activePanel === "preview"}
+                  aria-pressed={activePanel === "preview"}
                   className={
                     activePanel === "preview" ? styles.activePanelTab : ""
                   }
-                  onClick={() => setActivePanel("preview")}
+                  onClick={() =>
+                    setActivePanel((current) =>
+                      current === "preview" ? "editor" : "preview",
+                    )
+                  }
                   data-test-id="website-project-preview-tab"
                 >
-                  <Visibility fontSize="small" /> Preview
+                  <Visibility fontSize="small" />{" "}
+                  {activePanel === "preview" ? "Back to code" : "Preview"}
                 </button>
               </div>
             </div>

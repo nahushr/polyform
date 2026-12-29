@@ -73,7 +73,9 @@
 .workspace {
   display: grid;
   grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
-  min-height: 40rem;
+  min-height: 28rem;
+  height: min(36rem, 68vh);
+  max-height: 68vh;
   overflow: hidden;
   border: 1px solid #dce9df;
   border-radius: 0.9rem;
@@ -84,6 +86,8 @@
 .filePane {
   display: flex;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   flex-direction: column;
   border-right: 1px solid #dce9df;
   background: linear-gradient(180deg, #f8fafc, #f4f7fa);
@@ -454,10 +458,16 @@
 
 .projectStats {
   display: flex;
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
   justify-content: space-between;
   gap: 0.5rem;
   border-top: 1px solid #e2e8f0;
   padding: 0.65rem 0.8rem;
+  background: #f4f7fa;
   color: #64748b;
   font-size: 0.75rem;
 }
@@ -465,6 +475,8 @@
 .editorPane {
   display: flex;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   flex-direction: column;
 }
 
@@ -538,14 +550,64 @@
   color: #0e6476 !important;
 }
 
-.codeSurface {
-  min-width: 0;
-  flex: 1;
-  overflow: auto;
-  padding: 0.65rem;
+.formatButton {
+  border: 1px solid #c6e2d5 !important;
+  background: #eef8f3 !important;
+  color: #087d70 !important;
+  height: 32px;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  padding: 0 10px !important;
 
-  > :global(*) {
-    margin: 0;
+  &:hover:not(:disabled) {
+    background: #dff2e8 !important;
+    border-color: #9fd1ba !important;
+    color: #066a60 !important;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.codeSurface {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+.embeddedCodeEditor {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin: 0 !important;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: none !important;
+  }
+
+  > div > div {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: none !important;
+  }
+
+  pre,
+  textarea {
+    padding-bottom: 0 !important;
   }
 }
 
@@ -602,12 +664,18 @@
 
 .editorFooter {
   display: flex;
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
   min-height: 2.3rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   border-top: 1px solid #e2e8f0;
   padding: 0.45rem 0.75rem;
+  background: #fff;
   color: #64748b;
   font-size: 0.75rem;
 

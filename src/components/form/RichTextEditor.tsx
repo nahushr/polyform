@@ -1,4 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import FormatBoldRoundedIcon from "@mui/icons-material/FormatBoldRounded";
+import FormatItalicRoundedIcon from "@mui/icons-material/FormatItalicRounded";
+import FormatUnderlinedRoundedIcon from "@mui/icons-material/FormatUnderlinedRounded";
+import StrikethroughSRoundedIcon from "@mui/icons-material/StrikethroughSRounded";
+import FormatListBulletedRoundedIcon from "@mui/icons-material/FormatListBulletedRounded";
+import FormatListNumberedRoundedIcon from "@mui/icons-material/FormatListNumberedRounded";
+import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
+import UndoRoundedIcon from "@mui/icons-material/UndoRounded";
+import RedoRoundedIcon from "@mui/icons-material/RedoRounded";
+import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
+import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import FormatColorTextRoundedIcon from "@mui/icons-material/FormatColorTextRounded";
+import TitleRoundedIcon from "@mui/icons-material/TitleRounded";
+import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
 import { AppBox, AppButton, AppFormHelperText, AppInputLabel } from "../material-ui-component-wrappers";
 import CodeEditorInput, { formatCodeSource } from "../form-input/CodeEditorInput";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
@@ -363,13 +377,28 @@ const RichTextEditorComponent = ({
     runCommand(command, argument);
   };
 
+  useEffect(() => {
+    if (mode !== "visual" || !editorRef.current) return;
+    const safeHtml = sanitizeHtml(htmlSource || initialHtml);
+    if (editorRef.current.innerHTML !== safeHtml) {
+      editorRef.current.innerHTML = safeHtml;
+    }
+    lastVisualHtmlRef.current = safeHtml;
+  }, [mode, htmlSource, initialHtml]);
+
   const setModeValue = (nextMode: RichTextEditorMode): void => {
     if (nextMode === mode) return;
-    const currentHtml = editorRef.current?.innerHTML ?? htmlSource ?? initialHtml;
-    setHtmlSource(currentHtml);
-    setMarkdownSource(htmlToMarkdown(currentHtml));
+    let currentHtml = htmlSource || initialHtml;
+    if (mode === "visual" && editorRef.current) {
+      currentHtml = editorRef.current.innerHTML;
+    } else if (mode === "markdown") {
+      currentHtml = markdownToHtml(markdownSource);
+    }
+    const formattedHtml = formatCodeSource(currentHtml, "html");
+    const formattedMd = formatCodeSource(htmlToMarkdown(formattedHtml), "markdown");
+    setHtmlSource(formattedHtml);
+    setMarkdownSource(formattedMd);
     setMode(nextMode);
-    if (nextMode === "visual" && editorRef.current) editorRef.current.innerHTML = sanitizeHtml(currentHtml);
   };
 
   const handleHtmlChange = (source: string): void => {
@@ -393,8 +422,18 @@ const RichTextEditorComponent = ({
     } finally { setFormatting(false); }
   };
 
-  const toolbarButton = (title: string, command: string, argument?: string) => (
-    <AppButton key={title} type="button" size="small" variant="text" aria-label={title} title={title} disabled={disabled} onMouseDown={(event) => runToolbarAction(event, command, argument)} className={styles["rich-text-toolbar-button"]}>{title}</AppButton>
+  const toolbarButton = (title: string, command: string, icon: ReactNode, argument?: string) => (
+    <button
+      key={title}
+      type="button"
+      aria-label={title}
+      title={title}
+      disabled={disabled}
+      onMouseDown={(event) => runToolbarAction(event, command, argument)}
+      className={styles["rich-text-toolbar-button"]}
+    >
+      {icon}
+    </button>
   );
   const makeLink = (event: MouseEvent<HTMLButtonElement>): void => {
     event.preventDefault();
@@ -421,17 +460,42 @@ const RichTextEditorComponent = ({
               ))}
             </fieldset>
           </div>
-          <AppButton type="button" variant="outlined" size="small" disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={handleFormatHtml} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format HTML"}</AppButton>
+          <AppButton type="button" variant="outlined" size="small" startIcon={<AutoFixHighOutlinedIcon sx={{ fontSize: 16 }} />} disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={handleFormatHtml} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format"}</AppButton>
         </div>
 
         {mode === "visual" && <>
           <div className={styles["rich-text-toolbar"]} role="toolbar" aria-label="Text formatting">
-            {toolbarButton("Bold", "bold")}{toolbarButton("Italic", "italic")}{toolbarButton("Underline", "underline")}{toolbarButton("Strike", "strikeThrough")}
-            {toolbarButton("H2", "formatBlock", "h2")}{toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "blockquote")}
-            {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}
-            <button type="button" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={makeLink}>Link</button>
-            <button type="button" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={addImage}>Image</button>
-            <label className={styles["rich-text-color-control"]}>Text color<input type="color" disabled={disabled} onChange={(event) => runCommand("foreColor", event.target.value)} /></label>
+            <div className={styles["rich-text-toolbar-group"]}>
+              {toolbarButton("Bold", "bold", <FormatBoldRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Italic", "italic", <FormatItalicRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Underline", "underline", <FormatUnderlinedRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Strikethrough", "strikeThrough", <StrikethroughSRoundedIcon sx={{ fontSize: 18 }} />)}
+            </div>
+            <span className={styles["rich-text-toolbar-divider"]} aria-hidden="true" />
+            <div className={styles["rich-text-toolbar-group"]}>
+              {toolbarButton("Heading", "formatBlock", <TitleRoundedIcon sx={{ fontSize: 18 }} />, "h2")}
+              {toolbarButton("Bullet list", "insertUnorderedList", <FormatListBulletedRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Numbered list", "insertOrderedList", <FormatListNumberedRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Blockquote", "formatBlock", <FormatQuoteRoundedIcon sx={{ fontSize: 18 }} />, "blockquote")}
+            </div>
+            <span className={styles["rich-text-toolbar-divider"]} aria-hidden="true" />
+            <div className={styles["rich-text-toolbar-group"]}>
+              <button type="button" aria-label="Insert link" title="Insert link" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={makeLink}>
+                <LinkRoundedIcon sx={{ fontSize: 18 }} />
+              </button>
+              <button type="button" aria-label="Insert image" title="Insert image" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={addImage}>
+                <ImageOutlinedIcon sx={{ fontSize: 17 }} />
+              </button>
+              <label className={styles["rich-text-color-control"]} title="Text color" aria-label="Text color">
+                <FormatColorTextRoundedIcon sx={{ fontSize: 17 }} />
+                <input type="color" defaultValue="#173e2c" disabled={disabled} onChange={(event) => runCommand("foreColor", event.target.value)} />
+              </label>
+            </div>
+            <span className={styles["rich-text-toolbar-divider"]} aria-hidden="true" />
+            <div className={styles["rich-text-toolbar-group"]}>
+              {toolbarButton("Undo", "undo", <UndoRoundedIcon sx={{ fontSize: 18 }} />)}
+              {toolbarButton("Redo", "redo", <RedoRoundedIcon sx={{ fontSize: 18 }} />)}
+            </div>
           </div>
           <div
             ref={editorRef}
@@ -445,14 +509,10 @@ const RichTextEditorComponent = ({
         </>}
 
         {mode !== "visual" && <div className={styles["rich-text-editor-source"]}>
-          <div className={styles["rich-text-editor-source__header"]}>
-            <div><span className={styles["rich-text-editor-source__eyebrow"]}>{mode === "html" ? "HTML SOURCE" : "MARKDOWN SOURCE"}</span><span className={styles["rich-text-editor-source__hint"]}>{mode === "html" ? "Write HTML directly. The preview updates as you type." : "Write Markdown. It converts to HTML as you type."}</span></div>
-            <span className={styles["rich-text-editor-source__format"]}>FORMATS TO HTML</span>
-          </div>
           <div className={styles["rich-text-editor-source__panels"]}>
             <section className={styles["rich-text-editor-source__panel"]}>
               <div className={styles["rich-text-editor-source__panel-title"]}><span>Source</span><span>{mode === "html" ? "HTML" : "Markdown"}</span></div>
-              {mode === "html" ? <CodeEditorInput value={htmlSource || initialHtml} language="html" showLanguageSelector={false} onChange={handleHtmlChange} disabled={disabled} /> : <CodeEditorInput value={markdownSource} language="markdown" showLanguageSelector={false} onChange={handleMarkdownChange} disabled={disabled} />}
+              {mode === "html" ? <CodeEditorInput value={htmlSource || initialHtml} language="html" showLanguageSelector={false} showToolbar={false} borderless onChange={handleHtmlChange} disabled={disabled} /> : <CodeEditorInput value={markdownSource} language="markdown" showLanguageSelector={false} showToolbar={false} borderless onChange={handleMarkdownChange} disabled={disabled} />}
             </section>
             <section className={styles["rich-text-editor-source__panel"]}>
               <div className={styles["rich-text-editor-source__panel-title"]}><span>Live preview</span><span className={styles["rich-text-editor-source__safe-label"]}>Safe render</span></div>

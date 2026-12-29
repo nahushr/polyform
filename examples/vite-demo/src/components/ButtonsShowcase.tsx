@@ -28,7 +28,7 @@ import {
   type FormCardConfig,
 } from "@simplishelf/polyform";
 import { fillDemoFormData } from "../utils/fillDemoFormData";
-import styles from "./ButtonsShowcase.module.scss";
+import styles from "../styles/ButtonsShowcase.module.scss";
 
 interface ButtonShowcaseValues {
   sample: string;

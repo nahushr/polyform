@@ -66,7 +66,7 @@ import {
   type ThreadCraftSubmitPayload,
   type WebsiteProject,
 } from "@simplishelf/polyform";
-import "./AdditionalComponentsShowcase.scss";
+import "../styles/AdditionalComponentsShowcase.scss";
 
 interface DemoCategory {
   id: number;

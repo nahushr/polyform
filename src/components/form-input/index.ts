@@ -87,6 +87,8 @@ export { default as ToggleGroupList, default as GroupedToggleSwitch } from "./To
 export type { ToggleGroupItem, ToggleGroupListProps, ToggleGroupListProps as GroupedToggleSwitchProps } from "./ToggleGroupList";
 export { default as GroupedCheckboxList } from "./CheckboxPermissionCard";
 export type { CheckboxPermissionCardProps as GroupedCheckboxListProps, CheckboxPermissionItem as GroupedCheckboxItem } from "./CheckboxPermissionCard";
+export { default as CardCheckboxGroup } from "./CardCheckboxGroup";
+export type { CardCheckboxGroupProps, CardCheckboxOption } from "./CardCheckboxGroup";
 export { default as CreditCardPaymentForm } from "./CreditCardPaymentForm";
 export type {
   CreditCardBillingAddress,

@@ -1,0 +1,12 @@
+.sidebarPreview {
+  width: 100%;
+  max-width: 300px;
+
+  :global([data-test-id="website-project-editor"] > div:has(> aside[aria-label="Website project files"])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(section[aria-label="Project editor and preview"]) {
+    display: none;
+  }
+}
