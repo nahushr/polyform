@@ -10,6 +10,14 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@simplishelf\/polyform\/style\.css$/,
+        replacement: `${sourceRoot}/styles/typography.scss`,
+      },
+      {
+        find: /^@simplishelf\/polyform\/mui$/,
+        replacement: `${sourceRoot}/components/admin-ui/mui.ts`,
+      },
+      {
         find: /^@simplishelf\/polyform$/,
         replacement: `${sourceRoot}/index.ts`,
       },
