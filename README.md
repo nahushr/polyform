@@ -239,6 +239,8 @@ These controls are exported from the package root for screens that need a focuse
 | `WebsiteProjectEditor`                                                 | Borderless emerald-themed multi-file project editor with file explorer, syntax-highlighted code editor, and live preview (no outer card border or redundant header). |
 | `ProductBasicInfoSection`, `ProductVariantsSection`                    | Focused product cards that accept the same field sections and React Hook Form state as `PolyForm`.               |
 | `PaginationComponent`                                                  | Item count and page navigation.                                                                                  |
+| `FileDropZone`, `CurrencyNumberInput`, `ColorSwatch`                   | Standalone file, currency amount, and color display controls.                                                    |
+| `PolyFormContentCard`, `PolyFormCardGrid`, `PolyFormActionRow`, `PolyFormActionButton`, `PolyFormCheckboxOption` | Composable card, layout, action, and checkbox building blocks. |
 
 The Vite demo includes interactive samples of these components, including async hierarchical options, controlled product sections, package images, pickup inventory, and a live website project editor.
 
@@ -262,4 +264,16 @@ import { CommentComposer } from "@simplishelf/polyform";
 />;
 ```
 
-The package also exports `PolyFormButton`, `BlueButton`, `RedButton`, `LinkButton`, `PolyFormPressable`, `GridActionBar`, `GridActionButton`, and payment wallet buttons through `PaymentWalletGroup`. The `@simplishelf/polyform/buttons` entry point provides button components directly. Storefront components use the separate `@simplishelf/polyform/storefront` entry point and require `react-native` and `@simplishelf/threadcraft` in the consuming app.
+### Button and wallet components
+
+The package root and `@simplishelf/polyform/buttons` entry point export the button families together:
+
+| Group | Exports |
+|---|---|
+| Styled actions | `PolyFormButton`, `BlueButton`, `RedButton`, `GrayButton`, `LinkButton`, `GridActionBar`, `GridActionButton` |
+| Material UI primitives | `AppButton`, `AppButtonBase`, `AppButtonGroup`, `AppToggleButton`, `AppToggleButtonGroup`, `AppLink` |
+| Icon and floating actions | `IconButton`, `AppIconButton`, `AppFab` |
+| Pressable adapters | `PolyFormPressable`, `OpsPressable`, `StorefrontPressable` |
+| Wallet buttons | `ApplePayButton`, `GooglePayButton`, `PayPalButton`, `KlarnaButton`, `RazorpayButton`, `PaymentWalletGroup` |
+
+The demo groups these by use and provides working click feedback for each. Storefront components use the separate `@simplishelf/polyform/storefront` entry point and require `react-native` and `@simplishelf/threadcraft` in the consuming app.

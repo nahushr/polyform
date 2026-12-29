@@ -1,8 +1,19 @@
 import { useState } from "react";
 import { Paper, Typography } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { useForm } from "react-hook-form";
 import {
   ApplePayButton,
+  AppButton,
+  AppButtonBase,
+  AppButtonGroup,
+  AppFab,
+  AppIconButton,
+  AppLink,
+  AppToggleButton,
+  AppToggleButtonGroup,
   BlueButton,
   AttachmentPicker,
   ChatProviderControls,
@@ -13,15 +24,18 @@ import {
   FieldType,
   FileDropZone,
   GooglePayButton,
+  GrayButton,
   GroupedChoiceListInput,
   GridActionBar,
   GridActionButton,
   HierarchicalAutocompleteInput,
   ImageSlotsUpload,
+  IconButton,
   LinkButton,
   KlarnaButton,
   MultiSelectInput,
   NumberStepperInput,
+  OpsPressable,
   PackageAttachments,
   PayPalButton,
   PaginationComponent,
@@ -42,6 +56,7 @@ import {
   ReplyRolePicker,
   SearchInput,
   SegmentedTabsInput,
+  StorefrontPressable,
   WebsiteProjectEditor,
   type FieldConfig,
   type PackageLocationData,
@@ -236,12 +251,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
   const [selectedModel, setSelectedModel] = useState("gpt-4.1-mini");
   const [rating, setRating] = useState(4);
   const [currentPage, setCurrentPage] = useState(2);
-  const [standaloneMultiSelect, setStandaloneMultiSelect] = useState<Array<string | number>>([
-    "stripe",
-    "razorpay",
-    "paypal",
-    "gpay",
-  ]);
+  const [standaloneMultiSelect, setStandaloneMultiSelect] = useState<
+    Array<string | number>
+  >(["stripe", "razorpay", "paypal", "gpay"]);
   const [demoPrice, setDemoPrice] = useState("189.50");
   const [demoCurrency, setDemoCurrency] = useState("USD");
   const [selectedSwatchColor, setSelectedSwatchColor] = useState("#087d70");
@@ -253,6 +265,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
     "",
   ]);
   const [checkboxOptionChecked, setCheckboxOptionChecked] = useState(true);
+  const [buttonMode, setButtonMode] = useState<"edit" | "view">("edit");
   const [buttonMessage, setButtonMessage] = useState(
     "Choose an action to see it respond.",
   );
@@ -629,63 +642,178 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               Reusable button variants, grid action bars, and pagination.
             </Typography>
           </div>
-          <div className="demo-library__button-row">
-            <PolyFormButton
-              variant="primary"
-              onClick={() =>
-                setButtonMessage("Primary PolyForm action selected.")
-              }
-            >
-              Primary
-            </PolyFormButton>
-            <PolyFormButton
-              variant="outlined"
-              onClick={() =>
-                setButtonMessage("Outlined PolyForm action selected.")
-              }
-            >
-              Outlined
-            </PolyFormButton>
-            <BlueButton
-              size="small"
-              onClick={() => setButtonMessage("BlueButton selected.")}
-            >
-              Blue action
-            </BlueButton>
-            <RedButton
-              size="small"
-              onClick={() => setButtonMessage("RedButton selected.")}
-            >
-              Remove
-            </RedButton>
-            <LinkButton
-              size="small"
-              onClick={() => setButtonMessage("LinkButton selected.")}
-            >
-              Secondary action
-            </LinkButton>
-            <PolyFormPressable
-              accessibilityLabel="Save a draft"
-              className="demo-library__pressable"
-              onPress={() => setButtonMessage("Draft saved.")}
-            >
-              Save draft
-            </PolyFormPressable>
+          <div className="demo-library__button-section">
+            <Typography component="h4" variant="subtitle2">
+              Styled actions
+            </Typography>
+            <div className="demo-library__button-row">
+              <PolyFormButton
+                variant="primary"
+                onClick={() =>
+                  setButtonMessage("Primary PolyForm action selected.")
+                }
+              >
+                Primary
+              </PolyFormButton>
+              <PolyFormButton
+                variant="outlined"
+                onClick={() =>
+                  setButtonMessage("Outlined PolyForm action selected.")
+                }
+              >
+                Outlined
+              </PolyFormButton>
+              <BlueButton
+                size="small"
+                onClick={() => setButtonMessage("BlueButton selected.")}
+              >
+                Blue action
+              </BlueButton>
+              <RedButton
+                size="small"
+                onClick={() => setButtonMessage("RedButton selected.")}
+              >
+                Remove
+              </RedButton>
+              <GrayButton
+                size="small"
+                onClick={() => setButtonMessage("GrayButton selected.")}
+              >
+                Cancel
+              </GrayButton>
+              <LinkButton
+                size="small"
+                onClick={() => setButtonMessage("LinkButton selected.")}
+              >
+                Secondary action
+              </LinkButton>
+              <PolyFormPressable
+                accessibilityLabel="Save a draft"
+                className="demo-library__pressable"
+                onPress={() => setButtonMessage("Draft saved.")}
+              >
+                Save draft
+              </PolyFormPressable>
+              <OpsPressable
+                className="demo-library__pressable"
+                onClick={() => setButtonMessage("OpsPressable selected.")}
+              >
+                OpsPressable
+              </OpsPressable>
+              <StorefrontPressable
+                className="demo-library__pressable"
+                accessibilityLabel="Open storefront preview"
+                onPress={() =>
+                  setButtonMessage("StorefrontPressable selected.")
+                }
+              >
+                StorefrontPressable
+              </StorefrontPressable>
+            </div>
+            <GridActionBar>
+              <GridActionButton
+                appearance="secondary"
+                onClick={() => setButtonMessage("Import action selected.")}
+              >
+                Import
+              </GridActionButton>
+              <GridActionButton
+                appearance="primary"
+                onClick={() => setButtonMessage("Add action selected.")}
+              >
+                Add item
+              </GridActionButton>
+            </GridActionBar>
           </div>
-          <GridActionBar>
-            <GridActionButton
-              appearance="secondary"
-              onClick={() => setButtonMessage("Import action selected.")}
-            >
-              Import
-            </GridActionButton>
-            <GridActionButton
-              appearance="primary"
-              onClick={() => setButtonMessage("Add action selected.")}
-            >
-              Add item
-            </GridActionButton>
-          </GridActionBar>
+          <div className="demo-library__control-grid">
+            <div className="demo-library__button-section">
+              <Typography component="h4" variant="subtitle2">
+                MUI button primitives
+              </Typography>
+              <div className="demo-library__button-row">
+                <AppButton
+                  size="small"
+                  variant="contained"
+                  onClick={() => setButtonMessage("AppButton selected.")}
+                >
+                  AppButton
+                </AppButton>
+                <AppButtonBase
+                  className="demo-library__base-button"
+                  onClick={() => setButtonMessage("AppButtonBase selected.")}
+                >
+                  AppButtonBase
+                </AppButtonBase>
+                <AppButtonGroup
+                  size="small"
+                  variant="outlined"
+                  aria-label="Button group example"
+                >
+                  <AppButton
+                    onClick={() => setButtonMessage("Previous selected.")}
+                  >
+                    Previous
+                  </AppButton>
+                  <AppButton onClick={() => setButtonMessage("Next selected.")}>
+                    Next
+                  </AppButton>
+                </AppButtonGroup>
+                <AppToggleButtonGroup
+                  exclusive
+                  size="small"
+                  value={buttonMode}
+                  aria-label="Button display mode"
+                  onChange={(_event, nextMode) => {
+                    if (nextMode) setButtonMode(nextMode);
+                  }}
+                >
+                  <AppToggleButton value="edit">Edit</AppToggleButton>
+                  <AppToggleButton value="view">View</AppToggleButton>
+                </AppToggleButtonGroup>
+                <AppLink
+                  href="https://github.com/nahushr/polyform"
+                  underline="hover"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setButtonMessage("AppLink selected.");
+                  }}
+                >
+                  AppLink
+                </AppLink>
+              </div>
+            </div>
+            <div className="demo-library__button-section">
+              <Typography component="h4" variant="subtitle2">
+                Icon buttons and FAB
+              </Typography>
+              <div className="demo-library__icon-row">
+                <IconButton
+                  color="primary"
+                  aria-label="Edit record"
+                  title="Edit record"
+                  onClick={() => setButtonMessage("IconButton selected.")}
+                >
+                  <EditOutlinedIcon />
+                </IconButton>
+                <AppIconButton
+                  color="error"
+                  aria-label="Delete record"
+                  title="Delete record"
+                  onClick={() => setButtonMessage("AppIconButton selected.")}
+                >
+                  <DeleteOutlineIcon />
+                </AppIconButton>
+                <AppFab
+                  color="primary"
+                  size="small"
+                  aria-label="Add item"
+                  onClick={() => setButtonMessage("AppFab selected.")}
+                >
+                  <AddIcon />
+                </AppFab>
+              </div>
+            </div>
+          </div>
           <div className="demo-library__control">
             <Typography component="h4" variant="subtitle2">
               Payment wallet button styles
@@ -740,15 +868,21 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           </div>
         </Paper>
 
-        <Paper className="additional-showcase__card additional-showcase__card--wide" elevation={0}>
+        <Paper
+          className="additional-showcase__card additional-showcase__card--wide"
+          elevation={0}
+        >
           <div className="additional-showcase__card-head">
-            <Typography variant="h6">New standalone controls &amp; layout cards</Typography>
+            <Typography variant="h6">
+              New standalone controls &amp; layout cards
+            </Typography>
             <Typography variant="body2">
-              Single-row MultiSelectInput, CurrencyNumberInput, ColorSwatch, FileDropZone, ImageSlotsUpload, and PolyFormCards helpers.
+              Single-row MultiSelectInput, CurrencyNumberInput, ColorSwatch,
+              FileDropZone, ImageSlotsUpload, and PolyFormCards helpers.
             </Typography>
           </div>
           <div className="additional-showcase__stack">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, alignItems: "end" }}>
+            <div className="additional-showcase__layout-controls">
               <MultiSelectInput
                 label="Payment gateways (single-row)"
                 placeholder="Select gateways..."
@@ -764,7 +898,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
                 onChange={setStandaloneMultiSelect}
               />
 
-              <div style={{ display: "flex", gap: 8, alignItems: "end" }}>
+              <div className="additional-showcase__currency-control">
                 <CurrencyNumberInput
                   label="Unit price"
                   currency={demoCurrency}
@@ -772,19 +906,10 @@ export function AdditionalComponentsShowcase(): JSX.Element {
                   onChange={(event) => setDemoPrice(event.target.value)}
                 />
                 <select
+                  className="additional-showcase__currency-select"
                   aria-label="Demo currency"
                   value={demoCurrency}
                   onChange={(event) => setDemoCurrency(event.target.value)}
-                  style={{
-                    height: 44,
-                    padding: "0 10px",
-                    borderRadius: 10,
-                    border: "1px solid #d5e5d9",
-                    background: "#fff",
-                    color: "#173e2c",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -794,27 +919,24 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#173e2c" }}>ColorSwatch:</span>
-              {["#087d70", "#17563d", "#2563eb", "#7c3aed", "#d97706", "#b91c1c"].map((hex) => (
+            <div className="additional-showcase__swatches">
+              <span className="additional-showcase__swatches-label">
+                ColorSwatch:
+              </span>
+              {[
+                "#087d70",
+                "#17563d",
+                "#2563eb",
+                "#7c3aed",
+                "#d97706",
+                "#b91c1c",
+              ].map((hex) => (
                 <button
                   key={hex}
                   type="button"
                   onClick={() => setSelectedSwatchColor(hex)}
                   aria-label={`Select color ${hex}`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    borderRadius: 999,
-                    border: selectedSwatchColor === hex ? "1.5px solid #087d70" : "1px solid #dce9df",
-                    background: selectedSwatchColor === hex ? "#eef8f3" : "#fff",
-                    cursor: "pointer",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#173e2c",
-                  }}
+                  className={`additional-showcase__swatch-option${selectedSwatchColor === hex ? " additional-showcase__swatch-option--selected" : ""}`}
                 >
                   <ColorSwatch color={hex} />
                   <span>{hex}</span>
@@ -822,7 +944,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               ))}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+            <div className="additional-showcase__upload-grid">
               <div>
                 <Typography variant="subtitle2" gutterBottom>
                   FileDropZone
@@ -855,7 +977,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               subtitle="Reusable framed card with PolyFormCheckboxOption and PolyFormActionRow."
               testId="demo-polyform-content-card"
             >
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="additional-showcase__option-stack">
                 <PolyFormCheckboxOption
                   checked={checkboxOptionChecked}
                   onChange={setCheckboxOptionChecked}

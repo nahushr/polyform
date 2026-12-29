@@ -3,7 +3,12 @@ import { PolyFormShowcaseShell } from "./components/PolyFormShowcaseShell";
 import { buildPolyFormSections } from "./sections";
 
 const App = (): JSX.Element => {
-  return <PolyFormShowcaseShell sections={buildPolyFormSections()} version="v0.1.9" />;
+  return (
+    <PolyFormShowcaseShell
+      sections={buildPolyFormSections()}
+      version="latest"
+    />
+  );
 };
 
 export default App;
