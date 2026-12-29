@@ -133,7 +133,7 @@ const JsonContainerNode = ({
 }: JsonNodeProps & { entries: JsonEntry[]; isArray: boolean }): JSX.Element => (
   <details
     className={`${styles.node} ${root ? styles.rootNode : ""}`}
-    open={expandAll ?? (root ? defaultExpandRoot : false)}
+    open={expandAll ?? (root && defaultExpandRoot)}
   >
     <summary className={styles.summary}>
       <span className={styles.chevron} aria-hidden="true" />
