@@ -10,19 +10,20 @@
 </p>
 
 <p align="center">
-  <a href="https://stackblitz.com/fork/github/nahushr/polyform?file=examples/vite-demo/src/App.tsx&amp;startScript=dev:example"><img alt="Open the PolyForm example in StackBlitz" src="https://developer.stackblitz.com/img/open_in_stackblitz.svg" /></a>
+  <a href="https://polyform.surge.sh"><img alt="Live demo on polyform.surge.sh" src="https://img.shields.io/badge/demo-polyform.surge.sh-087d70?style=flat-square" /></a>
 </p>
 
 ## Demo
 
-| Online | Local |
-|---|---|
-| [Open the React example in StackBlitz](https://stackblitz.com/fork/github/nahushr/polyform?file=examples/vite-demo/src/App.tsx&startScript=dev:example) | `npm ci` → `npm run dev:example` → [localhost:7001](http://localhost:7001) |
+| Online                                              | Local                                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------------- |
+| [https://polyform.surge.sh](https://polyform.surge.sh) | `npm ci` → `npm run dev:example` → [localhost:7001](http://localhost:7001) |
 
-| Example | Fixture | Features |
-|---|---|---|
-| Complete form | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx) | Every built-in field type, grouped into separate cards from one field array |
-| Submit and inspect | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx) | Submit displays the current React Hook Form values as formatted JSON; submit again to see edits |
+| Example               | Fixture                                                                                                                                    | Features                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Complete form         | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Every built-in field type, grouped into separate cards from one field array                     |
+| Submit and inspect    | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Submit displays the current React Hook Form values as formatted JSON; submit again to see edits |
+| Additional components | [`examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx`](examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx) | Standalone controls, product sections, website editor, messaging, buttons, and pagination       |
 
 ## Install and import
 
@@ -50,7 +51,11 @@ Put the form fields in one array and arrange slices of that array into as many c
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { FieldType, PolyForm, type FormCardConfig } from "@simplishelf/polyform";
+import {
+  FieldType,
+  PolyForm,
+  type FormCardConfig,
+} from "@simplishelf/polyform";
 
 interface LeadFormData {
   firstName: string;
@@ -78,8 +83,13 @@ const cards: FormCardConfig<LeadFormData>[] = [
 ];
 
 function LeadForm() {
-  const { control, handleSubmit, setValue, trigger, formState: { errors } } =
-    useForm<LeadFormData>();
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    trigger,
+    formState: { errors },
+  } = useForm<LeadFormData>();
 
   return (
     <form onSubmit={handleSubmit((values) => console.log(values))}>
@@ -125,8 +135,13 @@ import { useForm } from "react-hook-form";
 import { PolyForm, PolyFormTestFillButton } from "@simplishelf/polyform";
 
 function LeadForm() {
-  const { control, handleSubmit, setValue, trigger, formState: { errors } } =
-    useForm<LeadFormData>();
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    trigger,
+    formState: { errors },
+  } = useForm<LeadFormData>();
 
   return (
     <form onSubmit={handleSubmit((values) => console.log(values))}>
@@ -155,7 +170,11 @@ Set `isView` to render a separate, responsive data summary. It does not render t
 ```
 
 ```tsx
-const { control, watch, formState: { errors } } = useForm<LeadFormData>();
+const {
+  control,
+  watch,
+  formState: { errors },
+} = useForm<LeadFormData>();
 const values = watch();
 
 <PolyForm
@@ -164,7 +183,7 @@ const values = watch();
   errors={errors}
   values={values}
   isView={isViewMode}
-/>
+/>;
 ```
 
 The read-only presenter formats phone numbers with country flags, currency values with their currency symbol and flag, and addresses, date ranges, choices, ratings, colors, images, files, code, and key-value metadata with layouts tailored to each type. Passwords are masked. Numeric fields can name a related currency field to display currency formatting:
@@ -182,25 +201,65 @@ For custom fields, `viewContent(value, values)` can return the display content u
 
 ## Supported field types
 
-`Text`, `Email`, `Phone`, `Password`, `Number`, `Date`, `DateRange`, `DateTime`, `Time`, `Select`, `Autocomplete`, `LazyAutocomplete`, `Textarea`, `RichText`, `Image`, `MultipleImage`, `MultipleFile`, `Code`, `Checkbox`, `MultiCheckbox`, `Radio`, `RadioGroup`, `MultiSelect`, `LeadLabels`, `Address`, `Switch`, `Currency`, `Slider`, `RangeSlider`, `Rating`, `EmojiText`, `Color`, `KeyValue`, and `KeyValueSelect`.
+`Text`, `Email`, `Url`, `Phone`, `Password`, `Number`, `Date`, `DateRange`, `DateTime`, `Time`, `Select`, `Autocomplete`, `LazyAutocomplete`, `Textarea`, `RichText`, `Image`, `MultipleImage`, `MultipleFile`, `Code`, `Checkbox`, `MultiCheckbox`, `Radio`, `RadioGroup`, `MultiSelect`, `LeadLabels`, `Address`, `Switch`, `Currency`, `Slider`, `RangeSlider`, `Rating`, `EmojiText`, `Color`, `KeyValue`, and `KeyValueSelect`.
 
-| Field types | Value / configuration |
-|---|---|
-| `Text`, `Email`, `Phone`, `Password`, `Textarea`, `Code` | String values. Code supports TypeScript, JavaScript, Python, SQL, JSON, HTML, CSS, and plain text. |
-| `Number`, `Slider`, `Rating` | Number values; `Rating` also accepts `null`. Configure sliders with `sliderMin`, `sliderMax`, `sliderStep`, `sliderMarks`, and `sliderUnit`. |
-| `Date`, `DateTime`, `Time` | Date values or `null`; `DateTimeValue` keeps the selected date and timezone together. |
-| `DateRange` | One field stores a `DateRangeValue` object with `start` and `end` dates and uses a connected range picker. |
-| `Select`, `Autocomplete`, `LazyAutocomplete`, `Currency` | Single values. Lazy options use `fetchOptions`; currency selection includes searchable currency choices. |
-| `MultiSelect`, `LeadLabels` | Chip-based multi-values. `LeadLabels` accepts `LeadLabelOption[]` and `leadLabelOptions`, with colored chips and label creation. |
-| `Checkbox`, `Switch`, `Radio` | Boolean values. |
-| `MultiCheckbox`, `RadioGroup` | String or number choices from `options`; set `row: true` for a horizontal layout. |
-| `Image` | One image value. |
-| `MultipleImage` | `Record<string, string>` of image previews; select a batch together, inspect every preview, and remove individual images. |
-| `MultipleFile` | `File[]` with selected file names, sizes, and per-file removal. Upload fields accept `maxFiles`, `maxSizeMB`, and `accept`. |
-| `Address` | Address object. Supports built-in country, state, and city lookup when `country-state-city` is installed. |
-| `RichText` | HTML content from the rich-text editor. |
-| `EmojiText` | Searchable emoji picker with the full emoji list and cursor-aware insertion; `maxLength` sets the character limit. |
-| `Color` | CSS color string such as hex or RGB, with a preview swatch. |
-| `KeyValue`, `KeyValueSelect` | `KeyValueEntry[]` metadata rows; the select variant supports shared or per-key `keyOptions`, `valueOptions`, and `valueOptionsByKey`. |
+| Field types                                                     | Value / configuration                                                                                                                        |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Text`, `Email`, `Url`, `Phone`, `Password`, `Textarea`, `Code` | String values. Code supports TypeScript, JavaScript, Python, SQL, JSON, HTML, CSS, and plain text.                                           |
+| `Number`, `Slider`, `Rating`                                    | Number values; `Rating` also accepts `null`. Configure sliders with `sliderMin`, `sliderMax`, `sliderStep`, `sliderMarks`, and `sliderUnit`. |
+| `Date`, `DateTime`, `Time`                                      | Date values or `null`; `DateTimeValue` keeps the selected date and timezone together.                                                        |
+| `DateRange`                                                     | One field stores a `DateRangeValue` object with `start` and `end` dates and uses a connected range picker.                                   |
+| `Select`, `Autocomplete`, `LazyAutocomplete`, `Currency`        | Single values. Lazy options use `fetchOptions`; currency selection includes searchable currency choices.                                     |
+| `MultiSelect`, `LeadLabels`                                     | Chip-based multi-values. `MultiSelectInput` renders a single-row (`44px`), white outlined searchable dropdown with emerald checkboxes, truncated pill chips, inline remove buttons, and a `+N` overflow badge (`maxVisibleTags`, default `2`). `LeadLabels` accepts `LeadLabelOption[]` and `leadLabelOptions`, with colored chips and label creation.             |
+| `Checkbox`, `Switch`, `Radio`                                   | Boolean values.                                                                                                                              |
+| `MultiCheckbox`, `RadioGroup`                                   | String or number choices from `options`; set `row: true` for a horizontal layout.                                                            |
+| `Image`                                                         | One image value.                                                                                                                             |
+| `MultipleImage`                                                 | `Record<string, string>` of image previews; select a batch together, inspect every preview, and remove individual images.                    |
+| `MultipleFile`                                                  | `File[]` with selected file names, sizes, and per-file removal. Upload fields accept `maxFiles`, `maxSizeMB`, and `accept`.                  |
+| `Address`                                                       | Address object. Supports built-in country, state, and city lookup when `country-state-city` is installed.                                    |
+| `RichText`                                                      | HTML content from the rich-text editor.                                                                                                      |
+| `EmojiText`                                                     | Searchable emoji picker with the full emoji list and cursor-aware insertion; `maxLength` sets the character limit.                           |
+| `Color`                                                         | CSS color string such as hex or RGB, with a preview swatch.                                                                                  |
+| `KeyValue`, `KeyValueSelect`                                    | `KeyValueEntry[]` metadata rows; the select variant supports shared or per-key `keyOptions`, `valueOptions`, and `valueOptionsByKey`.        |
 
 See [`examples/vite-demo`](./examples/vite-demo) for a runnable form that renders every built-in field from one configuration array across separate cards. Its submit handler belongs to the application: the example uses React Hook Form's `handleSubmit` to show the values as JSON, and updates that JSON each time the form is submitted.
+
+## Additional reusable components
+
+These controls are exported from the package root for screens that need a focused component outside a `PolyForm` field array:
+
+| Component                                                              | Use                                                                                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `SearchInput`                                                          | Controlled search with optional submit and clear actions.                                                        |
+| `ChoiceChipGroupInput`, `GroupedChoiceListInput`, `SegmentedTabsInput` | Single-choice chips, grouped choices, and accessible tab-like selection.                                         |
+| `HierarchicalAutocompleteInput`                                        | Async tree browsing with parent navigation and leaf selection.                                                   |
+| `NumberStepperInput`                                                   | Bounded numeric entry with increment, decrement, and optional max action.                                        |
+| `ImageSlotsUpload`, `PackageAttachments`                               | Fixed image slots, including the five-slot package image variant.                                                |
+| `PickupLocationQuantityManager`                                        | Controlled stock quantities for product or package locations; supply `renderGrid` to connect your location grid. |
+| `WebsiteProjectEditor`                                                 | Borderless emerald-themed multi-file project editor with file explorer, syntax-highlighted code editor, and live preview (no outer card border or redundant header). |
+| `ProductBasicInfoSection`, `ProductVariantsSection`                    | Focused product cards that accept the same field sections and React Hook Form state as `PolyForm`.               |
+| `PaginationComponent`                                                  | Item count and page navigation.                                                                                  |
+
+The Vite demo includes interactive samples of these components, including async hierarchical options, controlled product sections, package images, pickup inventory, and a live website project editor.
+
+### Comment and chat components
+
+The package root also exports `CommentComposer`, `AttachmentPicker`, `EmojiPicker`, `RatingPicker`, `ReplyRolePicker`, and `ChatProviderControls`. `CommentComposer` can compose attachment, emoji, and rating controls in a comment, review, or chat flow:
+
+```tsx
+import { CommentComposer } from "@simplishelf/polyform";
+
+<CommentComposer
+  variant="review"
+  showRating
+  allowRatingInput
+  allowAttachments
+  allowEmoji
+  newCommentAuthorType="customer"
+  replyingTo={null}
+  onCancelReply={() => undefined}
+  onSubmit={async (payload) => console.log(payload)}
+/>;
+```
+
+The package also exports `PolyFormButton`, `BlueButton`, `RedButton`, `LinkButton`, `PolyFormPressable`, `GridActionBar`, `GridActionButton`, and payment wallet buttons through `PaymentWalletGroup`. The `@simplishelf/polyform/buttons` entry point provides button components directly. Storefront components use the separate `@simplishelf/polyform/storefront` entry point and require `react-native` and `@simplishelf/threadcraft` in the consuming app.

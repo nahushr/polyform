@@ -1,5 +1,5 @@
+export { default as AppAutocomplete } from "@mui/material/Autocomplete";
 export {
-  Autocomplete as AppAutocomplete,
   Box as AppBox,
   Button as AppButton,
   ButtonBase as AppButtonBase,
@@ -28,23 +28,23 @@ export {
   Slider as AppSlider,
   Switch as AppSwitch,
   Tooltip as AppTooltip,
+  Typography as AppTypography,
 } from "@mui/material";
-export {
-  OpsFormTextField as AppTextField,
-  OpsFormTypography as AppTypography,
-} from "@simplishelf/opscards/polyform-ui";
-
 export {
   OpsModal as AppDialog,
   OpsModalActions as AppDialogActions,
   OpsModalContent as AppDialogContent,
   OpsModalContentText as AppDialogContentText,
   OpsModalHeader as AppDialogTitle,
-} from "@simplishelf/opscards/polyform-ui";
+} from "@simplishelf/opscards";
+export { default as AppTextField } from "./OpsFormTextField";
 
-export type { AutocompleteProps, AutocompleteRenderInputParams } from "@mui/material/Autocomplete";
+export type {
+  AutocompleteProps,
+  AutocompleteRenderInputParams,
+} from "@mui/material/Autocomplete";
 export type { PaginationProps } from "@mui/material/Pagination";
 export type { PaginationItemProps } from "@mui/material/PaginationItem";
 export type { RadioGroupProps } from "@mui/material/RadioGroup";
 export type { RadioProps } from "@mui/material/Radio";
-export type { TextFieldProps } from "@mui/material/TextField";
+export type { AppTextFieldProps as TextFieldProps } from "./OpsFormTextField";

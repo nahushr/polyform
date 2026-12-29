@@ -22,10 +22,12 @@ import {
 } from "@simplishelf/polyform";
 import "@simplishelf/polyform/style.css";
 import { DevicePreview } from "./components/DevicePreview";
+import { AdditionalComponentsShowcase } from "./components/AdditionalComponentsShowcase";
 
 interface DemoFormValues {
   firstName: string;
   email: string;
+  website: string;
   phone: string;
   password: string;
   employees: number;
@@ -92,6 +94,12 @@ const showcaseFields: FieldConfig<DemoFormValues>[] = [
     placeholder: "name@company.com",
   },
   {
+    name: "website",
+    label: "Website",
+    type: FieldType.Url,
+    placeholder: "https://example.com",
+  },
+  {
     name: "phone",
     label: "Phone",
     type: FieldType.Phone,
@@ -150,7 +158,12 @@ const showcaseFields: FieldConfig<DemoFormValues>[] = [
     label: "Lazy autocomplete",
     type: FieldType.LazyAutocomplete,
     fetchOptions: (searchText, start, pageSize) => {
-      const names = ["Avery Morgan", "Jordan Lee", "Morgan Patel", "Riley Chen"];
+      const names = [
+        "Avery Morgan",
+        "Jordan Lee",
+        "Morgan Patel",
+        "Riley Chen",
+      ];
       const matchingNames = names.filter((name) =>
         name.toLowerCase().includes(searchText.trim().toLowerCase()),
       );
@@ -469,7 +482,7 @@ const showcaseCards: FormCardConfig<DemoFormValues>[] = [
     },
     sections: [
       {
-        fields: showcaseFields.slice(0, 10),
+        fields: showcaseFields.slice(0, 11),
       },
     ],
   },
@@ -492,7 +505,7 @@ const showcaseCards: FormCardConfig<DemoFormValues>[] = [
     },
     sections: [
       {
-        fields: showcaseFields.slice(10, advancedControlsStart),
+        fields: showcaseFields.slice(11, advancedControlsStart),
       },
     ],
   },
@@ -516,16 +529,16 @@ const createDemoAttachment = (): File[] =>
   typeof File === "undefined"
     ? []
     : [
-        new File(
-          ["PolyForm demo attachment"],
-          "campaign-brief.txt",
-          { type: "text/plain", lastModified: Date.now() },
-        ),
+        new File(["PolyForm demo attachment"], "campaign-brief.txt", {
+          type: "text/plain",
+          lastModified: Date.now(),
+        }),
       ];
 
 const initialValues: DemoFormValues = {
   firstName: "Avery",
   email: "avery.morgan@example.com",
+  website: "https://northstarlabs.example",
   phone: "+14155552671",
   password: "",
   employees: 42,
@@ -633,8 +646,6 @@ const App = (): JSX.Element => {
       2,
     );
 
-
-
   return (
     <Container maxWidth="lg" className="demo-page">
       <Box className="demo-intro">
@@ -659,7 +670,10 @@ const App = (): JSX.Element => {
           <div className="demo-form__view-toggle">
             <div className="demo-form__view-toggle-copy">
               <strong>Form presentation</strong>
-              <span>Switch between editable controls and a polished read-only summary.</span>
+              <span>
+                Switch between editable controls and a polished read-only
+                summary.
+              </span>
             </div>
             <FormControlLabel
               className="demo-form__view-toggle-control"
@@ -712,6 +726,9 @@ const App = (): JSX.Element => {
             </Paper>
           )}
         </Box>
+      </DevicePreview>
+      <DevicePreview label="Additional component examples">
+        <AdditionalComponentsShowcase />
       </DevicePreview>
     </Container>
   );

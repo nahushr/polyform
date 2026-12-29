@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useState } from "react";
 
-import { OpsFormTextField } from "@simplishelf/opscards/polyform-ui";
+import { AppTextField as OpsFormTextField } from "../material-ui-component-wrappers";
 import type { TextFieldProps } from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
@@ -20,7 +20,9 @@ export interface TextFieldInputProps extends Omit<
  */
 const formatNumberWithCommas = (value: number | string): string => {
   const numValue =
-    typeof value === "string" ? Number.parseFloat(value.replace(/,/g, "")) : value;
+    typeof value === "string"
+      ? Number.parseFloat(value.replace(/,/g, ""))
+      : value;
   if (Number.isNaN(numValue)) return "";
   // Format with Indian locale (en-IN) which uses commas for thousands
   return numValue.toLocaleString("en-IN", {
@@ -148,7 +150,9 @@ const TextFieldInput = forwardRef<HTMLDivElement, TextFieldInputProps>(
     // Use "text" type when formatting numbers (number inputs don't support formatting)
     const inputType = shouldFormatNumber ? "text" : type;
     const inputStyleClass =
-      variant === "outlined" ? styles["outlined-input"] : styles["filled-input"];
+      variant === "outlined"
+        ? styles["outlined-input"]
+        : styles["filled-input"];
 
     return (
       <OpsFormTextField

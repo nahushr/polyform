@@ -1,0 +1,211 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.grid1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.masonry {
+  display: block;
+  column-gap: 1rem;
+  column-count: 3;
+
+  > * {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--polyform-card-border, #dfe5ef);
+  border-radius: 1rem;
+  background: var(--polyform-card-background, #fff);
+}
+
+.cardView {
+  background: var(--polyform-view-card-background, #fbfcff);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cardHeading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--polyform-card-title-color, #17233b);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.cardSubtitle {
+  margin: 0;
+  color: var(--polyform-card-subtitle-color, #64748b);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cardHeaderAction {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: #edf1ff;
+  color: #344fc4;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cardBody {
+  min-width: 0;
+}
+
+.option {
+  align-items: flex-start;
+  margin: 0;
+}
+
+.optionCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.optionTitle {
+  color: #1f2937;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.optionDescription {
+  color: #64748b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.actionButton {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.actionButtonPrimary {
+  background: #3d5bd9;
+
+  &:hover {
+    background: #304bbd;
+  }
+}
+
+.actionButtonSecondary {
+  border-color: #cdd5e3;
+  color: #283448;
+}
+
+.actionButtonTeal {
+  background: #087d70;
+
+  &:hover {
+    background: #06685e;
+  }
+}
+
+.actionButtonGreen {
+  background: #16845b;
+
+  &:hover {
+    background: #116d4b;
+  }
+}
+
+.gridFrame {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.75rem;
+}
+
+.gridFrameFlushTop {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .masonry {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid2,
+  .grid3,
+  .grid4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .masonry {
+    column-count: 1;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+}
