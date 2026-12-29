@@ -67,8 +67,49 @@ export const DEFAULT_TABLE_AS_JSON_LABELS: TableAsJsonLabels = {
   collapseAllAriaLabel: "Collapse all fields",
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
+
+type JsonEntry = readonly [string, unknown];
+
+const getEntries = (value: unknown): JsonEntry[] | undefined => {
+  if (Array.isArray(value)) return value.map((item, index) => [`[${index}]`, item] as const);
+  if (isRecord(value)) return Object.entries(value);
+  return undefined;
+};
+
+const getValueType = (value: unknown, labels: TableAsJsonLabels): string => {
+  if (value === null) return labels.nullType;
+  if (value === undefined) return labels.undefinedType;
+  if (typeof value === "boolean") return labels.booleanType;
+  if (typeof value === "number" || typeof value === "bigint") return labels.numberType;
+  if (typeof value === "string") return labels.stringType;
+  return typeof value;
+};
+
+const getTypeClassName = (valueType: string, labels: TableAsJsonLabels): string => {
+  if (valueType === labels.booleanType) return styles.typeBoolean;
+  if (valueType === labels.numberType) return styles.typeNumber;
+  if (valueType === labels.nullType || valueType === labels.undefinedType) return styles.typeNull;
+  return styles.typeString;
+};
+
+const getDisplayValue = (value: unknown, labels: TableAsJsonLabels): string => {
+  if (value === null) return labels.nullValue;
+  if (value === undefined) return labels.undefinedValue;
+  if (typeof value === "function") return `ƒ ${value.name || "fn"}()`;
+  if (typeof value === "object") {
+    try {
+      return JSON.stringify(value) ?? "{}";
+    } catch {
+      return "[unserializable value]";
+    }
+  }
+  return String(value);
+};
 
 type JsonNodeProps = {
   label: string;
@@ -80,81 +121,53 @@ type JsonNodeProps = {
   root?: boolean;
 };
 
-const JsonNode = ({
+const JsonContainerNode = ({
   label,
-  value,
   depth,
   expandAll,
   defaultExpandRoot = true,
   labels,
   root = false,
-}: JsonNodeProps): JSX.Element => {
-  const entries = Array.isArray(value)
-    ? value.map((item, index) => [`[${index}]`, item] as const)
-    : isRecord(value)
-      ? Object.entries(value)
-      : null;
+  entries,
+  isArray,
+}: JsonNodeProps & { entries: JsonEntry[]; isArray: boolean }): JSX.Element => (
+  <details
+    className={`${styles.node} ${root ? styles.rootNode : ""}`}
+    open={expandAll ?? (root ? defaultExpandRoot : false)}
+  >
+    <summary className={styles.summary}>
+      <span className={styles.chevron} aria-hidden="true" />
+      <span className={styles.key}>{label}</span>
+      <span className={`${styles.typeBadge} ${isArray ? styles.typeArray : styles.typeObject}`}>
+        {isArray ? labels.arrayType : labels.objectType}
+        <span className={styles.count}>{entries.length}</span>
+      </span>
+    </summary>
+    <div className={`${styles.children} ${depth === 0 ? styles.rootChildren : ""}`}>
+      {entries.length > 0 ? entries.map(([childLabel, childValue]) => (
+        <JsonNode
+          key={childLabel}
+          label={childLabel}
+          value={childValue}
+          depth={depth + 1}
+          expandAll={expandAll}
+          labels={labels}
+        />
+      )) : <div className={styles.empty}>{labels.emptyEntries}</div>}
+    </div>
+  </details>
+);
 
-  if (entries != null) {
-    const isArray = Array.isArray(value);
-
-    return (
-      <details
-        className={`${styles.node} ${root ? styles.rootNode : ""}`}
-        open={expandAll ?? (root ? defaultExpandRoot : false)}
-      >
-        <summary className={styles.summary}>
-          <span className={styles.chevron} aria-hidden="true" />
-          <span className={styles.key}>{label}</span>
-          <span className={`${styles.typeBadge} ${isArray ? styles.typeArray : styles.typeObject}`}>
-            {isArray ? labels.arrayType : labels.objectType}
-            <span className={styles.count}>{entries.length}</span>
-          </span>
-        </summary>
-        <div className={`${styles.children} ${depth === 0 ? styles.rootChildren : ""}`}>
-          {entries.length > 0 ? entries.map(([childLabel, childValue]) => (
-            <JsonNode
-              key={childLabel}
-              label={childLabel}
-              value={childValue}
-              depth={depth + 1}
-              expandAll={expandAll}
-              labels={labels}
-            />
-          )) : (
-            <div className={styles.empty}>{labels.emptyEntries}</div>
-          )}
-        </div>
-      </details>
-    );
+const JsonNode = (props: JsonNodeProps): JSX.Element => {
+  const { label, value, labels } = props;
+  const entries = getEntries(value);
+  if (entries !== undefined) {
+    return <JsonContainerNode {...props} entries={entries} isArray={Array.isArray(value)} />;
   }
 
-  const valueType = value === null
-    ? labels.nullType
-    : value === undefined
-      ? labels.undefinedType
-      : typeof value === "boolean"
-        ? labels.booleanType
-        : typeof value === "number"
-          ? labels.numberType
-          : typeof value === "string"
-            ? labels.stringType
-            : typeof value;
-  const typeClassName = valueType === labels.booleanType
-    ? styles.typeBoolean
-    : valueType === labels.numberType
-      ? styles.typeNumber
-      : valueType === labels.nullType || valueType === labels.undefinedType
-        ? styles.typeNull
-        : styles.typeString;
-
-  const displayValue = value === null
-    ? labels.nullValue
-    : value === undefined
-      ? labels.undefinedValue
-      : typeof value === "function"
-        ? `ƒ ${(value as Function).name || "fn"}()`
-        : String(value);
+  const valueType = getValueType(value, labels);
+  const typeClassName = getTypeClassName(valueType, labels);
+  const displayValue = getDisplayValue(value, labels);
 
   return (
     <div className={styles.leaf}>

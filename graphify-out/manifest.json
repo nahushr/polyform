@@ -1,0 +1,1747 @@
+{
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/package.json": {
+    "mtime": 1798535716.9339237,
+    "ast_hash": "14afd4b7ce570202bca63078abdbfae8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tsconfig.build.json": {
+    "mtime": 1793926805.6650975,
+    "ast_hash": "8f12a2306996ddc1f1cbbeebfb6b00ec",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tsconfig.json": {
+    "mtime": 1791313754.6681242,
+    "ast_hash": "f72945c346256ab2f7116f7b8fcf1d66",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/vite.config.ts": {
+    "mtime": 1798535752.1175594,
+    "ast_hash": "b399a50a01c43271de7f05fd90303b02",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/vitest.config.ts": {
+    "mtime": 1798580998.911973,
+    "ast_hash": "746cfffabef75e3dcf65abb40bcabd96",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/WebsiteProjectEditor.test.tsx": {
+    "mtime": 1798580978.3985093,
+    "ast_hash": "547ac2b8b683ea0e12611e87d0e32faf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/PolyForm.test.tsx": {
+    "mtime": 1798580978.3982403,
+    "ast_hash": "b1510a878752e13fc075a76846530cf5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/ReadOnlyField.test.tsx": {
+    "mtime": 1798580978.3983767,
+    "ast_hash": "0031aa08e5d28e6520d7eeb2b481931f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/testFillData.test.tsx": {
+    "mtime": 1798580978.3987353,
+    "ast_hash": "a586bab6d8a2a6f2a9d88d43565734db",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/ExpressCheckout.test.tsx": {
+    "mtime": 1798580978.3979566,
+    "ast_hash": "f4db4d5a25271a1b8b801a22ec99ba64",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/controlInteractions.test.tsx": {
+    "mtime": 1798580978.3986163,
+    "ast_hash": "18e6cab59499d6960f3cdfb5d4423c0f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/tests/form/LazyAutocompleteInput.test.tsx": {
+    "mtime": 1798580978.3981104,
+    "ast_hash": "e13acff74408c08b2f3b8747604fd19c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/package.json": {
+    "mtime": 1798535591.8116891,
+    "ast_hash": "f3452a9ec75791435595d85d0847751a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/tsconfig.json": {
+    "mtime": 1790927259.0262759,
+    "ast_hash": "5e536b4a6d8646452636385202843354",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/vite.config.ts": {
+    "mtime": 1798535591.8121715,
+    "ast_hash": "3b94a8d18f103612dec69d63561427e7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/public/data/country-state-city-zipcodes.json": {
+    "mtime": 1798520476.1367188,
+    "ast_hash": "3a78d821b5b7092a69422361fd0f553b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/public/data/country-state-city-zipcodes-preview.json": {
+    "mtime": 1798520476.1370497,
+    "ast_hash": "0cc4ca1b0ab39601b4445722983996c7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/App.tsx": {
+    "mtime": 1798520179.68802,
+    "ast_hash": "7921bf16a6cffef1696e3a33eff26989",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/main.tsx": {
+    "mtime": 1798577921.0628362,
+    "ast_hash": "1c1224b435fd9b86344b43dc3e668077",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/sections.tsx": {
+    "mtime": 1798581345.4270847,
+    "ast_hash": "6efcbc7aa6da6b856e08fff0adc93e30",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/utils/fillDemoFormData.ts": {
+    "mtime": 1798570716.6811483,
+    "ast_hash": "ddd2984889e81eeec3e0690c95a406c8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ColorPickerDemo.tsx": {
+    "mtime": 1798577813.145802,
+    "ast_hash": "2562f31dfd6961a838e594b366ac7e2b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/NavTabButtonsDemo.tsx": {
+    "mtime": 1798577813.1464732,
+    "ast_hash": "361d9d2a3e217af047cdcb174e4955c1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/RatingDemo.tsx": {
+    "mtime": 1798577813.1518836,
+    "ast_hash": "942cc495079ad78a76ae8db7265b4e17",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SavedViewsNavigationDemo.tsx": {
+    "mtime": 1798577921.068401,
+    "ast_hash": "6d3d0001015ccf9fc4e04c6830832553",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/StepperDemo.tsx": {
+    "mtime": 1798577813.14545,
+    "ast_hash": "9fe3f3414a60840f6c792ed17a12f02e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ImageSlotsDemo.tsx": {
+    "mtime": 1798577813.1488962,
+    "ast_hash": "679a00dd14362b29ea461569ff937b8f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/EmailTemplateSidebarNavigationDemo.tsx": {
+    "mtime": 1798577813.147203,
+    "ast_hash": "03d37b7fe56314ac6f005aada2662952",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PasswordDemo.tsx": {
+    "mtime": 1798577813.1503346,
+    "ast_hash": "8def48809b6f7c7f355e350bdd939f58",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ChoiceChipGroupDemo.tsx": {
+    "mtime": 1798577813.144857,
+    "ast_hash": "671ba163eced8a406f64b783bbf57024",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/KeyValueDemo.tsx": {
+    "mtime": 1798577813.1519904,
+    "ast_hash": "208529496bba67bbed41bc2cdd2d413f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ToggleSwitchDemo.tsx": {
+    "mtime": 1798577813.148053,
+    "ast_hash": "16a6428e42b1b331ee7c0bd72795ffab",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/KeyValueSelectDemo.tsx": {
+    "mtime": 1798577813.1521003,
+    "ast_hash": "2ec8f3726e8b4c80e0a2e1fa6ea04968",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ExpressCheckoutDemo.tsx": {
+    "mtime": 1798579627.4942126,
+    "ast_hash": "6176a3f6b9c0cfc3de55e80fbf24935c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/RawJsonDataViewer.tsx": {
+    "mtime": 1798568504.514676,
+    "ast_hash": "4cba944cc3c9c00ec3fbc05510c4788f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PhoneDemo.tsx": {
+    "mtime": 1798577813.1504798,
+    "ast_hash": "fc3dc8eedd51127497174ce98f87e655",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/RadioInputDemo.tsx": {
+    "mtime": 1798577813.1509278,
+    "ast_hash": "01ba29d4af03e3ea0ee886e370a14223",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SliderDemo.tsx": {
+    "mtime": 1798577813.1517797,
+    "ast_hash": "f1e108f2c3352e3d1da22f0824937b01",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/DevicePreview.tsx": {
+    "mtime": 1798577921.0660396,
+    "ast_hash": "3b506fa48cd1bcf8cf0dbb3243bbdd89",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CheckboxGroupDemo.tsx": {
+    "mtime": 1798577813.1512108,
+    "ast_hash": "7cc358a2d42f7143ad4d63f99e2150a6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/RadioGroupDemo.tsx": {
+    "mtime": 1798577813.1510394,
+    "ast_hash": "52f9e40c1c2b8473fdd296ae18dd241f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/MultipleFileUploadDemo.tsx": {
+    "mtime": 1798577813.1491537,
+    "ast_hash": "c43f57bcb6b2611c13de6f6a91eabf91",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/AndOrFilterBuilderDemo.tsx": {
+    "mtime": 1798579527.7781632,
+    "ast_hash": "242ea957bbed6218bda5721e0d1f7290",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/IconPickerDemo.tsx": {
+    "mtime": 1798577813.1461582,
+    "ast_hash": "4775ad9e8299a805d2aaf44c5cbed1c9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/DatePickerDemo.tsx": {
+    "mtime": 1798577813.1513152,
+    "ast_hash": "283f5fef561045467bc7449afa60570f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/ButtonsShowcase.tsx": {
+    "mtime": 1798577921.0649648,
+    "ast_hash": "951dcf7c1df7ab61b0a713bed1753b91",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CheckboxInputDemo.tsx": {
+    "mtime": 1798577813.151124,
+    "ast_hash": "4000757b785b0546e9ab9c02977d04ba",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/EmojiPickerDemo.tsx": {
+    "mtime": 1798577813.146034,
+    "ast_hash": "ab36ed67111e76d21144be2d0fede8d1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/AutocompleteDemo.tsx": {
+    "mtime": 1798577813.1446722,
+    "ast_hash": "3458e86d68df4b667455415e33e008e3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SearchDemo.tsx": {
+    "mtime": 1798577813.1456616,
+    "ast_hash": "854a83bd64b63a0df21e6ef2d1913c9a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SegmentedTabsDemo.tsx": {
+    "mtime": 1798577813.145127,
+    "ast_hash": "b88d5ca9e37d0ed25c149ec5cb8bd417",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/EmojiTextDemo.tsx": {
+    "mtime": 1798577813.14592,
+    "ast_hash": "dd5dd8fc2761af1354df50b7a99199b7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/TextFieldDemo.tsx": {
+    "mtime": 1798577813.150147,
+    "ast_hash": "e95741d3eef740d07f45739dcff88528",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/DateTimePickerDemo.tsx": {
+    "mtime": 1798577813.1515677,
+    "ast_hash": "ca97bd6c0f513c1712542a59544d8377",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/WebsiteProjectSidebarNavigationDemo.tsx": {
+    "mtime": 1798577921.0691268,
+    "ast_hash": "ab3b159a57264cd1fba28b56ef5ec69e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/TableAsJsonDemo.tsx": {
+    "mtime": 1798579273.9976285,
+    "ast_hash": "195663362608b0860c566f9e9533b849",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CurrencyDropdownDemo.tsx": {
+    "mtime": 1798577813.1506157,
+    "ast_hash": "083582ab2a06a6ba8aae3ded5aad0ad8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PolyFormNavigationDemo.tsx": {
+    "mtime": 1798577921.0677302,
+    "ast_hash": "6ffbdf9b85cf6a3ea1042137fb60cbc3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CurrencyDemo.tsx": {
+    "mtime": 1798577813.1453352,
+    "ast_hash": "6fd392cf8a05539f6a87120441e8677a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PolyFormToastDemo.tsx": {
+    "mtime": 1798579932.3463404,
+    "ast_hash": "3bd379ed8e04f06bfbc54dee18289094",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/GroupedChoiceListDemo.tsx": {
+    "mtime": 1798577813.1449842,
+    "ast_hash": "19d24c30136a0a8e2230eff8e881c783",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PaginationDemo.tsx": {
+    "mtime": 1798579715.8968105,
+    "ast_hash": "b4bdb32bae30acc027150ebd9a16ba88",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CodeEditorDemo.tsx": {
+    "mtime": 1798578655.059197,
+    "ast_hash": "302333da67074ba8b7728f398487d89a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/NotesFieldDemo.tsx": {
+    "mtime": 1798577813.1523201,
+    "ast_hash": "7ee19888042ee9ae122c1fbdcf913edb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/PolyFormShowcaseShell.tsx": {
+    "mtime": 1798577921.067922,
+    "ast_hash": "7ee47d6eb483bbb1bee43ebda3d8e759",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/WebsiteProjectEditorDemo.tsx": {
+    "mtime": 1798577813.1475053,
+    "ast_hash": "30bb9838c3da51631390adbfac72daae",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/LogoUploadDemo.tsx": {
+    "mtime": 1798577813.1487548,
+    "ast_hash": "bd69ccb74f419eb94ea8c4793aac7f29",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/OpsChipDemo.tsx": {
+    "mtime": 1798579861.5753407,
+    "ast_hash": "30b1730fa8c8b7231f78c1f17e962df7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CreditCardPaymentFormDemo.tsx": {
+    "mtime": 1798577813.148464,
+    "ast_hash": "42ce35c462e845380030b4d4e0f969d8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/IntroductionOverview.tsx": {
+    "mtime": 1798577813.1439812,
+    "ast_hash": "588e0fab02f9e707dcd76ff59cd42909",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/OpsModalDemo.tsx": {
+    "mtime": 1798580450.3343813,
+    "ast_hash": "8eb0b60f80a04c215560287752f51175",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/LogoButtonGridDemo.tsx": {
+    "mtime": 1798577813.1463208,
+    "ast_hash": "331682b7990883e707ba8fc2290a6c01",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CheckboxPermissionCardDemo.tsx": {
+    "mtime": 1798577813.1481872,
+    "ast_hash": "8356aa905bf80937c3180085d07d5725",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/TimePickerDemo.tsx": {
+    "mtime": 1798577813.1516657,
+    "ast_hash": "e4040e92f1b59d8b305ce2c450b015e7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/HorizontalTabsNavigationDemo.tsx": {
+    "mtime": 1798577813.1476462,
+    "ast_hash": "b21efb10bb0bf106f9533d095405baab",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/MultipleImageUploadDemo.tsx": {
+    "mtime": 1798577813.1490326,
+    "ast_hash": "bd644ffb733a9f57742c205ec80e89f3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/DateRangePickerDemo.tsx": {
+    "mtime": 1798577813.1514497,
+    "ast_hash": "3f3980bc49f20914462dea503c86cbf9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/CardCheckboxGroupDemo.tsx": {
+    "mtime": 1798577813.1483312,
+    "ast_hash": "01b7e10de344f3c037d2b5ea6ada74b2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/AddressFormDemo.tsx": {
+    "mtime": 1798577813.1524332,
+    "ast_hash": "80ab13f3dcd701e3e6d92ed5401c69b9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SelectDemo.tsx": {
+    "mtime": 1798577813.143825,
+    "ast_hash": "e89c92aa007237d16e51c866e197cc85",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/FeatureIcon.tsx": {
+    "mtime": 1798581486.9830134,
+    "ast_hash": "53bc8024af3a859cb5c450a4ecc55044",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/FileUploadCardsDemo.tsx": {
+    "mtime": 1798577813.1479492,
+    "ast_hash": "1c7eaa6beaafd0e8e50120de9dde42a3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/MultiSelectDemo.tsx": {
+    "mtime": 1798577813.1436462,
+    "ast_hash": "79c0244f91d70698cfba829936e5caaa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/LazyAutocompleteDemo.tsx": {
+    "mtime": 1798577813.1508012,
+    "ast_hash": "3caeae4b44a25c16a5cbb549e5527fdf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/SearchBarFieldDemo.tsx": {
+    "mtime": 1798577813.1477854,
+    "ast_hash": "1e3f529d00095941d0fca8092dd25006",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/FeatureSidebarNavigationDemo.tsx": {
+    "mtime": 1798577813.1469562,
+    "ast_hash": "997fd561e0a91291987eab2af8c92c3c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/RichTextEditorDemo.tsx": {
+    "mtime": 1798577813.1522088,
+    "ast_hash": "e37acbcc3dbc109a16dfff96865f1f4c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/IntroductionSteps.tsx": {
+    "mtime": 1798577813.1441512,
+    "ast_hash": "d16718106e0cbe5dbd58f549dacee423",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx": {
+    "mtime": 1798577921.064385,
+    "ast_hash": "506bb48f244fdb0c1466b9506cedefba",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/navigation.ts": {
+    "mtime": 1798534317.9483492,
+    "ast_hash": "76cff8910586a1bcb5b846a0339042ab",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/tables.ts": {
+    "mtime": 1798530117.6319282,
+    "ast_hash": "812a33a137fe1640013ba420cac382d4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/inputs.ts": {
+    "mtime": 1798520290.958509,
+    "ast_hash": "0f527126395036f95e22ece30a34954e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/primitives.ts": {
+    "mtime": 1798528819.2566793,
+    "ast_hash": "0fa18f01bd03641a0a93eb2fd9f7e807",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/index.ts": {
+    "mtime": 1798533836.53753,
+    "ast_hash": "1362abef812a672e87372032a637eb63",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/constants/timezones.ts": {
+    "mtime": 1790926737.6340814,
+    "ast_hash": "1a36347547a94bf8766c991ea6d45987",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/constants/dateTimeConstants.ts": {
+    "mtime": 1790926737.636622,
+    "ast_hash": "352034a68d4d772bba4c23858d396f5c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/constants/currency.ts": {
+    "mtime": 1798520629.0470934,
+    "ast_hash": "562582ad0a5ef9e661b5c0116625432e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/constants/appConstants.ts": {
+    "mtime": 1792722197.6391375,
+    "ast_hash": "4a9b32958918d05d58d4240c089eb6fb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/constants/promoCurrency.ts": {
+    "mtime": 1790926737.6315215,
+    "ast_hash": "af969f10b1edf5e6d3408bec7d9a00aa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/productCategories.ts": {
+    "mtime": 1798571420.732509,
+    "ast_hash": "810b9b357f5750f47e84ac35bf686b46",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/dateTimeHelper.ts": {
+    "mtime": 1790926775.1746085,
+    "ast_hash": "b7c09d8afddaf6df169e0357c3880537",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/dateFormat.ts": {
+    "mtime": 1798535134.186212,
+    "ast_hash": "8b951c9183bd1cbf908903fa27d0fa2a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/ultimateCompanyProductCategoryLeaves.ts": {
+    "mtime": 1795506189.0097783,
+    "ast_hash": "b301fd9b13f78d09dc2f34fd5d50dedd",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/typeGuards.ts": {
+    "mtime": 1790926775.1744964,
+    "ast_hash": "65adfc92bec3e169f62f5830005b6e1d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/sanitizeHtml.ts": {
+    "mtime": 1798571425.1216812,
+    "ast_hash": "af325f675749121b6794645b82fd2026",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/stateCityMapper.ts": {
+    "mtime": 1798520629.0697272,
+    "ast_hash": "903d483efffa4b2d05c072e958719b31",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/utils/googleProductTaxonomyPaths.ts": {
+    "mtime": 1795505733.9059618,
+    "ast_hash": "064d7d152d9591d2023e44c2a97125b8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/tables/TableAsJson.tsx": {
+    "mtime": 1798581447.677678,
+    "ast_hash": "ea7f94c6127b0632570daeb092e132af",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/tables/SavedViewsNavigation.tsx": {
+    "mtime": 1798579437.273222,
+    "ast_hash": "eeb7a4ec55772a682592d63b0ec1085f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/tables/AndOrFilterBuilder.tsx": {
+    "mtime": 1798570316.994923,
+    "ast_hash": "de46f17540d9d0df07cc9180a10f22c1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/tables/index.ts": {
+    "mtime": 1798579139.8740244,
+    "ast_hash": "06bdda193e328db427fc2fd2cfe03831",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/tables/filterSql.ts": {
+    "mtime": 1798571396.2718718,
+    "ast_hash": "60d9b15706a16878e6a2b916e0f28882",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/pagination/PaginationComponent.tsx": {
+    "mtime": 1798567035.1723564,
+    "ast_hash": "a64800759d5b95b8ae24a4d7a4b75a98",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/pagination/index.ts": {
+    "mtime": 1798527790.4009,
+    "ast_hash": "eec3012683a238f83f3858feca631281",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/payments/ExpressCheckout.tsx": {
+    "mtime": 1798579774.0892563,
+    "ast_hash": "06b49c86f41f6c9c630e1371e2edbd22",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/payments/index.ts": {
+    "mtime": 1798531843.766966,
+    "ast_hash": "0bf4bfb513c16c9288e48097cd69eee5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/ProductBasicInfoSection.tsx": {
+    "mtime": 1798568943.6887958,
+    "ast_hash": "63302b4ba7fa5dd0c6c571485860c0d0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/PolyForm.tsx": {
+    "mtime": 1798570904.7235014,
+    "ast_hash": "ac074c03ede86044d196507f6c78de27",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/FormCurrencyNumberInput.tsx": {
+    "mtime": 1798567149.45778,
+    "ast_hash": "bd497644cb2cf84fd6d0b7340f7e60a0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/PolyFormTestFillButton.tsx": {
+    "mtime": 1798557552.8175328,
+    "ast_hash": "79e6ab1591bccd1f7ad4d8253ec5e493",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/PolyFormView.tsx": {
+    "mtime": 1798526126.991082,
+    "ast_hash": "34bb04ca5470a8010444d900a3428165",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/PolyFormCards.tsx": {
+    "mtime": 1798525711.9211762,
+    "ast_hash": "aca17f14f97174fbc26280e6245c4b6d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/NotesField.tsx": {
+    "mtime": 1798525704.1493216,
+    "ast_hash": "9f930af0478840d8505859dd12f68c87",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/RichTextEditor.tsx": {
+    "mtime": 1798578292.724195,
+    "ast_hash": "d9d5a4c85a96d36729671737e97a4fe3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/FormFieldController.tsx": {
+    "mtime": 1798525826.8893902,
+    "ast_hash": "9548b80caa8211601105c765afb7587f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/ProductVariantsSection.tsx": {
+    "mtime": 1798568943.6892626,
+    "ast_hash": "b4c32189bcd27c31bc6729d9205ad071",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/index.ts": {
+    "mtime": 1798519919.3497484,
+    "ast_hash": "5504f0587a0730494c9c3d49e014a893",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/AddressFormController.tsx": {
+    "mtime": 1798568504.3502028,
+    "ast_hash": "fe7806973f94735c320e005957122e36",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form/ReadOnlyField.tsx": {
+    "mtime": 1798568504.3631601,
+    "ast_hash": "e1f2a87c17d181c5051adfb051b61f52",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/LinkButton.tsx": {
+    "mtime": 1792475282.430799,
+    "ast_hash": "a71c5a3358525b1c030170d66a7251f9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/NavTabButtons.tsx": {
+    "mtime": 1798523902.009883,
+    "ast_hash": "89a0e0035cd5226388451bd3dc17a68b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/GridActionButton.tsx": {
+    "mtime": 1798567149.4558523,
+    "ast_hash": "8dbe7467c5a5097afd276f8801e1197d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/RedButton.tsx": {
+    "mtime": 1792475282.4303648,
+    "ast_hash": "c5bf0ef2314048b8effe5d791a86918c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/PaymentWalletButtons.tsx": {
+    "mtime": 1798571042.7691042,
+    "ast_hash": "16d782ec029505c92e0a1ce3f6d36d67",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/FloatingTestDataFab.tsx": {
+    "mtime": 1798525791.9472995,
+    "ast_hash": "f3b7359e3f92da25af081ff3b4667e63",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/BlueButton.tsx": {
+    "mtime": 1792475282.4299865,
+    "ast_hash": "a1552be05cf8a618ad8dec82a4dddb5e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/GridActionBar.tsx": {
+    "mtime": 1798567149.4555905,
+    "ast_hash": "e4ed4e18a746c07d46b1fcf19dc2fec5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/LogoButtonGrid.tsx": {
+    "mtime": 1798568504.298274,
+    "ast_hash": "ab40ffcf503f5dca64a89e93a258bb0e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/StorefrontPressable.tsx": {
+    "mtime": 1798518401.3607385,
+    "ast_hash": "3afb3f2e1fd65d63f65a70707a2dfeff",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/PolyFormPressable.tsx": {
+    "mtime": 1798568943.6907141,
+    "ast_hash": "21095e5e091f2a6749489eca8bc21031",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/OpsPressable.tsx": {
+    "mtime": 1798518395.2100306,
+    "ast_hash": "61b1c33be84a5d1e002a90c0b6ed03f6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/IconButton.tsx": {
+    "mtime": 1792475282.4311545,
+    "ast_hash": "5b8eebd7d67c509d69f435b283021ab2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/index.ts": {
+    "mtime": 1798527912.9940138,
+    "ast_hash": "65f4a51b42e0343127225070934894a8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/PolyFormButton.tsx": {
+    "mtime": 1795215128.9895065,
+    "ast_hash": "6750f5b8595d02e3a0434caf440e02e6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/buttons/GrayButton.tsx": {
+    "mtime": 1798518381.5001094,
+    "ast_hash": "7ebc804d676eb92f49825d0f6bf9d4a0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/toast/ToastContainer.tsx": {
+    "mtime": 1798556578.447744,
+    "ast_hash": "1591866a846446383869b61dbb94fc80",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/toast/types.ts": {
+    "mtime": 1798556580.446851,
+    "ast_hash": "953150bfe9a5ce9bd21ca918b8d5aa53",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/toast/toastStore.ts": {
+    "mtime": 1798569423.197339,
+    "ast_hash": "71e88eefc00730ed1727e674b66caba4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/toast/ToastNotification.tsx": {
+    "mtime": 1798580197.5565743,
+    "ast_hash": "816a50294252f7460d10374ae52ea055",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/toast/index.ts": {
+    "mtime": 1798528437.0767775,
+    "ast_hash": "81555c37819bbaca8f11202dd370a004",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/chip/OpsChip.tsx": {
+    "mtime": 1798571332.4300103,
+    "ast_hash": "365cf2a296a28ba8015bd4e7697a13e3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/chip/index.ts": {
+    "mtime": 1798528347.8602998,
+    "ast_hash": "850d4c5710aa02dba70836cf91bcbf46",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/FeatureSidebarNavigation.tsx": {
+    "mtime": 1798567149.4539785,
+    "ast_hash": "cdae0119d69c963da980aceeed929804",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/PolyFormSidebarNavigation.tsx": {
+    "mtime": 1798567149.4546716,
+    "ast_hash": "82607fefc39154571ddb6fd3c94375b5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/WebsiteProjectSidebarNavigation.tsx": {
+    "mtime": 1798568504.4706583,
+    "ast_hash": "578448335cadc776f01db9cb7c5121c0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/PolyFormNavigationBar.tsx": {
+    "mtime": 1798568504.4691143,
+    "ast_hash": "9dc29e8a665ae7f4f68077731f244a86",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/EmailTemplateSidebarNavigation.tsx": {
+    "mtime": 1798533588.2699249,
+    "ast_hash": "e32f03a99f574b28ffc1295050e39e5a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/types.ts": {
+    "mtime": 1798533312.9628832,
+    "ast_hash": "a3ebc996a180f4837d87a84062efffdb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/index.ts": {
+    "mtime": 1798533836.5352526,
+    "ast_hash": "52381e44f248b47fe8be1a3c8f073993",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/PolyFormNavigation.tsx": {
+    "mtime": 1798534426.924932,
+    "ast_hash": "57605309560670c35326385a1f662950",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/navigation/HorizontalTabsNavigation.tsx": {
+    "mtime": 1798568504.4678254,
+    "ast_hash": "c6e349af45fbcd2b5956c3102fb45102",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/index.ts": {
+    "mtime": 1798528340.7905624,
+    "ast_hash": "050b4278a56bf8baf1ee43a89f98e44c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/OpsFormTextField.tsx": {
+    "mtime": 1798515385.1122558,
+    "ast_hash": "5a28c2b91b4e928861daff44e5df1ac5",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/AddPhotoAlternate.ts": {
+    "mtime": 1790981249.0695934,
+    "ast_hash": "7f2bc230aa8d2331279773090b4ae55e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/CloudUpload.ts": {
+    "mtime": 1790981249.0702405,
+    "ast_hash": "200aa265271082d559d7b9a1920c3f23",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/CancelOutlined.ts": {
+    "mtime": 1790981249.0698378,
+    "ast_hash": "c432d3fd5c4fdd787f5e4f57fb538918",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/resolveIcon.ts": {
+    "mtime": 1790981239.6954434,
+    "ast_hash": "e613387f4b11054b9f1233561dc2d683",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/index.ts": {
+    "mtime": 1792814337.0928135,
+    "ast_hash": "68775e4aa8cf037d8b316859367e6289",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/material-ui-component-wrappers/icons/ImageOutlined.ts": {
+    "mtime": 1790981249.0705478,
+    "ast_hash": "4bcf79589d1cf51a575d801b80332f38",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/SliderInput.tsx": {
+    "mtime": 1798525612.503437,
+    "ast_hash": "b7e8cc74730b676a98701bc97ef94bb9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/LazyAutocompleteInput.tsx": {
+    "mtime": 1798524831.7405465,
+    "ast_hash": "21e87b2f6f8d737fe549bd909a88a0ca",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/RadioInput.tsx": {
+    "mtime": 1798526197.7158325,
+    "ast_hash": "959dd90e5647be6563061847ee48f119",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ImageSlotsUpload.tsx": {
+    "mtime": 1798535185.200415,
+    "ast_hash": "4d5525bc73c97ee17ffedca34a4c640d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ToggleGroupList.tsx": {
+    "mtime": 1798567359.250124,
+    "ast_hash": "d54febd600ef6572c8e21c9940a0e463",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/NumberStepperInput.tsx": {
+    "mtime": 1798566853.9497836,
+    "ast_hash": "c530f5b114462c981c7912fa92fb45b8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ImageUploadInput.tsx": {
+    "mtime": 1798525791.945893,
+    "ast_hash": "48726485337aa83b1a3464237a2f00e6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/MultipleImageUploadInput.tsx": {
+    "mtime": 1798525645.936081,
+    "ast_hash": "00297ea2f4685ec59d1e4ddb4906494b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/EmailInput.tsx": {
+    "mtime": 1798526126.9915724,
+    "ast_hash": "577534837ee933cc19253fb2d58f519d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/SegmentedTabsInput.tsx": {
+    "mtime": 1798571340.1778083,
+    "ast_hash": "f1d086835754963e5953ea40c9396e8c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ChoiceChipGroupInput.tsx": {
+    "mtime": 1798568504.3676043,
+    "ast_hash": "fb950fe725b208c1c61fc755befbd5d4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/LogoUploadInput.tsx": {
+    "mtime": 1798517999.1254966,
+    "ast_hash": "ab9af5b8681ac5c48cf09f83ab908f3f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CompactSelectInput.tsx": {
+    "mtime": 1798569297.1008003,
+    "ast_hash": "ee6e76b2d8fc52ee69d3e84895b7317b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/EmojiPicker.tsx": {
+    "mtime": 1798567359.2523465,
+    "ast_hash": "1be1f5c16f62a77d61cc4fdc9ea5541c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/AutocompleteInput.tsx": {
+    "mtime": 1795640969.155649,
+    "ast_hash": "a1073236c6e49b36a44756dc3bf17edd",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/HierarchicalAutocompleteInput.tsx": {
+    "mtime": 1798568504.3791027,
+    "ast_hash": "c6a6739070981d8e97ac1999c7a4c4c7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/TextFieldInput.tsx": {
+    "mtime": 1798515385.1348646,
+    "ast_hash": "4f189fa55592828a5bccb3560451d2e7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/PhoneInput.tsx": {
+    "mtime": 1798567984.074117,
+    "ast_hash": "774fd7fdd1c7c4474548b3dbb4974342",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CurrencyNumberInput.tsx": {
+    "mtime": 1798516839.0580597,
+    "ast_hash": "cfdc28e816d93b236054ba4f359ed278",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/RatingInput.tsx": {
+    "mtime": 1798525612.5032403,
+    "ast_hash": "e6c4d1bb235dda6b34d004a1635d6858",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/TimePickerInput.tsx": {
+    "mtime": 1798535239.058149,
+    "ast_hash": "83741a2be46570506e42ace9cba7b5d9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CheckboxInput.tsx": {
+    "mtime": 1798525612.5003374,
+    "ast_hash": "5f7db694405298c1b4cecced198d156f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/SelectInput.tsx": {
+    "mtime": 1795546842.7001204,
+    "ast_hash": "878103553a52a42e2fce5340b3187fa6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/DateTimePickerInput.tsx": {
+    "mtime": 1798557988.4479141,
+    "ast_hash": "16c54f9433e34dafc4647232f023f345",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/GroupedChoiceListInput.tsx": {
+    "mtime": 1798567149.4566736,
+    "ast_hash": "60c09ddd902504706d16c58e5888ebe1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/DatePickerInput.tsx": {
+    "mtime": 1798535206.6645427,
+    "ast_hash": "2f8307ed63808729b25158b5c3ce0e43",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/PasswordInput.tsx": {
+    "mtime": 1798526126.9923193,
+    "ast_hash": "7c0c6011128379771277fa9075db7404",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ColorSwatch.tsx": {
+    "mtime": 1798525753.1818156,
+    "ast_hash": "851c666780acd169517f28f303e5d36a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/IconPicker.tsx": {
+    "mtime": 1798567359.2526324,
+    "ast_hash": "60a52c878fc8f55b0bdedea1d2483af7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CodeEditorInput.tsx": {
+    "mtime": 1798578907.1177666,
+    "ast_hash": "d761286b606598b293649c012950dd47",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/KeyValueSelectInput.tsx": {
+    "mtime": 1798525612.5019948,
+    "ast_hash": "7efa31c346125bd17d0950a7c00c2950",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CheckboxPermissionCard.tsx": {
+    "mtime": 1798567808.3246014,
+    "ast_hash": "da259449ec660726bdcf1a61e516e657",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/PackageAttachments.tsx": {
+    "mtime": 1798525655.3284156,
+    "ast_hash": "f27ce86ba6d2ab3097eedc2716e125a4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/KeyValueInput.tsx": {
+    "mtime": 1798525612.5017402,
+    "ast_hash": "d60c48521e406b31f2146f0b351ca1fe",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CompactTextFieldInput.tsx": {
+    "mtime": 1798520121.6224673,
+    "ast_hash": "408c7aba3281a31cf9b86a1a49b19213",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/WebsiteProjectEditor.tsx": {
+    "mtime": 1798578907.1416328,
+    "ast_hash": "9a4db9c6bee378224f24bfcfce4a8a2b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/FileUploadCards.tsx": {
+    "mtime": 1798521723.853019,
+    "ast_hash": "c2c1c78694b2674850cd91e660801d2e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ToggleSwitch.tsx": {
+    "mtime": 1798522511.5419443,
+    "ast_hash": "224220ce46620e49076c51effebd7251",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/index.ts": {
+    "mtime": 1798577407.8810413,
+    "ast_hash": "98df92d31b7f7a77c1ecefe006e9aeb3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/EmojiTextInput.tsx": {
+    "mtime": 1798567808.323043,
+    "ast_hash": "a83437372cb7ca4cbaac54d0762fcfda",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CardCheckboxGroup.tsx": {
+    "mtime": 1798577427.3728836,
+    "ast_hash": "110cf843c5066948541e76b27369c7d2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/DateRangePickerInput.tsx": {
+    "mtime": 1798566835.1431844,
+    "ast_hash": "02967f2a099c95c79ad689d1a189871e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CompactCurrencyNumberInput.tsx": {
+    "mtime": 1798520133.1969624,
+    "ast_hash": "0dc97d5feeb546e10c1fa6ff4774c8fa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/LeadLabels.tsx": {
+    "mtime": 1798525632.208027,
+    "ast_hash": "ea7e48dc2eda523af3f09d25cd76a934",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/PickupLocationQuantityManager.tsx": {
+    "mtime": 1798525682.7353776,
+    "ast_hash": "331b86c7bbe79479c4e961716668a243",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CreditCardPaymentForm.tsx": {
+    "mtime": 1798567315.337193,
+    "ast_hash": "d2eeb4698d715aa8015e26eba62d40cf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/SearchBarField.tsx": {
+    "mtime": 1798521723.8224208,
+    "ast_hash": "823b7a78a5bede55e57cd1771bb6043b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/MultiSelectInput.tsx": {
+    "mtime": 1798525612.5037315,
+    "ast_hash": "c3d369b575df555a335c3eb7de6cf75a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/FileDropZone.tsx": {
+    "mtime": 1798535185.1997278,
+    "ast_hash": "a16afa110f618979174194a4ae6fa169",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/SearchInput.tsx": {
+    "mtime": 1798569765.3148034,
+    "ast_hash": "c3d7ead4ff0ed78b9ab3800e3f9be465",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/CurrencyInput.tsx": {
+    "mtime": 1798557968.7264066,
+    "ast_hash": "8febcc7372a906904afb9aff9fc5ea69",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/MultipleFileUploadInput.tsx": {
+    "mtime": 1798525645.936662,
+    "ast_hash": "1d70be76d0d90ebc69ebf24cf5c14724",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/form-input/ColorPickerInput.tsx": {
+    "mtime": 1798531124.7833226,
+    "ast_hash": "d751a4e28367ec52d8361fecd523a130",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/admin-ui/mui.ts": {
+    "mtime": 1798522400.9699593,
+    "ast_hash": "7ed1062ce61a860e35b73e213a189acf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/admin-ui/AppCheckbox.tsx": {
+    "mtime": 1798522365.500493,
+    "ast_hash": "a1c4834d343d76f468603963eed9027f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/admin-ui/AppRadio.tsx": {
+    "mtime": 1798522400.9694543,
+    "ast_hash": "8308b67dbc99eb29794a097b6edd69f3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/admin-ui/icons.ts": {
+    "mtime": 1793996443.7645063,
+    "ast_hash": "263618aea4bddf47209ad6d6f2bf914a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/modal/index.ts": {
+    "mtime": 1798528347.8597476,
+    "ast_hash": "df43644b95b844477e0be938ada7f349",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/modal/OpsModal.tsx": {
+    "mtime": 1798580323.7586207,
+    "ast_hash": "e2307cf3e7fba723b0aa538ffa535d2f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/fonts/index.ts": {
+    "mtime": 1798524792.0368364,
+    "ast_hash": "1a4e5ee215b8aacc7c975a693d4ce775",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/fonts/PolyFormText.tsx": {
+    "mtime": 1798566592.6837893,
+    "ast_hash": "389c92f520586f95b90af6baa0be569a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/EmojiPicker.tsx": {
+    "mtime": 1798525843.3412306,
+    "ast_hash": "9224565007365afef29642a28f21a310",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/isValidEmail.ts": {
+    "mtime": 1793996842.9278653,
+    "ast_hash": "37171f3381b64ff2031a6c05e3aa2551",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/GifPicker.tsx": {
+    "mtime": 1798568504.4940941,
+    "ast_hash": "5aba47c8857e76b932620fc5b6ae035e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/ChatProviderControls.tsx": {
+    "mtime": 1798525843.3396585,
+    "ast_hash": "2fb0034fc8c0a53af2267c06d5d3eacf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/CommentComposer.tsx": {
+    "mtime": 1798558013.6233315,
+    "ast_hash": "e1575de6c400a9aeebddf5f8606dceac",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/types.ts": {
+    "mtime": 1793996833.9508402,
+    "ast_hash": "2a4f7628590b4d43525fcf1369635aea",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/ReplyRolePicker.tsx": {
+    "mtime": 1798525843.3430784,
+    "ast_hash": "c1aa2fb79402a23474ebeb5777b53798",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/AttachmentPicker.tsx": {
+    "mtime": 1798525843.3383307,
+    "ast_hash": "5e1df7ec5d3ab2c782c8fb77d54ddd34",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/index.ts": {
+    "mtime": 1793996861.1296802,
+    "ast_hash": "b1083822ed7be91ef364e92519984e15",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/components/threadcraft/RatingPicker.tsx": {
+    "mtime": 1798525843.3425834,
+    "ast_hash": "898a3fb7d503ce2de8d39e662989aa42",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/hooks/useLatestRequest.ts": {
+    "mtime": 1790926737.6408272,
+    "ast_hash": "5e2989836de5697b4975e37cd4d391dc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/credit-cards.json": {
+    "mtime": 1798521852.221998,
+    "ast_hash": "39ca0a32b9a808d9b22620d5be95eb33",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/country-state-cities-map.json": {
+    "mtime": 1798520581.2534595,
+    "ast_hash": "5fa3903e8cb1b7f999fdea24a31d00db",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/phone-countries.json": {
+    "mtime": 1798520581.1607375,
+    "ast_hash": "b3aa828f354f8418be8cd6cc3b59e4f2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/google-product-categories.json": {
+    "mtime": 1798520848.593571,
+    "ast_hash": "24cb427f34670bc523dc85bc46333ccf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/country-state-city-zipcodes.json": {
+    "mtime": 1798520686.6601975,
+    "ast_hash": "3a78d821b5b7092a69422361fd0f553b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/icons.json": {
+    "mtime": 1798521225.7075317,
+    "ast_hash": "0ec485deedb0bbf88795ef8edae539a2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/payment-platforms.json": {
+    "mtime": 1798520976.906568,
+    "ast_hash": "56cc185c2e9b2388ccdf89fe29166ae6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/font-families.json": {
+    "mtime": 1798525115.7946343,
+    "ast_hash": "0fa14cbea3f9ef2de1be151d0fa40a91",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/return-rejection-reasons.json": {
+    "mtime": 1798521019.2398205,
+    "ast_hash": "af6a1862f30aa9d483ffbac8bf25e675",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/product-tags.json": {
+    "mtime": 1798520753.1557267,
+    "ast_hash": "17e92bf28eb58f7bb9b75934d3080eb6",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/order-shipment-statuses.json": {
+    "mtime": 1798521019.23995,
+    "ast_hash": "519acb1914b24d87f2349f6817e42e47",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/timezones.json": {
+    "mtime": 1798520976.9061263,
+    "ast_hash": "c4128ccd0339c5b7cf78268c2257c126",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/package-types.json": {
+    "mtime": 1798520976.906677,
+    "ast_hash": "1a50d0149000c64e06cc9f2ba41254f9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/emoji-data.json": {
+    "mtime": 1798518645.1518164,
+    "ast_hash": "a14b58eee26736c027e998aed16f05c9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/country-state-city-zipcodes-preview.json": {
+    "mtime": 1798520686.6643417,
+    "ast_hash": "0cc4ca1b0ab39601b4445722983996c7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/emoji.ts": {
+    "mtime": 1790977156.9225383,
+    "ast_hash": "65e60a7a1891f742dfe1d7d8f5d09831",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/country-states-map.json": {
+    "mtime": 1798520581.1757517,
+    "ast_hash": "d19481c225d075f421109c0d969d0dcc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/lead-statuses.json": {
+    "mtime": 1798520753.1556199,
+    "ast_hash": "423d7827ea8e0e695222f03818b880a7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/currencies.json": {
+    "mtime": 1798520581.1657434,
+    "ast_hash": "4d7281ac50f02ebf1b0c4b66672ef2d9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/country-calling-codes.json": {
+    "mtime": 1798535138.4392815,
+    "ast_hash": "dcf521807604259a2c21cf2a4a46b3cf",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/emojis.json": {
+    "mtime": 1793995588.6649716,
+    "ast_hash": "31cfa9a77d7f2c59d81cf8f3f5d4f697",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/shipping-carriers.json": {
+    "mtime": 1798521019.2400353,
+    "ast_hash": "32f7ccd0d4633c800cd6a4ee3dae6872",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/src/data/countries-with-flags.json": {
+    "mtime": 1798520581.1593688,
+    "ast_hash": "b7d3de562b860a2015b1025ab3b4c87d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/README.md": {
+    "mtime": 1798557657.5670779,
+    "ast_hash": "0723a279ba9c72a52bf68510086d202a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/AGENTS.md": {
+    "mtime": 1798581485.4664493,
+    "ast_hash": "ace515d5bd7c2a2460b37a18a03bc6de",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/list-phase-assumptions.md": {
+    "mtime": 1798581002.8885224,
+    "ast_hash": "28655e47023539bb985e7e75e30315fb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/debug.md": {
+    "mtime": 1798581002.8889527,
+    "ast_hash": "3e740df487a541a21452881e52a85673",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/pause.md": {
+    "mtime": 1798581002.88936,
+    "ast_hash": "50ccec87359fc873d69fe38fb6de5df8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/remove-phase.md": {
+    "mtime": 1798581002.8897607,
+    "ast_hash": "5c39df598f34b5100a9ab0ba9ecff331",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/complete-milestone.md": {
+    "mtime": 1798581002.8902416,
+    "ast_hash": "724fbad0c2ea77f4f169ff7839847faa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/research-phase.md": {
+    "mtime": 1798581002.8906598,
+    "ast_hash": "fe7e9b443cc19d975c041a4e993d6fff",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/map.md": {
+    "mtime": 1798581002.8918128,
+    "ast_hash": "28bbb620893a4f39de71d3a90c0fd288",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/check-todos.md": {
+    "mtime": 1798581002.8926227,
+    "ast_hash": "d25dad0c882bea574644a7ba37e80c4e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/add-todo.md": {
+    "mtime": 1798581002.8931618,
+    "ast_hash": "efd44615e2f9f4fe36a6ea0cabcb2870",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/plan-milestone-gaps.md": {
+    "mtime": 1798581002.8937476,
+    "ast_hash": "3af65914be7b6641d7039f6d44b30577",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/web-search.md": {
+    "mtime": 1798581002.8943334,
+    "ast_hash": "ac4b55e46aa605d1a84d9dd0b76b693b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/progress.md": {
+    "mtime": 1798581002.8947113,
+    "ast_hash": "11ee1bdf072ae2e4e0aa7c7aa1bd814d",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/verify.md": {
+    "mtime": 1798581002.8950546,
+    "ast_hash": "c233040c974251afd5cf353d8536ccce",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/install.md": {
+    "mtime": 1798581002.8954701,
+    "ast_hash": "9eebdc325892a8f1439b70890e7ac803",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/audit-milestone.md": {
+    "mtime": 1798581002.8958507,
+    "ast_hash": "9bcd3bebda98afa2abc04c21fc49b0d3",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/sprint.md": {
+    "mtime": 1798581002.8962002,
+    "ast_hash": "85fbff03be44b9baaa4527f08919a2ad",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/help.md": {
+    "mtime": 1798581002.896572,
+    "ast_hash": "25ebda20e3fe615be16f7a044c54b1bb",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/add-phase.md": {
+    "mtime": 1798581002.8972003,
+    "ast_hash": "6f7d95989247806fbee045ad40be8302",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/resume.md": {
+    "mtime": 1798581002.8975472,
+    "ast_hash": "305fb3787f933c3163aaeca5b90bc555",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/whats-new.md": {
+    "mtime": 1798581002.8981266,
+    "ast_hash": "5dcd1f7e9563a30a3ff351d1692a5d4f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/insert-phase.md": {
+    "mtime": 1798581002.8988414,
+    "ast_hash": "a267a4cee194fa1c4fe60d1763cff477",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/new-milestone.md": {
+    "mtime": 1798581002.8992746,
+    "ast_hash": "d2cf0f34b0d5c9fb6dd0e4aa57707175",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/new-project.md": {
+    "mtime": 1798581002.8997924,
+    "ast_hash": "92455e35747c2e87c634999586935e65",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/update.md": {
+    "mtime": 1798581002.9003077,
+    "ast_hash": "7d27c6e6e04e95b935de13da20e925a9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/plan.md": {
+    "mtime": 1798581002.900755,
+    "ast_hash": "7d7867874d07aa09791fedb2941f0a53",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/discuss-phase.md": {
+    "mtime": 1798581002.9017546,
+    "ast_hash": "a80d51c906a22891b3ca54b2c3c557e8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/workflows/execute.md": {
+    "mtime": 1798581002.902447,
+    "ast_hash": "e85531e77e42749df8d5a1609f8ef878",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/agents/gsd-researcher.md": {
+    "mtime": 1798581002.9084697,
+    "ast_hash": "c70afe19f7323f31960573c2b12d210e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/agents/gsd-debugger.md": {
+    "mtime": 1798581002.908946,
+    "ast_hash": "2194d66a9c4a37ba6ed0b144714b2e90",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/agents/gsd-executor.md": {
+    "mtime": 1798581002.9095278,
+    "ast_hash": "567824faf486d1b19242ede6148975b8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/agents/gsd-verifier.md": {
+    "mtime": 1798581002.9100463,
+    "ast_hash": "110ad317f6156453ee9053679deda559",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/agents/gsd-planner.md": {
+    "mtime": 1798581002.910456,
+    "ast_hash": "631907f3e80764c163c65f3e7c229784",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/PROJECT_RULES.md": {
+    "mtime": 1798581255.462324,
+    "ast_hash": "7c932558eb9fff4e7719b3ef68b49e66",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/GSD-STYLE.md": {
+    "mtime": 1798581002.9619644,
+    "ast_hash": "3608ee19b6347db212cbe44a9ac03ff7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/JOURNAL.md": {
+    "mtime": 1798581012.872879,
+    "ast_hash": "48d4c25f97d8c7ffb5e28b54a8279d08",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/model_capabilities.yaml": {
+    "mtime": 1798581002.9662662,
+    "ast_hash": "609e467924b12f922f455310704da213",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/adapters/GPT_OSS.md": {
+    "mtime": 1798581002.95317,
+    "ast_hash": "235c7cefe5c64f71eaa0943ec8cacd15",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/adapters/GEMINI.md": {
+    "mtime": 1798581002.9535756,
+    "ast_hash": "f2d9a7032742d78dd28720a09dd6b0f1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/adapters/CLAUDE.md": {
+    "mtime": 1798581002.953937,
+    "ast_hash": "b5d411ec63ed1aa6f3ae724d2ca429cc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/examples/quick-reference.md": {
+    "mtime": 1798581002.932074,
+    "ast_hash": "1c2ebebebf63a6b4d1410450f2db8c5f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/examples/multi-wave-workflow.md": {
+    "mtime": 1798581002.9326463,
+    "ast_hash": "80bf0db979c7dd78e710e28b9f93f041",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/examples/workflow-example.md": {
+    "mtime": 1798581002.9331667,
+    "ast_hash": "ce54c21fa397a0bda9c7cab47e93a122",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/examples/cross-platform.md": {
+    "mtime": 1798581002.9336703,
+    "ast_hash": "f8d7f010d8c19b4f0b7510eb8dd2019b",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/stack.md": {
+    "mtime": 1798581002.9346018,
+    "ast_hash": "2419b37b65c697c55aacb9aee7d45207",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/DEBUG.md": {
+    "mtime": 1798581002.9351966,
+    "ast_hash": "8f9aa5bec7d1d9999c250aab6f0df96a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/requirements.md": {
+    "mtime": 1798581002.9360704,
+    "ast_hash": "4682ca9a702ab129827ff26cab86f195",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/user-setup.md": {
+    "mtime": 1798581002.9366522,
+    "ast_hash": "c946b3685430c604f469597486fb71cd",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/UAT.md": {
+    "mtime": 1798581002.9376328,
+    "ast_hash": "8a3083b883820475fe7b56809cd5c9fc",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/architecture.md": {
+    "mtime": 1798581002.9380279,
+    "ast_hash": "8ef08d3c81e785a5dad2b890f3d0b8e9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/phase-summary.md": {
+    "mtime": 1798581002.9384623,
+    "ast_hash": "c082f880abd5ecb26c0b142f5b8d03b7",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/context.md": {
+    "mtime": 1798581002.9391513,
+    "ast_hash": "9004506523ffdbb0219478042236c42c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/SUMMARY.md": {
+    "mtime": 1798581002.94023,
+    "ast_hash": "a4593c15c604786534128bcb3d581a56",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/project.md": {
+    "mtime": 1798581002.9406803,
+    "ast_hash": "b94bed7ad4a789c09bad8547e3f0fa2a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/state.md": {
+    "mtime": 1798581002.9414067,
+    "ast_hash": "f87fc5c328e67559161750df319ae599",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/sprint.md": {
+    "mtime": 1798581002.9418132,
+    "ast_hash": "08e2b22a2fe9101e211c8fee820086a1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/todo.md": {
+    "mtime": 1798581002.9425552,
+    "ast_hash": "a76fded617ff6204455490f25d61f325",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/milestone.md": {
+    "mtime": 1798581002.9429927,
+    "ast_hash": "a5f452684b4a3f84bc1b800ebdb7623c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/journal.md": {
+    "mtime": 1798581002.9434197,
+    "ast_hash": "52f280d600e6bcc0d09aa14b34e9e254",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/VERIFICATION.md": {
+    "mtime": 1798581002.9440615,
+    "ast_hash": "12629add24d2cb409f88afd8ea89d768",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/discovery.md": {
+    "mtime": 1798581002.9443896,
+    "ast_hash": "7e95862b7daf8e4ef56b1b72d47fc0ef",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/RESEARCH.md": {
+    "mtime": 1798581002.945188,
+    "ast_hash": "70d34c37ad0e00cf80cb65b3bbb51bd1",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/roadmap.md": {
+    "mtime": 1798581002.9455783,
+    "ast_hash": "b6de4520798e249482df2b8defc9f3f2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/PLAN.md": {
+    "mtime": 1798581002.9459705,
+    "ast_hash": "1c72952846d236193bc496b4e778dba9",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/state_snapshot.md": {
+    "mtime": 1798581002.9466166,
+    "ast_hash": "992e35c48ec9e4e2271639cd77fa897e",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/spec.md": {
+    "mtime": 1798581002.9469526,
+    "ast_hash": "5a0b7bbb209543621757c765aefdb2f8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/gsd/templates/decisions.md": {
+    "mtime": 1798581002.9473002,
+    "ast_hash": "b51b48189ced91372eddb296632e146f",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/codebase-mapper/SKILL.md": {
+    "mtime": 1798581002.9117148,
+    "ast_hash": "4c0e98292ac75816d2c3ce6f09f24d53",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/context-health-monitor/SKILL.md": {
+    "mtime": 1798581002.912492,
+    "ast_hash": "aff74a6a01d261a50f1001fadd06c0aa",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/subagent-delegation/SKILL.md": {
+    "mtime": 1798581002.9133258,
+    "ast_hash": "aca12930687b5ace1105020bcbcdcd18",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/planner/SKILL.md": {
+    "mtime": 1798581002.9145293,
+    "ast_hash": "dee62ec44a8b15f328d824d5e78dc109",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/context-fetch/SKILL.md": {
+    "mtime": 1798581002.9153578,
+    "ast_hash": "98f14f35a887bdf1896a42745a59a714",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/context-compressor/SKILL.md": {
+    "mtime": 1798581002.9161656,
+    "ast_hash": "5f8f13ccfb546c8d3794bb8683ced382",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/debugger/SKILL.md": {
+    "mtime": 1798581002.917221,
+    "ast_hash": "9c814e2a6e7ee044d16ff6a4b6882188",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/empirical-validation/SKILL.md": {
+    "mtime": 1798581002.9183156,
+    "ast_hash": "02f5538293276e616f8d8f436e13879c",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/verifier/SKILL.md": {
+    "mtime": 1798581002.9192328,
+    "ast_hash": "62fffe2e7139fde614a4df4ec4b3eaf0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/plan-checker/SKILL.md": {
+    "mtime": 1798581002.9201655,
+    "ast_hash": "7463bae0e84b2c10332a9ec690e2cb12",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/executor/SKILL.md": {
+    "mtime": 1798581002.921078,
+    "ast_hash": "803bc111782f5b2c4fcd65d5e40b3dd8",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/token-budget/SKILL.md": {
+    "mtime": 1798581002.9220078,
+    "ast_hash": "2edf8c8d88f5665edc7c12a37a822b32",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/caveman/README.md": {
+    "mtime": 1798581002.976382,
+    "ast_hash": "72a5c06aa99126d55573e87721c37ab4",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.agents/skills/caveman/SKILL.md": {
+    "mtime": 1798581002.9772298,
+    "ast_hash": "5c43ca000385e41e9d9dd02c8574dfa0",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/examples/vite-demo/index.html": {
+    "mtime": 1790927259.0259552,
+    "ast_hash": "a9bfe5c8459de89970e0e63135222bd2",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/.github/workflows/deploy.yml": {
+    "mtime": 1798566427.8667784,
+    "ast_hash": "2f603e5d74f3264bd0fcd9d413ed610a",
+    "semantic_hash": ""
+  },
+  "/Users/nahushraichura/Documents/Github-Repositories/polyform/assets/polyform-logo.png": {
+    "mtime": 1790980262.5167034,
+    "ast_hash": "a36dba802dd74334c48e6cacca8ddb97",
+    "semantic_hash": ""
+  }
+}

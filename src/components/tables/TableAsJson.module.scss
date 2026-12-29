@@ -48,7 +48,7 @@
   font-size: 0.95rem !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
-  letter-spacing: -0.01em !important;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
@@ -82,6 +82,13 @@ button.copyButton {
   text-transform: none;
   box-shadow: 0 1px 2px rgb(27 63 39 / 5%);
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.controlButton,
+  button.copyButton {
+    transition: none;
+  }
 }
 
 button.controlButton:hover,
@@ -238,7 +245,7 @@ button.controlButtonActive {
   border: 1px solid #e2eaf0;
   border-radius: 999px;
   background: #f2f6f8;
-  color: #647b8b;
+  color: #425869;
   font-size: 0.65rem;
   font-weight: 700;
   line-height: 1;
@@ -330,7 +337,7 @@ button.controlButtonActive {
 .typeNull {
   border-color: #e5e7eb;
   background: #f4f5f6;
-  color: #8995a0;
+  color: #59656f;
   font-style: italic;
 }
 

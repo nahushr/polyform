@@ -101,7 +101,7 @@
   border: 1px solid #dce9df;
   background: #ffffff;
   cursor: pointer;
-  transition: all 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
   min-width: 0;
   box-sizing: border-box;
 

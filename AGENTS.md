@@ -42,11 +42,12 @@ Run `npm run build` after modifying `src/` so `dist/` and declarations stay in s
 3. **Reuse existing tabs before adding new ones:** Every new component MUST appear in a showcase tab in `examples/vite-demo/src/sections.tsx`. Before creating a new tab/section, check whether it fits into an existing component or tab; only create a new tab when no existing section is a good fit.
 4. **Local datasets only:** Keep JSON datasets inside `src/data/` without adding third-party data or icon dependencies.
 5. **Scoped styles:** Prefer CSS/SCSS Modules (`*.module.scss`). Never add un-scoped global selectors targeting `.MuiDialogActions-root` or other shared MUI slots that override button colors. Keep showcase stylesheets in `examples/vite-demo/src/styles/`.
-6. **No generated artifacts in git:** `node_modules/`, `dist/`, `lib/`, `lb/`, `coverage/`, and `graphify-out/` are gitignored.
+6. **No generated artifacts in git:** `node_modules/`, `dist/`, `lib/`, `lb/`, and `coverage/` are gitignored (`graphify-out/` is tracked intentionally for AI traversal).
 7. **Verify before done:** Run `npm run build` (and showcase build when touching `examples/vite-demo/` or `src/` exports) and relevant `npm test` checks.
 
 ## AI Workflows
 
-- **GSD methodology:** See `PROJECT_RULES.md`, `GSD-STYLE.md`, `.gsd/`, `.agent/workflows/`, and `adapters/`.
+- **Standard layout:** `AGENTS.md` (single source of truth) + `.agents/` (`agents/`, `gsd/`, `skills/`, `workflows/`).
+- **GSD methodology:** See `.agents/gsd/PROJECT_RULES.md`, `.agents/gsd/GSD-STYLE.md`, `.agents/gsd/`, `.agents/workflows/`, and `.agents/gsd/adapters/`.
 - **Caveman (token-saving mode):** See `.agents/skills/caveman/SKILL.md` (invoke `/caveman` when brief output is desired).
-- **Graphify:** Generated graph output goes to `graphify-out/` (gitignored).
+- **Graphify:** Generated graph output lives in `graphify-out/` (tracked in git for AI traversal).

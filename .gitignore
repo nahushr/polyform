@@ -17,9 +17,6 @@ coverage/
 test-results/
 playwright-report/
 
-# AI / code graph generated output
-graphify-out/
-
 # Caches & logs
 .cache/
 .eslintcache
