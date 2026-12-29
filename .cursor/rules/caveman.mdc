@@ -1,0 +1,12 @@
+---
+description: Optional ultra-compressed caveman communication mode for token efficiency
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Caveman Mode
+
+When the user requests brief/caveman mode, follow `.agents/skills/caveman/SKILL.md`:
+- Drop filler words, pleasantries, and hedging.
+- Keep full technical accuracy, code, paths, and commands intact.
+- Use short fragments and clear structure.

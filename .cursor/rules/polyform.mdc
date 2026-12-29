@@ -1,0 +1,19 @@
+---
+description: Core conventions and architecture rules for @simplishelf/polyform
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# PolyForm Project Rules
+
+Follow `AGENTS.md` for full repository guidance.
+
+- **Data-agnostic & user-prop driven:** Every component in `src/components/` MUST be data-agnostic — never hardcode domain/sample data; everything is passed via user props.
+- **React Code = Preview:** Every showcase demo in `examples/vite-demo/src/components/*.tsx` MUST be loaded with `?raw` import so the **React Code** tab displays the exact code rendered in **Preview**.
+- **Existing tabs first:** Every new component MUST be added to a showcase tab in `examples/vite-demo/src/sections.tsx`. Check if it fits inside an existing component/tab before creating a new tab.
+- **Showcase styles:** Put all showcase `.scss`/`.css` files in `examples/vite-demo/src/styles/`.
+- **Scoped SCSS Modules:** Use `*.module.scss`; avoid unscoped global MUI slot overrides (e.g., `.MuiDialogActions-root button`).
+- **Emerald theme:** Primary `#087d70`, hover `#066a60`, soft `#eef8f3`, border `#c6e2d5`, divider `#dce9df`, ink `#173e2c`.
+- **Self-contained data:** Local JSON datasets live in `src/data/` without third-party data/icon packages.
+- **Verification:** Run `npm run build` (and `npm run build --workspace polyform-vite-demo` when relevant) and `npm test` before marking work done.
+- **GSD & Caveman:** Reference `PROJECT_RULES.md`, `.gsd/`, and `.agents/skills/caveman/SKILL.md`.

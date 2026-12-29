@@ -1,5 +1,44 @@
-node_modules
-dist
-coverage
-examples/vite-demo/node_modules
-examples/vite-demo/dist
+# Dependencies
+node_modules/
+examples/*/node_modules/
+
+# Build outputs
+dist/
+lib/
+lb/
+build/
+out/
+examples/*/dist/
+*.tsbuildinfo
+
+# Test & coverage
+coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# AI / code graph generated output
+graphify-out/
+
+# Caches & logs
+.cache/
+.eslintcache
+.vite/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+**/.env.local
+secrets.json
+**/secrets.json
+
+# OS & scratch files
+.DS_Store
+Thumbs.db
+scratch/
