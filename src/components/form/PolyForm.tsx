@@ -238,8 +238,11 @@ export type PolyFormSectionItem<
 
 export const isCustomFormItemConfig = <
   TFieldValues extends FieldValues,
->(item: PolyFormSectionItem<TFieldValues>): item is CustomFormItemConfig =>
-  item.type === FieldType.Custom;
+>(item: PolyFormSectionItem<TFieldValues>): item is CustomFormItemConfig => {
+  if (item.type !== FieldType.Custom) return false;
+  const candidate = item as Partial<CustomFormItemConfig>;
+  return typeof candidate.id === "string" && "component" in candidate;
+};
 
 /**
  * Configuration for a form section

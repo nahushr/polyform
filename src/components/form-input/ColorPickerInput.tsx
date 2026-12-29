@@ -92,6 +92,9 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
     };
     const handleFieldClick = (event: MouseEvent<HTMLDivElement>): void => {
       onClick?.(event);
+      if (disabled || isOpen) return;
+      setDraftHex(selectedHex ?? "");
+      setAnchorEl(event.currentTarget);
     };
     const handleFieldFocus = (
       event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -117,6 +120,15 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
 
     return (
       <AppBox ref={ref} className={`${styles.root} ${className ?? ""}`.trim()}>
+        <input
+          aria-hidden="true"
+          className={styles.nativeColorValue}
+          tabIndex={-1}
+          type="color"
+          value={(selectedHex ?? "#0E7490").toLowerCase()}
+          onChange={(event) => chooseColor(event.target.value.toUpperCase())}
+          disabled={disabled}
+        />
         <AppTextField
           variant={variant}
           margin={margin}
@@ -210,10 +222,11 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
             <AppBox className={styles.customColorRow}>
               <label className={styles.customColorButton}>
                 <input
-                  aria-label="Choose custom color"
+                  aria-label="Color picker"
                   type="color"
                   value={selectedHex ?? "#0E7490"}
                   onChange={(event) => chooseColor(event.target.value.toUpperCase())}
+                  onInput={(event) => chooseColor(event.currentTarget.value.toUpperCase())}
                   disabled={disabled}
                 />
                 <span aria-hidden="true" className={styles.customColorIcon}>

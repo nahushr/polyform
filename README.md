@@ -23,13 +23,13 @@
 | ----------------------------------------------------- | -------------------------------------------------------------------------- |
 | [Live demo](https://polyform.surge.sh) · [StackBlitz](https://stackblitz.com/fork/github/nahushr/polyform?file=examples%2Fvite-demo%2Fsrc%2FApp.tsx&startScript=dev%3Aexample) | `npm ci` → `npm run dev:example` → [localhost:7001](http://localhost:7001) |
 
-| Example               | Fixture                                                                                                                                    | Features                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Complete form         | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Every built-in field type, grouped into separate cards from one field array                     |
-| Submit and inspect    | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Submit displays the current React Hook Form values as formatted JSON; submit again to see edits |
-| Additional components | [`examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx`](examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx) | Standalone controls, product sections, website editor, messaging, buttons, and pagination       |
-| Shared UI             | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                   | OpsChip variants, modal behavior, and PolyForm toast notifications                              |
-| Table components      | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                   | Nested filter builder, SQL preview, saved-view navigation with add/edit/delete, and pagination  |
+| Example                   | Fixture                                                                                                                                    | Features                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Component catalogue       | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Standalone form controls, buttons, editors, uploads, payment inputs, and table components                    |
+| Interactive form workflow | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Fill sample data, edit values, submit current values as JSON, and switch to the formatted view mode          |
+| Additional components     | [`examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx`](examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx) | Standalone controls, product sections, website editor, messaging, buttons, and pagination                    |
+| Shared UI                 | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | OpsChip variants, modal behavior, and PolyForm toast notifications                                           |
+| Table components          | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Nested filter builder, SQL preview, saved-view navigation with add/edit/delete, and pagination               |
 
 ## Install and import
 

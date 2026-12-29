@@ -798,8 +798,13 @@ const WebsiteProjectEditor = ({
     () => ensureRequiredProjectStructure(incomingProject),
     [incomingProject],
   );
+  const hasMountedProject = useRef(false);
 
   useEffect(() => {
+    if (!hasMountedProject.current) {
+      hasMountedProject.current = true;
+      return;
+    }
     if (project !== incomingProject) onChange(project);
   }, [incomingProject, onChange, project]);
 
