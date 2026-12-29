@@ -1,5 +1,7 @@
 export { default as AndOrFilterBuilder } from "./AndOrFilterBuilder";
 export { default as SavedViewsNavigation } from "./SavedViewsNavigation";
+export { TableAsJson, DEFAULT_TABLE_AS_JSON_LABELS } from "./TableAsJson";
+export type { TableAsJsonLabels, TableAsJsonProps } from "./TableAsJson";
 export type {
   PolyFormSavedView,
   SavedViewDraft,

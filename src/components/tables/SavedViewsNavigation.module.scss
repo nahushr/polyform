@@ -161,8 +161,28 @@
 
 .dialogFields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+}
+
+.saveButton {
+  background: #087d70 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  box-shadow: none !important;
+
+  &:hover:not(:disabled) {
+    background: #066a60 !important;
+  }
+
+  &:disabled {
+    background: #8cc2b8 !important;
+    color: #ffffff !important;
+    opacity: 0.9 !important;
+  }
 }
 
 .dialogContent {

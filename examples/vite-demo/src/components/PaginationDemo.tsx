@@ -2,11 +2,11 @@ import { useState } from "react";
 import { PaginationComponent } from "@simplishelf/polyform";
 
 export function PaginationDemo() {
-  const [page, setPage] = useState(2);
-  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   return (
     <PaginationComponent
-      totalItems={142}
+      totalItems={2400}
       pageSize={pageSize}
       currentPage={page}
       itemLabel="products"

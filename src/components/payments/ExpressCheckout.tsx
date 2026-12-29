@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 
 import styles from "./ExpressCheckout.module.scss";
 
@@ -22,6 +23,7 @@ export interface ExpressCheckoutSavedPaymentMethod {
   accessibilityLabel?: string;
   cardBrand?: string | null;
   brandLabel?: string | null;
+  logo?: ReactNode;
   last4?: string | null;
   expiryMonth?: number | string | null;
   expiryYear?: number | string | null;
@@ -94,6 +96,99 @@ const getExpiry = (method: ExpressCheckoutSavedPaymentMethod): string => [
   method.expiryMonth ? String(method.expiryMonth).padStart(2, "0") : undefined,
   method.expiryYear ? String(method.expiryYear).slice(-2) : undefined,
 ].filter(Boolean).join("/");
+
+function CardBrandLogo({ brand }: Readonly<{ brand?: string | null }>): JSX.Element | null {
+  if (!brand) return null;
+  const key = brand.toUpperCase().replace(/[^A-Z]/g, "");
+
+  switch (key) {
+    case "VISA":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#1a1f71" />
+          <text x="24" y="20" textAnchor="middle" fill="#ffffff" fontFamily="Arial, Helvetica, sans-serif" fontSize="12" fontWeight="900" fontStyle="italic" letterSpacing="0.5">VISA</text>
+        </svg>
+      );
+    case "MASTERCARD":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#1f2937" />
+          <circle cx="19" cy="15" r="8" fill="#eb001b" />
+          <circle cx="29" cy="15" r="8" fill="#f79e1b" fillOpacity="0.92" />
+        </svg>
+      );
+    case "AMEX":
+    case "AMERICANEXPRESS":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#2e77bc" />
+          <text x="24" y="19" textAnchor="middle" fill="#ffffff" fontFamily="Arial, Helvetica, sans-serif" fontSize="9.5" fontWeight="900" letterSpacing="0.6">AMEX</text>
+        </svg>
+      );
+    case "DISCOVER":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#ffffff" stroke="#d8e4dd" />
+          <text x="21" y="18.5" textAnchor="middle" fill="#111827" fontFamily="Arial, Helvetica, sans-serif" fontSize="6.8" fontWeight="900" letterSpacing="0.3">DISCOVER</text>
+          <circle cx="39" cy="15" r="4.2" fill="#f97316" />
+        </svg>
+      );
+    case "JCB":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#f8fafc" stroke="#d8e4dd" />
+          <rect x="7" y="5" width="11" height="20" rx="2" fill="#0e4c96" />
+          <rect x="18.5" y="5" width="11" height="20" rx="2" fill="#e11d48" />
+          <rect x="30" y="5" width="11" height="20" rx="2" fill="#15803d" />
+          <text x="24" y="18.5" textAnchor="middle" fill="#ffffff" fontFamily="Arial, Helvetica, sans-serif" fontSize="9" fontWeight="900">JCB</text>
+        </svg>
+      );
+    case "DINERS":
+    case "DINERSCLUB":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#0079be" />
+          <circle cx="24" cy="15" r="8.5" fill="#ffffff" />
+          <path d="M21 9.5a6 6 0 0 0 0 11zm6 0v11a6 6 0 0 0 0-11z" fill="#0079be" />
+        </svg>
+      );
+    case "UNIONPAY":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#f8fafc" stroke="#d8e4dd" />
+          <path d="M7 25 12 5h10l-5 20z" fill="#e21836" />
+          <path d="M19 25 24 5h10l-5 20z" fill="#00447c" />
+          <path d="M31 25 36 5h5l-5 20z" fill="#007b84" />
+          <text x="24" y="18" textAnchor="middle" fill="#ffffff" fontFamily="Arial, Helvetica, sans-serif" fontSize="7" fontWeight="900">UP</text>
+        </svg>
+      );
+    case "MAESTRO":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#ffffff" stroke="#d8e4dd" />
+          <circle cx="19" cy="15" r="8" fill="#eb001b" />
+          <circle cx="29" cy="15" r="8" fill="#0099df" fillOpacity="0.9" />
+        </svg>
+      );
+    case "RUPAY":
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#ffffff" stroke="#d8e4dd" />
+          <text x="20" y="18.5" textAnchor="middle" fill="#0b3b75" fontFamily="Arial, Helvetica, sans-serif" fontSize="8.5" fontWeight="900" fontStyle="italic">RuPay</text>
+          <polygon points="35,9 41,15 35,21" fill="#f37021" />
+          <polygon points="39,9 45,15 39,21" fill="#0f7c3e" />
+        </svg>
+      );
+    default:
+      return (
+        <svg className={styles.brandLogo} viewBox="0 0 48 30" width="44" height="28" aria-hidden="true">
+          <rect width="48" height="30" rx="5" fill="#eef4f0" stroke="#c8d9ce" />
+          <rect x="6" y="8" width="36" height="5" fill="#62756a" />
+          <rect x="6" y="19" width="14" height="3" rx="1.5" fill="#9fb2a7" />
+        </svg>
+      );
+  }
+}
 
 const getAddressLines = (address: ExpressCheckoutBillingAddress | null | undefined): string[] => {
   const locality = [address?.city, address?.region, address?.postalCode].filter(Boolean).join(", ");
@@ -205,6 +300,11 @@ const ExpressCheckout = ({
                       <span className={styles.radio} aria-hidden="true">
                         {selected && <span />}
                       </span>
+                      {(method.logo || method.cardBrand) && (
+                        <span className={styles.logoWrap} aria-hidden="true">
+                          {method.logo ?? <CardBrandLogo brand={method.cardBrand} />}
+                        </span>
+                      )}
                       {renderSavedPaymentMethod ? (
                         <span className={styles.customMethodContent}>
                           {renderSavedPaymentMethod(method, selected)}
@@ -247,7 +347,17 @@ const ExpressCheckout = ({
                             String(current) === String(methodId) ? null : methodId
                           ))}
                         >
-                          {savedPaymentMethodLabels.billingAddressLabel}
+                          <span>{savedPaymentMethodLabels.billingAddressLabel}</span>
+                          <KeyboardArrowDownRoundedIcon
+                            className={[
+                              styles.addressChevron,
+                              expandedMethodId === methodId ? styles.addressChevronOpen : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                            fontSize="small"
+                            aria-hidden="true"
+                          />
                         </button>
                         {expandedMethodId === methodId && (
                           <div id={addressId} className={styles.address}>

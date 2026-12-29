@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import NavTabButtons from "../buttons/NavTabButtons";
 import "./OpsModal.scss";
 
 export type OpsModalCloseReason = "backdropClick" | "escapeKeyDown" | "closeButtonClick";
@@ -164,28 +165,6 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       onTabChange?.(tabId);
     };
 
-    const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
-      if (!tabs?.length) return;
-      const { key } = event;
-      if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
-      event.preventDefault();
-      const nextIndex = (() => {
-    if (key === "Home") {
-        return 0;
-    }
-    else if (key === "End") {
-            return tabs.length - 1;
-        }
-        else {
-            return (selectedTabIndex + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
-        }
-})();
-      const nextTab = tabs[nextIndex];
-      if (!nextTab) return;
-      selectTab(nextTab.id);
-      document.getElementById(`${tabsId}-tab-${nextIndex}`)?.focus();
-    };
-
     useEffect(() => {
       if (!open || typeof document === "undefined") return undefined;
 
@@ -309,45 +288,18 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
             </OpsModalHeader>
           )}
           {tabs != null && tabs.length > 0 && (
-            <div
+            <NavTabButtons
               className={joinClasses("ops-modal__tabs", classNames.tabs)}
-              role="tablist"
-              aria-label={tabListLabel}
-            >
-              {tabs.map((tab, index) => {
-                const selected = tab.id === selectedTab?.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    id={`${tabsId}-tab-${index}`}
-                    role="tab"
-                    aria-selected={selected}
-                    aria-controls={panelId}
-                    tabIndex={selected ? 0 : -1}
-                    className={joinClasses("ops-modal__tab", classNames.tab)}
-                    data-active={selected ? "true" : undefined}
-                    data-test-id={tab.testId}
-                    onClick={() => selectTab(tab.id)}
-                    onKeyDown={handleTabKeyDown}
-                  >
-                    {tab.icon != null && (
-                      <span className="ops-modal__tab-icon" aria-hidden="true">{tab.icon}</span>
-                    )}
-                    <span>{tab.text}</span>
-                    {tab.count != null && (
-                      <span
-                        className="ops-modal__tab-count"
-                        data-test-id={tab.countTestId}
-                        aria-label={`${tab.count} ${tab.text.toLowerCase()}`}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              ariaLabel={tabListLabel}
+              activeId={selectedTab?.id ?? tabs[0]!.id}
+              onChange={selectTab}
+              items={tabs.map((tab) => ({
+                id: tab.id,
+                label: tab.text,
+                icon: tab.icon,
+                badge: tab.count,
+              }))}
+            />
           )}
           <OpsModalContent className={classNames.content}>{modalBody}</OpsModalContent>
           {actions != null && (

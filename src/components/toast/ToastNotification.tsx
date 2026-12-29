@@ -206,9 +206,18 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         {isCloseOnClick ? (
           <button
             type="button"
-            className="tw-w-full tw-border-0 tw-bg-transparent tw-p-0 tw-text-left tw-text-inherit"
             aria-label={closeButtonAriaLabel}
             onClick={handleClick}
+            style={{
+              width: "100%",
+              border: 0,
+              background: "transparent",
+              padding: 0,
+              textAlign: "left",
+              color: "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
           >
             {content || (toast as any)?.message}
           </button>

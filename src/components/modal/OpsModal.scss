@@ -295,14 +295,15 @@
 
 .ops-modal__footer--compact { gap: 0; }
 .ops-modal__footer :is(button, .MuiButton-root) { font-size: 14px; }
-.ops-modal .ops-modal__footer .MuiButton-contained:not(.MuiButton-containedError):not(.MuiButton-containedWarning) { color: #fff; background: var(--ops-modal-accent); }
-.ops-modal .ops-modal__footer .MuiButton-contained:not(.MuiButton-containedError):not(.MuiButton-containedWarning):hover { color: #fff; background: var(--ops-modal-accent-hover); }
+.ops-modal .ops-modal__footer .MuiButton-contained:not(.MuiButton-containedError):not(.MuiButton-containedWarning) { color: #fff !important; background: var(--ops-modal-accent); }
+.ops-modal .ops-modal__footer .MuiButton-contained:not(.MuiButton-containedError):not(.MuiButton-containedWarning):hover:not(:disabled) { color: #fff !important; background: var(--ops-modal-accent-hover); }
+.ops-modal .ops-modal__footer .MuiButton-contained:not(.MuiButton-containedError):not(.MuiButton-containedWarning):disabled { color: rgba(255, 255, 255, 0.9) !important; background: #8cc2b8 !important; }
 .ops-modal .ops-modal__footer .MuiButton-outlined:not(.MuiButton-outlinedError):not(.MuiButton-outlinedWarning) { color: var(--ops-modal-accent-hover); border-color: #a8c9af; }
 .ops-modal .ops-modal__footer .MuiButton-outlined:not(.MuiButton-outlinedError):not(.MuiButton-outlinedWarning):hover { background: var(--ops-modal-accent-soft); border-color: #78a985; }
 .ops-modal .ops-modal__footer .MuiButton-text:not(.MuiButton-textError):not(.MuiButton-textWarning) { color: var(--ops-modal-accent-hover); }
 .ops-modal .ops-modal__footer .MuiButton-text:not(.MuiButton-textError):not(.MuiButton-textWarning):hover { background: var(--ops-modal-accent-soft); }
-.ops-modal__footer button:not(.MuiButton-root) { padding: 8px 16px; color: var(--ops-modal-accent-hover); background: #fff; border: 1px solid #a8c9af; border-radius: 8px; font-weight: 600; }
-.ops-modal__footer button:not(.MuiButton-root):hover { background: var(--ops-modal-accent-soft); }
+.ops-modal__footer button:not(.MuiButton-root):not([class*="polyform-button"]) { padding: 8px 16px; color: var(--ops-modal-accent-hover); background: #fff; border: 1px solid #a8c9af; border-radius: 8px; font-weight: 600; }
+.ops-modal__footer button:not(.MuiButton-root):not([class*="polyform-button"]):hover { background: var(--ops-modal-accent-soft); }
 .ops-modal__surface :focus-visible { outline-color: var(--ops-modal-accent); }
 @keyframes ops-modal-enter {
   from { opacity: 0; transform: translateY(8px) scale(.99); }

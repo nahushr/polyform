@@ -27,6 +27,7 @@ import { MultiSelectDemo } from "./components/MultiSelectDemo";
 import { SelectDemo } from "./components/SelectDemo";
 import { IntroductionOverview } from "./components/IntroductionOverview";
 import { IntroductionSteps } from "./components/IntroductionSteps";
+import { ExampleFormDemo } from "./components/ExampleFormDemo";
 import { AutocompleteDemo } from "./components/AutocompleteDemo";
 import { ChoiceChipGroupDemo } from "./components/ChoiceChipGroupDemo";
 import { GroupedChoiceListDemo } from "./components/GroupedChoiceListDemo";
@@ -59,6 +60,7 @@ import { MultipleImageUploadDemo } from "./components/MultipleImageUploadDemo";
 import { MultipleFileUploadDemo } from "./components/MultipleFileUploadDemo";
 import { CodeEditorDemo } from "./components/CodeEditorDemo";
 import { PaginationDemo } from "./components/PaginationDemo";
+import { TableAsJsonDemo } from "./components/TableAsJsonDemo";
 import { AndOrFilterBuilderDemo } from "./components/AndOrFilterBuilderDemo";
 import { SavedViewsNavigationDemo } from "./components/SavedViewsNavigationDemo";
 import { TextFieldDemo } from "./components/TextFieldDemo";
@@ -122,6 +124,7 @@ import notesFieldDemoCode from "./components/NotesFieldDemo.tsx?raw";
 import opsChipDemoCode from "./components/OpsChipDemo.tsx?raw";
 import opsModalDemoCode from "./components/OpsModalDemo.tsx?raw";
 import paginationDemoCode from "./components/PaginationDemo.tsx?raw";
+import tableAsJsonDemoCode from "./components/TableAsJsonDemo.tsx?raw";
 import passwordDemoCode from "./components/PasswordDemo.tsx?raw";
 import phoneDemoCode from "./components/PhoneDemo.tsx?raw";
 import polyFormNavigationDemoCode from "./components/PolyFormNavigationDemo.tsx?raw";
@@ -224,6 +227,13 @@ export function buildPolyFormSections(): ShowcaseSection[] {
           tags: ["Getting Started", "PolyForm", "Field Config", "Standalone Components"],
           code: introductionStepsCode,
           render: () => <IntroductionSteps />,
+        },
+        {
+          id: "polyform-example-form",
+          name: "Complete form example",
+          description: "Edit, fill with sample data, switch to view mode, and submit the form to inspect its JSON values.",
+          tags: ["PolyForm", "Submit", "Test Data", "View Mode"],
+          render: () => <ExampleFormDemo />,
         },
       ],
     },
@@ -738,6 +748,14 @@ export function buildPolyFormSections(): ShowcaseSection[] {
           tags: ["Tables", "Pagination", "Navigation"],
           code: paginationDemoCode,
           render: () => <PaginationDemo />,
+        },
+        {
+          id: "table-as-json",
+          name: "TableAsJson",
+          description: "Expandable JSON tree viewer with Expand all, Collapse all, Copy JSON, and type badges for inspecting nested objects and arrays.",
+          tags: ["Tables", "JSON", "Tree", "Viewer"],
+          code: tableAsJsonDemoCode,
+          render: () => <TableAsJsonDemo />,
         },
       ],
     },

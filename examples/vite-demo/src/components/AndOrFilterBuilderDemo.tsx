@@ -1,14 +1,15 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import {
   AndOrFilterBuilder,
   buildFilterSql,
-  CodeEditorInput,
+  TableAsJson,
   type FilterSqlColumn,
   type FilterSqlJoin,
   type PolyFormFilterField,
   type PolyFormFilterModel,
 } from "@simplishelf/polyform";
-import { RawJsonDataViewer } from "./RawJsonDataViewer";
 
 const FILTER_FIELDS: readonly PolyFormFilterField[] = [
   { field: "order.status", headerName: "Order status", type: "string" },
@@ -115,6 +116,7 @@ const DEFAULT_JOINS: readonly FilterSqlJoin[] = [
 
 export function AndOrFilterBuilderDemo() {
   const [model, setModel] = useState<PolyFormFilterModel>(INITIAL_FILTER_MODEL);
+  const [copiedSql, setCopiedSql] = useState(false);
   const sqlPreview = buildFilterSql(model, {
     from: { table: "users", alias: "u" },
     columns: FILTER_SQL_COLUMNS,
@@ -123,7 +125,16 @@ export function AndOrFilterBuilderDemo() {
     orderBy: ["u.created_at DESC"],
   });
   const filterJson = model.filterQuery ?? model;
-  const loadFilterJson = useCallback(() => Promise.resolve(filterJson), [filterJson]);
+
+  const copySql = async () => {
+    try {
+      await navigator.clipboard.writeText(sqlPreview);
+      setCopiedSql(true);
+      window.setTimeout(() => setCopiedSql(false), 1600);
+    } catch {
+      setCopiedSql(false);
+    }
+  };
 
   return (
     <div className="pf-filter-builder-demo">
@@ -138,18 +149,58 @@ export function AndOrFilterBuilderDemo() {
         emptyMessage="Add a condition to start building this filter."
       />
       <div style={{ display: "grid", gap: 16, width: "100%" }}>
-        <CodeEditorInput
-          label="SQL"
-          language="sql"
-          value={sqlPreview}
-          onChange={() => undefined}
-          showLanguageSelector={false}
-          maxHeight="220px"
-        />
-        <RawJsonDataViewer
-          fileName="filter-query.json"
-          loadData={loadFilterJson}
-          countLabel="filter query"
+        <div
+          style={{
+            position: "relative",
+            border: "1px solid #dce9df",
+            borderRadius: 12,
+            overflow: "hidden",
+            background: "#0f241d",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => void copySql()}
+            aria-label="Copy SQL"
+            style={{
+              position: "absolute",
+              top: 10,
+              right: 10,
+              zIndex: 1,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              padding: "5px 10px",
+              borderRadius: 7,
+              border: "1px solid rgba(198, 226, 213, 0.28)",
+              background: "#16352b",
+              color: "#e6f5ee",
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {copiedSql ? <CheckRoundedIcon sx={{ fontSize: 14 }} /> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }} />}
+            {copiedSql ? "Copied" : "Copy"}
+          </button>
+          <pre
+            style={{
+              margin: 0,
+              padding: "14px 86px 14px 16px",
+              maxHeight: 220,
+              overflow: "auto",
+              color: "#e6f5ee",
+              fontSize: 12.5,
+              lineHeight: 1.55,
+              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            }}
+          >
+            <code>{sqlPreview}</code>
+          </pre>
+        </div>
+        <TableAsJson
+          data={filterJson}
+          showCopyButton
         />
       </div>
     </div>

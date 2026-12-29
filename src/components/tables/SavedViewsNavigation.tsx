@@ -12,6 +12,7 @@ import styles from "./SavedViewsNavigation.module.scss";
 export interface PolyFormSavedView {
   id: string;
   name: string;
+  description?: string;
   notes?: string;
   filterModel: PolyFormFilterModel;
 }
@@ -36,6 +37,8 @@ export interface SavedViewsNavigationLabels {
   saveChanges: string;
   nameLabel: string;
   namePlaceholder: string;
+  descriptionLabel: string;
+  descriptionPlaceholder: string;
   notesLabel: string;
   notesPlaceholder: string;
   filterTitle: string;
@@ -45,6 +48,7 @@ export interface SavedViewsNavigationLabels {
 
 export interface SavedViewDraft {
   name: string;
+  description: string;
   notes: string;
   filterModel: PolyFormFilterModel;
 }
@@ -89,6 +93,8 @@ const DEFAULT_LABELS: SavedViewsNavigationLabels = {
   saveChanges: "Save changes",
   nameLabel: "View name",
   namePlaceholder: "e.g. Active users",
+  descriptionLabel: "Description (optional)",
+  descriptionPlaceholder: "Describe what this view shows",
   notesLabel: "Notes (optional)",
   notesPlaceholder: "Add a short note about this view",
   filterTitle: "View filters",
@@ -124,6 +130,7 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
   const [internalDialogOpen, setInternalDialogOpen] = useState(false);
   const [internalInitialView, setInternalInitialView] = useState<View | null>(null);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
   const [filterModel, setFilterModel] = useState<PolyFormFilterModel>(EMPTY_FILTER_MODEL);
   const [saving, setSaving] = useState(false);
@@ -136,6 +143,7 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
   useEffect(() => {
     if (!dialogOpen) return;
     setName(initialView?.name ?? "");
+    setDescription(initialView?.description ?? "");
     setNotes(initialView?.notes ?? "");
     setFilterModel(dialogFilterModel);
   }, [dialogFilterModel, dialogOpen, initialView]);
@@ -145,6 +153,7 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
     if (onAdd) onAdd();
     else {
       setName("");
+      setDescription("");
       setNotes("");
       setFilterModel(EMPTY_FILTER_MODEL);
     }
@@ -171,7 +180,7 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
     if (!trimmedName || saving) return;
     setSaving(true);
     try {
-      await onSave({ name: trimmedName, notes: notes.trim(), filterModel }, initialView);
+      await onSave({ name: trimmedName, description: description.trim(), notes: notes.trim(), filterModel }, initialView);
       setInternalDialogOpen(false);
       onDialogOpenChange?.(false);
     } finally {
@@ -237,12 +246,15 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
         closeButtonLabel={labels.closeDialog}
         classNames={{ content: styles.dialogContent, actions: styles.dialogActions }}
         actions={(
-          <>
-            <AppButton variant="outlined" onClick={closeDialog} disabled={saving}>{labels.cancel}</AppButton>
-            <AppButton type="submit" form="polyform-saved-view-form" variant="contained" disabled={!name.trim() || saving}>
-              {isEditing ? labels.saveChanges : labels.save}
-            </AppButton>
-          </>
+          <AppButton
+            type="submit"
+            form="polyform-saved-view-form"
+            variant="contained"
+            className={styles.saveButton}
+            disabled={!name.trim() || saving}
+          >
+            {isEditing ? labels.saveChanges : labels.save}
+          </AppButton>
         )}
       >
         <form id="polyform-saved-view-form" className={styles.dialogForm} onSubmit={(event) => void submit(event)}>
@@ -257,14 +269,14 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
               data-testid="saved-view-name"
             />
             <TextFieldInput
-              label={labels.notesLabel}
-              placeholder={labels.notesPlaceholder}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
+              label={labels.descriptionLabel}
+              placeholder={labels.descriptionPlaceholder}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
               multiline
               minRows={2}
-              inputProps={{ maxLength: 1000 }}
-              data-testid="saved-view-notes"
+              inputProps={{ maxLength: 500 }}
+              data-testid="saved-view-description"
             />
           </div>
           {dialogOpen && (
@@ -279,6 +291,16 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
               onChange={setFilterModel}
             />
           )}
+          <TextFieldInput
+            label={labels.notesLabel}
+            placeholder={labels.notesPlaceholder}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            multiline
+            minRows={2}
+            inputProps={{ maxLength: 1000 }}
+            data-testid="saved-view-notes"
+          />
         </form>
       </OpsModal>
     </>

@@ -107,6 +107,21 @@
   border-color: #078b69;
 }
 
+.logoWrap {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.brandLogo {
+  display: block;
+  width: 44px;
+  height: 28px;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .methodContent,
 .customMethodContent {
   display: grid;
@@ -162,17 +177,34 @@
   padding: 0.625rem 0.875rem;
   border: 0;
   border-top: 1px solid #e6eee9;
-  color: #557064;
+  color: #4b6559;
   background: transparent;
   font: inherit;
-  font-size: 0.77rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
 
   &:hover {
     color: #087a5d;
-    background: #f7fbf8;
+    background: #f1f8f4;
   }
+
+  &[aria-expanded="true"] {
+    color: #087a5d;
+  }
+}
+
+.addressChevron {
+  flex: 0 0 auto;
+  color: #6b8075;
+  transition: transform 160ms ease, color 140ms ease;
+}
+
+.addressChevronOpen {
+  transform: rotate(180deg);
+  color: #087a5d;
 }
 
 .address {
