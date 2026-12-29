@@ -296,8 +296,10 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
   };
 
   return (
-    <AppBox className={styles["rich-text-editor-wrapper"]}>
+    <AppBox className={`${styles["rich-text-editor-wrapper"]} ${styles["outlined-input"]}`}>
       <AppInputLabel
+        shrink
+        disableAnimation
         required={required}
         error={error}
         className={`${styles["rich-text-editor-label"]} ${error ? styles["rich-text-editor-label--error"] : ""}`}

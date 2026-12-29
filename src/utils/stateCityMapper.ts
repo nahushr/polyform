@@ -27,23 +27,36 @@ const countryByName = new Map(
   countries.map((country) => [country.name.trim().toLowerCase(), country]),
 );
 
-const normalizeCountryName = (country?: string): string => {
+export const normalizeCountryName = (country?: string): string => {
   const value = country?.trim();
   if (!value) return "";
 
-  const alias = {
+  const alias: Record<string, string> = {
     us: "United States",
     usa: "United States",
     "united states of america": "United States",
     in: "India",
-  }[value.toLowerCase()];
+    ind: "India",
+    ca: "Canada",
+    can: "Canada",
+    gb: "United Kingdom",
+    gbr: "United Kingdom",
+    uk: "United Kingdom",
+  };
 
-  return alias ?? value;
+  return alias[value.toLowerCase()] ?? value;
 };
 
-const findCountry = (country?: string): CountryRecord | undefined => {
+export const findCountry = (country?: string): CountryRecord | undefined => {
   const normalized = normalizeCountryName(country);
-  return countryByName.get(normalized.toLowerCase());
+  return (
+    countryByName.get(normalized.toLowerCase()) ||
+    countries.find(
+      (c) =>
+        c.isoCode.toLowerCase() === normalized.toLowerCase() ||
+        c.name.toLowerCase() === normalized.toLowerCase(),
+    )
+  );
 };
 
 /** Returns every country in the source dataset, sorted by display name. */
@@ -67,11 +80,21 @@ export const getStateCode = (
   for (const countryRecord of countryRecords as CountryRecord[]) {
     const matchingState = State.getStatesOfCountry(countryRecord.isoCode).find(
       (candidate) =>
-        candidate.name.toLowerCase() === state.trim().toLowerCase(),
+        candidate.name.toLowerCase() === state.trim().toLowerCase() || candidate.isoCode.toLowerCase() === state.trim().toLowerCase(),
     );
     if (matchingState?.isoCode) return matchingState.isoCode;
   }
   return undefined;
+};
+
+/** Resolve a subdivision name or ISO subdivision code to its display name. */
+export const getStateName = (state?: string, country?: string): string | undefined => {
+  const countryCode = findCountry(country)?.isoCode;
+  if (!countryCode || !state?.trim()) return undefined;
+  const value = state.trim().toLowerCase();
+  return State.getStatesOfCountry(countryCode).find(
+    (candidate) => candidate.name.toLowerCase() === value || candidate.isoCode.toLowerCase() === value,
+  )?.name;
 };
 
 /** Returns all states/provinces for the selected country. */
@@ -90,7 +113,7 @@ export const getCitiesByState = (state: string, country?: string): string[] => {
   if (!countryCode || !state?.trim()) return [];
 
   const stateRecord = State.getStatesOfCountry(countryCode).find(
-    (candidate) => candidate.name.toLowerCase() === state.trim().toLowerCase(),
+    (candidate) => candidate.name.toLowerCase() === state.trim().toLowerCase() || candidate.isoCode.toLowerCase() === state.trim().toLowerCase(),
   );
   if (!stateRecord) return [];
 

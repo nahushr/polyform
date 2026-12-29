@@ -15,11 +15,14 @@ import {
 
 import { AppGrid } from "../material-ui-component-wrappers";
 
-import { ADDRESS_TYPES_ARRAY } from "../../constants/appConstants";
+import { FieldType } from "../../constants/appConstants";
 import {
   getCitiesByState,
   getAllCountries,
   getStatesByCountry,
+  getStateName,
+  findCountry,
+  normalizeCountryName,
 } from "../../utils/stateCityMapper";
 import {
   AutocompleteInput,
@@ -29,10 +32,9 @@ import {
   TextFieldInput,
 } from "../form-input";
 
-import {
-  FieldType,
-  type FieldConfig,
-  type FieldOption,
+import type {
+  FieldConfig,
+  FieldOption,
 } from "./PolyForm";
 import { isRecord } from "../../utils/typeGuards";
 
@@ -50,12 +52,14 @@ export interface AddressFormData {
   phoneOnAddress?: string;
 }
 
-const ADDRESS_TYPE_OPTIONS: FieldOption[] = (
-  ADDRESS_TYPES_ARRAY as readonly string[]
-).map((type) => ({
-  value: type,
-  label: type,
-}));
+const ADDRESS_TYPE_OPTIONS: FieldOption[] = [
+  { value: "Warehouse", label: "Warehouse" },
+  { value: "Home", label: "Home" },
+  { value: "Office", label: "Office" },
+  { value: "Shipping", label: "Shipping" },
+  { value: "Billing", label: "Billing" },
+  { value: "Work", label: "Work" },
+];
 
 const ALL_COUNTRY_OPTIONS: FieldOption[] = getAllCountries().map((country) => ({
   value: country,
@@ -103,10 +107,14 @@ const AddressFormController = <TFieldValues extends FieldValues>({
   const stateFieldPath = toAddressPath(name, "state");
   const cityFieldPath = toAddressPath(name, "city");
 
-  const countryValue = (useWatch({
+  const rawCountryValue = (useWatch({
     control,
     name: countryFieldPath,
   }) ?? "") as string;
+
+  const countryValue = useMemo(() => {
+    return normalizeCountryName(rawCountryValue);
+  }, [rawCountryValue]);
 
   const stateValue = (useWatch({
     control,
@@ -123,11 +131,38 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       return ALL_COUNTRY_OPTIONS;
     }
 
-    const allowed = new Set(
-      allowedCountries.map((country) => country.trim().toLowerCase()),
-    );
-    return ALL_COUNTRY_OPTIONS.filter((option) =>
-      allowed.has(String(option.value).toLowerCase()),
+    const matchesAllowed = (name: string, isoCode?: string) => {
+      const lowerName = name.toLowerCase();
+      const lowerIso = (isoCode ?? "").toLowerCase();
+      return allowedCountries.some((c) => {
+        const val = c.trim().toLowerCase();
+        return (
+          val === lowerName ||
+          val === lowerIso ||
+          (val === "usa" && (lowerIso === "us" || lowerName === "united states")) ||
+          (val === "us" && (lowerIso === "us" || lowerName === "united states")) ||
+          (val === "united states" && (lowerIso === "us" || lowerName === "united states")) ||
+          (val === "in" && (lowerIso === "in" || lowerName === "india")) ||
+          (val === "ind" && (lowerIso === "in" || lowerName === "india")) ||
+          (val === "india" && (lowerIso === "in" || lowerName === "india")) ||
+          (val === "ca" && (lowerIso === "ca" || lowerName === "canada")) ||
+          (val === "canada" && (lowerIso === "ca" || lowerName === "canada")) ||
+          (val === "gb" && (lowerIso === "gb" || lowerName === "united kingdom")) ||
+          (val === "uk" && (lowerIso === "gb" || lowerName === "united kingdom")) ||
+          (val === "united kingdom" && (lowerIso === "gb" || lowerName === "united kingdom"))
+        );
+      });
+    };
+
+    const filtered = ALL_COUNTRY_OPTIONS.filter((opt) => {
+      const countryRec = findCountry(String(opt.value));
+      return matchesAllowed(countryRec?.name ?? String(opt.label), countryRec?.isoCode);
+    });
+
+    if (filtered.length > 0) return filtered;
+
+    return ALL_COUNTRY_OPTIONS.filter((opt) =>
+      ["united states", "india"].includes(String(opt.label).toLowerCase()),
     );
   }, [allowedCountries]);
 
@@ -162,22 +197,35 @@ const AddressFormController = <TFieldValues extends FieldValues>({
     [effectiveCities],
   );
 
+  const isCountrySelected = Boolean(
+    rawCountryValue &&
+      rawCountryValue.trim() !== "" &&
+      countryValue &&
+      countryValue.trim() !== "",
+  );
+
+  const isStateDisabled =
+    disabled ||
+    !isCountrySelected ||
+    stateOptions.length === 0;
+
   const isCityDisabled =
     disabled ||
+    !isCountrySelected ||
     !stateValue ||
     stateValue.trim() === "" ||
     cityOptions.length === 0;
-  const isStateDisabled =
-    disabled ||
-    !countryValue ||
-    countryValue.trim() === "" ||
-    stateOptions.length === 0;
 
   // When country changes, reset state and city if state is not in the new country's states
   useEffect(() => {
     if (!stateValue) return;
     const isValid = effectiveStates.includes(stateValue);
     if (!isValid) {
+      const resolvedState = getStateName(stateValue, countryValue);
+      if (resolvedState && effectiveStates.includes(resolvedState)) {
+        setValue(stateFieldPath, resolvedState as PathValue<TFieldValues, typeof stateFieldPath>, { shouldDirty: false, shouldValidate: false });
+        return;
+      }
       setValue(
         stateFieldPath,
         "" as PathValue<TFieldValues, typeof stateFieldPath>,
@@ -240,6 +288,33 @@ const AddressFormController = <TFieldValues extends FieldValues>({
   const addressFields = useMemo<Array<FieldConfig<TFieldValues>>>(() => {
     const fields: Array<FieldConfig<TFieldValues>> = [
       {
+        name: toAddressPath(name, "addressType"),
+        label: "Address Type",
+        type: FieldType.Select,
+        required: true,
+        disabled,
+        gridSize: {
+          xs: 12,
+          sm: 6,
+        },
+        options: ADDRESS_TYPE_OPTIONS,
+        placeholder: "Select address type",
+      },
+      {
+        name: countryFieldPath,
+        label: "Country",
+        type: FieldType.Autocomplete,
+        required: true,
+        disabled,
+        gridSize: {
+          xs: 12,
+          sm: 6,
+        },
+        options: countryOptions,
+        sortOptions: true,
+        placeholder: "Select country",
+      },
+      {
         name: toAddressPath(name, "streetAddress"),
         label: "Street Address 1",
         type: FieldType.Text,
@@ -274,45 +349,6 @@ const AddressFormController = <TFieldValues extends FieldValues>({
         placeholder: "Additional address info (optional)",
       },
       {
-        name: toAddressPath(name, "postalCode"),
-        label: "Postal Code",
-        type: FieldType.Text,
-        required: true,
-        disabled,
-        gridSize: {
-          xs: 12,
-          sm: 6,
-        },
-        placeholder: "Enter postal / zip code",
-      },
-      {
-        name: countryFieldPath,
-        label: "Country",
-        type: FieldType.Autocomplete,
-        required: true,
-        disabled,
-        gridSize: {
-          xs: 12,
-          sm: 6,
-        },
-        options: countryOptions,
-        sortOptions: true,
-        placeholder: "Select country",
-      },
-      {
-        name: toAddressPath(name, "addressType"),
-        label: "Address Type",
-        type: FieldType.Select,
-        required: true,
-        disabled,
-        gridSize: {
-          xs: 12,
-          sm: 6,
-        },
-        options: ADDRESS_TYPE_OPTIONS,
-        placeholder: "Select address type",
-      },
-      {
         name: stateFieldPath,
         label: "State",
         type: FieldType.Autocomplete,
@@ -324,7 +360,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
         },
         options: stateOptions,
         sortOptions: true,
-        placeholder: "Select state",
+        placeholder: isStateDisabled ? "Select country first" : "Select state",
       },
       {
         name: cityFieldPath,
@@ -338,7 +374,23 @@ const AddressFormController = <TFieldValues extends FieldValues>({
         },
         options: cityOptions,
         sortOptions: true,
-        placeholder: "Select city",
+        placeholder: !isCountrySelected
+          ? "Select country first"
+          : !stateValue
+            ? "Select state first"
+            : "Select city",
+      },
+      {
+        name: toAddressPath(name, "postalCode"),
+        label: "Postal Code",
+        type: FieldType.Text,
+        required: true,
+        disabled,
+        gridSize: {
+          xs: 12,
+          sm: 6,
+        },
+        placeholder: "Enter postal / zip code",
       },
 
       {
@@ -433,9 +485,18 @@ const AddressFormController = <TFieldValues extends FieldValues>({
                   typeof field.value === "number"
                     ? field.value
                     : "";
+                const matchingOption =
+                  type === FieldType.Select
+                    ? options.find(
+                        (opt) =>
+                          String(opt.value).toLowerCase() ===
+                          String(fieldValue).toLowerCase(),
+                      )
+                    : undefined;
+                const resolvedValue = matchingOption ? matchingOption.value : fieldValue;
                 const controllerInputProps = {
                   name: field.name,
-                  value: fieldValue,
+                  value: resolvedValue,
                   onChange: field.onChange,
                   onBlur: field.onBlur,
                 };

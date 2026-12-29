@@ -18,7 +18,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import TextField from "@mui/material/TextField";
+import { AppTextField as TextField } from "../material-ui-component-wrappers";
 
 import {
   ArrowBack as ArrowBackIcon,
@@ -287,15 +287,15 @@ const HierarchicalAutocompleteInput = <T,>({
           <TextField
             {...params}
             label={label}
-            variant="filled"
+            variant="outlined"
             margin="none"
             required={required}
             error={error}
             helperText={helperText}
             placeholder={placeholder}
-            className={styles["filled-input"]}
+            className={styles["outlined-input"]}
             InputLabelProps={{ shrink: true }}
-            InputProps={{ ...params.InputProps, disableUnderline: true }}
+            InputProps={params.InputProps}
           />
         )}
       />

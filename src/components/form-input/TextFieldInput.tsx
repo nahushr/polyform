@@ -1,9 +1,7 @@
 import { forwardRef, useEffect, useState } from "react";
 
-import {
-  AppTextField,
-  type TextFieldProps,
-} from "../material-ui-component-wrappers";
+import { OpsFormTextField } from "@simplishelf/opscards/polyform-ui";
+import type { TextFieldProps } from "../material-ui-component-wrappers";
 
 import styles from "../../styles/FormInput.module.scss";
 
@@ -87,7 +85,7 @@ const TextFieldInput = forwardRef<HTMLDivElement, TextFieldInputProps>(
   (
     {
       maxLength,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
       InputLabelProps,
@@ -153,7 +151,7 @@ const TextFieldInput = forwardRef<HTMLDivElement, TextFieldInputProps>(
       variant === "outlined" ? styles["outlined-input"] : styles["filled-input"];
 
     return (
-      <AppTextField
+      <OpsFormTextField
         ref={ref}
         variant={variant}
         margin={margin}

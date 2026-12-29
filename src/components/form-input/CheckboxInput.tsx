@@ -12,12 +12,16 @@ import styles from "./CheckboxInput.module.scss";
 import RequiredAsterisk from "../fonts/RequiredAsterisk";
 
 export interface CheckboxInputProps {
-  label: string;
+  label?: string | React.ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
   error?: boolean;
   helperText?: string;
+  size?: "small" | "medium";
+  ariaLabel?: string;
+  className?: string;
+  inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
 }
 
 export interface CheckboxGroupInputProps {
@@ -39,25 +43,43 @@ export const CheckboxInput = ({
   disabled = false,
   error = false,
   helperText,
-}: CheckboxInputProps): JSX.Element => (
-  <AppBox className={styles.root}>
-    <AppFormControlLabel
-      control={
-        <AppCheckbox
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          disabled={disabled}
-          color={error ? "error" : "primary"}
-        />
-      }
-      label={label}
+  size,
+  ariaLabel,
+  className,
+  inputProps,
+}: CheckboxInputProps): JSX.Element => {
+  const checkbox = (
+    <AppCheckbox
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
       disabled={disabled}
+      size={size}
+      color={error ? "error" : "primary"}
+      className={className}
+      inputProps={{
+        ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
+        ...inputProps,
+      }}
     />
-    {helperText && (
-      <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
-    )}
-  </AppBox>
-);
+  );
+
+  if (!label) {
+    return checkbox;
+  }
+
+  return (
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
+      <AppFormControlLabel
+        control={checkbox}
+        label={label}
+        disabled={disabled}
+      />
+      {helperText && (
+        <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
+      )}
+    </AppBox>
+  );
+};
 
 export const CheckboxGroupInput = ({
   label,

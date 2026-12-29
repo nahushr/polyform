@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import type {
   CSSProperties,
   MouseEventHandler,
@@ -47,6 +47,8 @@ export interface PolyFormPressableProps extends Omit<
   onPressOut?: PointerEventHandler<HTMLButtonElement>;
   style?: PolyFormPressableStyle;
   testID?: string;
+  /** Native button behavior; use submit for form submission controls. */
+  type?: "button" | "submit" | "reset";
   children?: ReactNode;
 }
 
@@ -73,7 +75,7 @@ const flattenStyle = (
  * Apps can supply their own visuals through `style` and keep behavior in
  * `onPress`; the component handles pointer, keyboard, and accessibility state.
  */
-export const PolyFormPressable = ({
+export const PolyFormPressable = forwardRef<HTMLButtonElement, PolyFormPressableProps>(function PolyFormPressable({
   accessibilityHint,
   accessibilityLabel,
   accessibilityRole,
@@ -96,8 +98,9 @@ export const PolyFormPressable = ({
   style,
   tabIndex,
   testID,
+  type = "button",
   ...props
-}: PolyFormPressableProps): JSX.Element => {
+}, ref): JSX.Element {
   const [pressed, setPressed] = useState(false);
   const isDisabled = disabled || accessibilityState?.disabled === true;
 
@@ -124,8 +127,9 @@ export const PolyFormPressable = ({
   return (
     <ButtonBase
       {...props}
+      ref={ref}
       component="button"
-      type="button"
+      type={type}
       disabled={isDisabled}
       disableRipple
       id={nativeID}
@@ -153,6 +157,6 @@ export const PolyFormPressable = ({
       {children}
     </ButtonBase>
   );
-};
+});
 
 export default PolyFormPressable;

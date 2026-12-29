@@ -27,10 +27,12 @@ export {
   Stack as AppStack,
   Slider as AppSlider,
   Switch as AppSwitch,
-  TextField as AppTextField,
   Tooltip as AppTooltip,
-  Typography as AppTypography,
 } from "@mui/material";
+export {
+  OpsFormTextField as AppTextField,
+  OpsFormTypography as AppTypography,
+} from "@simplishelf/opscards/polyform-ui";
 
 export {
   OpsModal as AppDialog,
@@ -38,7 +40,7 @@ export {
   OpsModalContent as AppDialogContent,
   OpsModalContentText as AppDialogContentText,
   OpsModalHeader as AppDialogTitle,
-} from "@simplishelf/opscards";
+} from "@simplishelf/opscards/polyform-ui";
 
 export type { AutocompleteProps, AutocompleteRenderInputParams } from "@mui/material/Autocomplete";
 export type { PaginationProps } from "@mui/material/Pagination";

@@ -10,7 +10,6 @@ import {
   AppIconButton,
   AppTypography,
 } from "../material-ui-component-wrappers";
-import { PolyFormContentCard } from "../form/PolyFormCards";
 import {
   CancelOutlined,
   CheckCircle,
@@ -45,6 +44,26 @@ export interface WebsiteProjectEditorProps {
   maxFiles?: number;
   maxUploadBytes?: number;
   previewHeight?: number;
+  renderSidebarNavigation?: (
+    props: WebsiteProjectEditorSidebarRenderProps,
+  ) => React.ReactNode;
+}
+
+export interface WebsiteProjectEditorSidebarRenderProps {
+  data: { folders: readonly string[]; files: readonly { path: string }[] };
+  selectedPath: string | null;
+  selectedFolderPath: string | null;
+  expandedFolders: readonly string[];
+  disabled: boolean;
+  onSelectFile: (path: string) => void;
+  onSelectFolder: (path: string) => void;
+  onToggleFolder: (path: string) => void;
+  onImportFolder: () => void;
+  onUploadFiles: () => void;
+  onNewFile: () => void;
+  onNewFolder: () => void;
+  children: React.ReactNode;
+  footer: React.ReactNode;
 }
 
 type FileTreeEntry = {
@@ -749,6 +768,7 @@ const WebsiteProjectEditor = ({
   maxFiles = DEFAULT_MAX_FILES,
   maxUploadBytes = DEFAULT_MAX_UPLOAD_BYTES,
   previewHeight = 520,
+  renderSidebarNavigation,
 }: WebsiteProjectEditorProps): React.JSX.Element => {
   const folderInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
@@ -1623,13 +1643,156 @@ const WebsiteProjectEditor = ({
     );
   };
 
+  const sidebarChildren = (
+    <>
+      <input
+        ref={folderInputRef}
+        className={styles.hiddenInput}
+        type="file"
+        multiple
+        aria-label="Import website folder"
+        onChange={(event) => void importFolder(event)}
+        onClick={(event) => {
+          const input = event.currentTarget;
+          input.setAttribute("webkitdirectory", "");
+          input.setAttribute("directory", "");
+        }}
+      />
+      <input
+        ref={filesInputRef}
+        className={styles.hiddenInput}
+        type="file"
+        multiple
+        aria-label="Upload website files"
+        onChange={(event) => void importFolder(event)}
+      />
+      <div
+        ref={fileTreeRef}
+        className={styles.fileTree}
+        role="tree"
+        aria-label="Website project files"
+        data-test-id="website-project-file-tree"
+        onDragOver={(event) => {
+          const dragged = draggedPathRef.current;
+          if (!dragged || dragged.toLocaleLowerCase() === "index.html") return;
+          const sourceFolder = dragged.split("/").slice(0, -1).join("/");
+          if (!sourceFolder) return;
+          if (
+            event.target instanceof HTMLElement &&
+            event.target.closest(`.${styles.treeRow}`)
+          ) {
+            return;
+          }
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          if (!fileTreeRef.current?.hasAttribute("data-drop-target")) {
+            fileTreeRef.current?.setAttribute("data-drop-target", "root");
+          }
+        }}
+        onDragLeave={(event) => {
+          if (
+            event.relatedTarget &&
+            event.currentTarget.contains(event.relatedTarget as Node | null)
+          ) {
+            return;
+          }
+          fileTreeRef.current?.removeAttribute("data-drop-target");
+        }}
+        onDrop={(event) => {
+          const dragged = draggedPathRef.current;
+          if (!dragged || dragged.toLocaleLowerCase() === "index.html") return;
+          const sourceFolder = dragged.split("/").slice(0, -1).join("/");
+          if (!sourceFolder) return;
+          if (
+            event.target instanceof HTMLElement &&
+            event.target.closest(`.${styles.treeRow}`)
+          ) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          handleMoveFile(dragged, "");
+          clearDragPresentation();
+        }}
+      >
+        {fileTree.length === 0 ? (
+          <div className={styles.fileTreeEmpty}>No files yet</div>
+        ) : (
+          renderTreeEntries(fileTree)
+        )}
+        <div
+          className={styles.rootDropZone}
+          data-test-id="website-project-root-drop-zone"
+          onDragOver={(event) => {
+            if (!draggedPathRef.current?.includes("/")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = "move";
+            event.currentTarget.setAttribute("data-drop-target", "true");
+          }}
+          onDragLeave={(event) => {
+            event.currentTarget.removeAttribute("data-drop-target");
+          }}
+          onDrop={(event) => {
+            const dragged = draggedPathRef.current;
+            if (!dragged?.includes("/")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            handleMoveFile(dragged, "");
+            clearDragPresentation();
+          }}
+        >
+          Move to project root
+        </div>
+      </div>
+    </>
+  );
+  const sidebarFooter = (
+    <div className={styles.projectStats}>
+      <span>{project.folders.length} folders</span>
+      <span>{project.files.length} files</span>
+      <span>{(totalBytes / 1024).toFixed(0)} KB</span>
+    </div>
+  );
+  const sidebarRenderProps: WebsiteProjectEditorSidebarRenderProps = {
+    data: {
+      folders: project.folders,
+      files: project.files.map((file) => ({ path: file.path })),
+    },
+    selectedPath,
+    selectedFolderPath: selectedFolder,
+    expandedFolders: [...expandedFolders],
+    disabled,
+    onSelectFile: (path) => {
+      const file = files.get(normalizeProjectPath(path));
+      if (file) activateTreeEntry({ path: file.path, name: file.path.split("/").pop() ?? file.path, depth: 1, kind: "file" });
+    },
+    onSelectFolder: (path) => setSelectedFolder(normalizeProjectPath(path)),
+    onToggleFolder: (path) => {
+      const normalizedPath = normalizeProjectPath(path);
+      setExpandedFolders((current) => {
+        const next = new Set(current);
+        if (next.has(normalizedPath)) next.delete(normalizedPath);
+        else next.add(normalizedPath);
+        return next;
+      });
+    },
+    onImportFolder: () => folderInputRef.current?.click(),
+    onUploadFiles: () => filesInputRef.current?.click(),
+    onNewFile: () => {
+      setEntryKind("file");
+      setEntryDraft("untitled.html");
+    },
+    onNewFolder: () => {
+      setEntryKind("folder");
+      setEntryDraft("new-folder");
+    },
+    children: sidebarChildren,
+    footer: sidebarFooter,
+  };
+
   return (
-    <PolyFormContentCard
-      title="Storefront files"
-      subtitle="Manage the pages, styles, scripts, and assets used by this storefront."
-      testId="website-project-editor-card"
-    >
-      <AppBox
+    <AppBox
       className={styles.root}
       data-test-id="website-project-editor"
     >
@@ -1674,7 +1837,10 @@ const WebsiteProjectEditor = ({
         )}
 
         <div className={styles.workspace}>
-          <aside className={styles.filePane} aria-label="Website project files">
+          {renderSidebarNavigation ? (
+            renderSidebarNavigation(sidebarRenderProps)
+          ) : (
+            <aside className={styles.filePane} aria-label="Website project files">
             <div className={styles.filePaneHeading}>
               <span className={styles.explorerLabel}>EXPLORER</span>
               <div
@@ -1734,110 +1900,10 @@ const WebsiteProjectEditor = ({
                 </AppIconButton>
               </div>
             </div>
-            <input
-              ref={folderInputRef}
-              className={styles.hiddenInput}
-              type="file"
-              multiple
-              aria-label="Import website folder"
-              onChange={(event) => void importFolder(event)}
-              onClick={(event) => {
-                const input = event.currentTarget;
-                input.setAttribute("webkitdirectory", "");
-                input.setAttribute("directory", "");
-              }}
-            />
-            <input
-              ref={filesInputRef}
-              className={styles.hiddenInput}
-              type="file"
-              multiple
-              aria-label="Upload website files"
-              onChange={(event) => void importFolder(event)}
-            />
-            <div
-              ref={fileTreeRef}
-              className={styles.fileTree}
-              data-test-id="website-project-file-tree"
-              onDragOver={(event) => {
-                const dragged = draggedPathRef.current;
-                if (!dragged || dragged.toLocaleLowerCase() === "index.html") return;
-                const sourceFolder = dragged.split("/").slice(0, -1).join("/");
-                if (!sourceFolder) return;
-                if (
-                  event.target instanceof HTMLElement &&
-                  event.target.closest(`.${styles.treeRow}`)
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
-                if (!fileTreeRef.current?.hasAttribute("data-drop-target")) {
-                  fileTreeRef.current?.setAttribute("data-drop-target", "root");
-                }
-              }}
-              onDragLeave={(event) => {
-                if (
-                  event.relatedTarget &&
-                  event.currentTarget.contains(event.relatedTarget as Node | null)
-                ) {
-                  return;
-                }
-                fileTreeRef.current?.removeAttribute("data-drop-target");
-              }}
-              onDrop={(event) => {
-                const dragged = draggedPathRef.current;
-                if (!dragged || dragged.toLocaleLowerCase() === "index.html") return;
-                const sourceFolder = dragged.split("/").slice(0, -1).join("/");
-                if (!sourceFolder) return;
-                if (
-                  event.target instanceof HTMLElement &&
-                  event.target.closest(`.${styles.treeRow}`)
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                handleMoveFile(dragged, "");
-                clearDragPresentation();
-              }}
-            >
-              {fileTree.length === 0 ? (
-                <div className={styles.fileTreeEmpty}>No files yet</div>
-              ) : (
-                renderTreeEntries(fileTree)
-              )}
-              <div
-                className={styles.rootDropZone}
-                data-test-id="website-project-root-drop-zone"
-                onDragOver={(event) => {
-                  if (!draggedPathRef.current?.includes("/")) return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  event.dataTransfer.dropEffect = "move";
-                  event.currentTarget.setAttribute("data-drop-target", "true");
-                }}
-                onDragLeave={(event) => {
-                  event.currentTarget.removeAttribute("data-drop-target");
-                }}
-                onDrop={(event) => {
-                  const dragged = draggedPathRef.current;
-                  if (!dragged?.includes("/")) return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  handleMoveFile(dragged, "");
-                  clearDragPresentation();
-                }}
-              >
-                Move to project root
-              </div>
-            </div>
-            <div className={styles.projectStats}>
-              <span>{project.folders.length} folders</span>
-              <span>{project.files.length} files</span>
-              <span>{(totalBytes / 1024).toFixed(0)} KB</span>
-            </div>
+            {sidebarChildren}
+            {sidebarFooter}
           </aside>
+          )}
 
           <section
             className={styles.editorPane}
@@ -1909,7 +1975,6 @@ const WebsiteProjectEditor = ({
           </section>
         </div>
       </AppBox>
-    </PolyFormContentCard>
   );
 };
 

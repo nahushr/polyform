@@ -22,6 +22,11 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     background: #fff;
+
+    &--error {
+      border-color: #d32f2f;
+      box-shadow: 0 0 0 1px rgba(211, 47, 47, 0.12);
+    }
   }
 
   &__preview {
@@ -82,5 +87,10 @@
   &__slot-label {
     color: rgba(0, 0, 0, 0.65);
     font-weight: 600;
+  }
+
+  &__helper {
+    display: block;
+    margin: 6px 2px 0;
   }
 }

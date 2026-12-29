@@ -204,7 +204,7 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
       value,
       onChange,
       defaultCountry = "US",
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
       label = "Phone",
@@ -394,6 +394,8 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
           open={isMenuOpen}
           anchorEl={anchorEl}
           onClose={handleCloseMenu}
+          style={{ zIndex: 2000 }}
+          sx={{ zIndex: 2000 }}
           anchorOrigin={{
             vertical: "bottom",
             horizontal: "left",
@@ -403,6 +405,7 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
             horizontal: "left",
           }}
           slotProps={{
+            root: { style: { zIndex: 2000 } },
             paper: { className: styles["phone-popover"] },
           }}
         >

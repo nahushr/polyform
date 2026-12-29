@@ -12,7 +12,7 @@ import styles from "../../styles/FormInput.module.scss";
 
 export interface DatePickerInputProps extends Omit<
   TextFieldProps,
-  "value" | "onChange" | "variant" | "margin"
+  "value" | "onChange" | "variant" | "margin" | "size"
 > {
   value: Date | string | null | undefined;
   onChange: (value: Date | null) => void;
@@ -21,7 +21,9 @@ export interface DatePickerInputProps extends Omit<
   maxDate?: Date;
   variant?: "outlined" | "filled" | "standard";
   margin?: "none" | "dense" | "normal";
+  size?: "small" | "medium";
   format?: string;
+  className?: string;
 }
 
 /**
@@ -33,7 +35,8 @@ export const parseDateValue = (
 
 /**
  * DatePickerInput - A modern date picker built on ../material-ui-component-wrappers/date-time
- * Supports Date objects and string formats ("YYYY-MM-DD", ISO) seamlessly.
+ * Styled to match the OpsCards design system with compact height, rounded borders,
+ * brand teal accents, and custom calendar popup styling.
  */
 const DatePickerInput = forwardRef<HTMLDivElement, DatePickerInputProps>(
   (
@@ -43,14 +46,16 @@ const DatePickerInput = forwardRef<HTMLDivElement, DatePickerInputProps>(
       label = "Date",
       minDate,
       maxDate,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
+      size = "small",
       disabled = false,
       error = false,
       helperText,
       required = false,
       format = "MM/dd/yyyy",
       placeholder,
+      className,
       ...props
     },
     ref,
@@ -69,6 +74,9 @@ const DatePickerInput = forwardRef<HTMLDivElement, DatePickerInputProps>(
       [onChange],
     );
 
+    const inputStyleClass =
+      variant === "outlined" ? styles["outlined-input"] : styles["filled-input"];
+
     return (
       <AppLocalizationProvider dateAdapter={AppAdapterDateFns}>
         <AppDatePicker
@@ -84,19 +92,30 @@ const DatePickerInput = forwardRef<HTMLDivElement, DatePickerInputProps>(
             textField: {
               variant,
               margin,
+              size,
               fullWidth: true,
               required,
               error,
               helperText,
               placeholder,
-              className: styles["filled-input"],
+              className: `${inputStyleClass} ${styles["date-picker-input"]} ${className || ""}`.trim(),
               InputLabelProps: {
                 shrink: true,
               },
               InputProps: {
-                disableUnderline: variant === "filled",
+                ...(variant === "filled" ? { disableUnderline: true } : {}),
+                ...props.InputProps,
               },
               ...props,
+            },
+            popper: {
+              className: styles["date-picker-popper"],
+            },
+            desktopPaper: {
+              className: styles["date-picker-paper"],
+            },
+            mobilePaper: {
+              className: styles["date-picker-paper"],
             },
           }}
         />

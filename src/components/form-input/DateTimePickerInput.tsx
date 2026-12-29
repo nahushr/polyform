@@ -61,7 +61,7 @@ const DateTimePickerInput = forwardRef<
       timezoneLabel = "Timezone",
       minDateTime,
       maxDateTime,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       layout = "vertical",
       disabled = false,
@@ -132,18 +132,26 @@ const DateTimePickerInput = forwardRef<
               textField: {
                 variant,
                 margin,
+                size: "small",
                 fullWidth: true,
                 required,
                 error,
                 helperText,
-                className: styles["filled-input"],
+                className: `${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]}`.trim(),
                 InputLabelProps: {
                   shrink: true,
                 },
                 InputProps: {
-                  disableUnderline: variant === "filled",
+                  ...(variant === "filled" ? { disableUnderline: true } : {}),
+                  ...props.InputProps,
                 },
                 ...props,
+              },
+              popper: {
+                className: styles["date-picker-popper"],
+              },
+              desktopPaper: {
+                className: styles["date-picker-paper"],
               },
             }}
           />

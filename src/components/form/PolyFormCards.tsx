@@ -9,7 +9,7 @@ export {
   PolyFormGridFrame,
   PolyFormLayout,
   default as default,
-} from "@simplishelf/opscards";
+} from "@simplishelf/opscards/polyform-ui";
 export type {
   PolyFormActionButtonProps,
   PolyFormActionRowProps,
@@ -18,4 +18,4 @@ export type {
   PolyFormContentCardProps,
   PolyFormGridFrameProps,
   PolyFormLayoutProps,
-} from "@simplishelf/opscards";
+} from "@simplishelf/opscards/polyform-ui";

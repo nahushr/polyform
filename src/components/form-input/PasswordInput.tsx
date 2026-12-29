@@ -32,7 +32,7 @@ const PasswordInput = forwardRef<HTMLDivElement, PasswordInputProps>(
   (
     {
       maxLength,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
 

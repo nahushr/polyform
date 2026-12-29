@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ComponentType,
   type ReactNode,
 } from "react";
 
@@ -26,6 +25,7 @@ import {
   AppDivider,
   AppFormControlLabel,
   AppGrid,
+  AppInputAdornment,
   AppPaper,
   AppSwitch,
   AppTypography,
@@ -34,7 +34,6 @@ import {
 import { FieldType } from "../../constants/appConstants";
 import type { CurrencyOption } from "../../constants/currency";
 import { RequiredAsterisk } from "../fonts";
-import type { AddressFormControllerProps } from "./AddressFormController";
 import { isRecord } from "../../utils/typeGuards";
 import {
   AutocompleteInput,
@@ -80,26 +79,9 @@ import { registerPolyFormFillHandler } from "./testFillRegistry";
 import { fillPolyFormTestData } from "./testFillData";
 import RichTextEditorComponent from "./RichTextEditor";
 import FormCurrencyNumberInput from "./FormCurrencyNumberInput";
+import AddressFormControllerComponent from "./AddressFormController";
 
-const LazyAddressFormController = lazy(
-  () => import("./AddressFormController"),
-) as unknown as ComponentType<AddressFormControllerProps<FieldValues>>;
-
-export const AddressFormController = <TFieldValues extends FieldValues>(
-  props: AddressFormControllerProps<TFieldValues>,
-): JSX.Element => (
-  <Suspense
-    fallback={
-      <AppGrid item xs={12} sm={12} className={styles["field-grid-item"]}>
-        <AppBox className={styles["field-loading"]} role="status" />
-      </AppGrid>
-    }
-  >
-    <LazyAddressFormController
-      {...(props as unknown as AddressFormControllerProps<FieldValues>)}
-    />
-  </Suspense>
-);
+export const AddressFormController = AddressFormControllerComponent;
 
 // Keep the editor in PolyForm's main module. The split editor chunk can remain
 // behind Suspense in the Admin app's optimized local-package build, leaving a
@@ -127,9 +109,13 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   name: Path<TFieldValues>;
   label?: string;
   type?: FieldType;
+  /** Text or icon content shown in a start adornment for text and number inputs. */
+  startAdornment?: ReactNode;
   /** Visual style for text, select, textarea, date, and currency inputs. */
   variant?: "outlined" | "filled" | "standard";
   required?: boolean;
+  /** Preserve an empty string for required numeric fields that must distinguish blank from zero. */
+  preserveEmptyNumber?: boolean;
   disabled?: boolean;
   /** Reduce the vertical grid gutter for compact controls such as a single switch. */
   compact?: boolean;
@@ -443,8 +429,9 @@ export const PolyForm = <
       name,
       label = "",
       type = FieldType.Text,
-      variant = "filled",
+      variant = "outlined",
       required = false,
+      preserveEmptyNumber = false,
       disabled: fieldDisabled = false,
       compact = false,
       gridSize = {
@@ -464,6 +451,7 @@ export const PolyForm = <
       initialOption,
       rows = 4,
       placeholder,
+      startAdornment,
       maxLength,
       maxSizeMB = 5,
       maxFiles = 10,
@@ -827,6 +815,8 @@ export const PolyForm = <
                       disabled={isFieldDisabled}
                       label={label}
                       required={required}
+                      error={Boolean(fieldError)}
+                      helperText={fieldError?.message}
                       maxSizeMB={maxSizeMB}
                       accept={accept}
                       uploadAction={uploadAction}
@@ -1200,7 +1190,12 @@ export const PolyForm = <
                           currencyOptions={currencyOptions}
                           value={displayValue}
                           onChange={(event) => {
-                            const value = Number(event.target.value);
+                            const rawValue = event.target.value;
+                            if (rawValue === "" && preserveEmptyNumber) {
+                              fieldProps.onChange("");
+                              return;
+                            }
+                            const value = Number(rawValue);
                             fieldProps.onChange(Number.isFinite(value) ? value : 0);
                           }}
                           variant={variant}
@@ -1222,9 +1217,13 @@ export const PolyForm = <
                     onChange={(e) => {
                       const val = e.target.value;
                       if (isNumberField) {
-                        // Convert to number for number fields, or 0 if empty
-                        const numVal = val === "" ? 0 : Number(val);
-                        fieldProps.onChange(Number.isNaN(numVal) ? 0 : numVal);
+                        // Preserve blank when requested so required validation can distinguish it from zero.
+                        if (val === "" && preserveEmptyNumber) {
+                          fieldProps.onChange("");
+                        } else {
+                          const numVal = val === "" ? 0 : Number(val);
+                          fieldProps.onChange(Number.isNaN(numVal) ? 0 : numVal);
+                        }
                       } else {
                         fieldProps.onChange(val);
                       }
@@ -1236,6 +1235,9 @@ export const PolyForm = <
                     error={!!fieldError}
                     helperText={fieldError?.message}
                     placeholder={placeholder}
+                    InputProps={startAdornment != null ? {
+                      startAdornment: <AppInputAdornment position="start">{startAdornment}</AppInputAdornment>,
+                    } : undefined}
                   />
                     );
                   }

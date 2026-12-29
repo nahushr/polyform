@@ -22,7 +22,7 @@ export interface EmailInputProps extends Omit<
 const EmailInput = forwardRef<HTMLDivElement, EmailInputProps>(
   (
     {
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
 

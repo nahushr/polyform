@@ -1,0 +1,127 @@
+.walletBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  &.fullWidth {
+    width: 100%;
+  }
+
+  &.small {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  &.large {
+    height: 52px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+}
+
+/* Apple Pay Official styling: Pure Black with White mark */
+.applePay {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+
+  &:hover:not(:disabled) {
+    background-color: #1a1a1a;
+    border-color: #1a1a1a;
+  }
+}
+
+/* Google Pay Official styling: Pure Black with 4-color Google G */
+.googlePay {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+
+  &:hover:not(:disabled) {
+    background-color: #1a1a1a;
+    border-color: #1a1a1a;
+  }
+}
+
+/* PayPal Official styling: Warm Gold with Double-P Monogram */
+.paypal {
+  background-color: #ffc439;
+  color: #003087;
+  border-color: #ffc439;
+
+  &:hover:not(:disabled) {
+    background-color: #f7b928;
+    border-color: #f7b928;
+  }
+}
+
+/* Klarna Official styling: Soft Pink with Klarna. brand */
+.klarna {
+  background-color: #ffb3c7;
+  color: #0a0b0d;
+  border-color: #ffb3c7;
+
+  &:hover:not(:disabled) {
+    background-color: #ffa1b9;
+    border-color: #ffa1b9;
+  }
+}
+
+/* Razorpay Official styling: Navy with Razor Blue Lightning R */
+.razorpay {
+  background-color: #02042b;
+  color: #ffffff;
+  border-color: #02042b;
+
+  &:hover:not(:disabled) {
+    background-color: #070b42;
+    border-color: #070b42;
+  }
+}
+
+.walletGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  width: 100%;
+}

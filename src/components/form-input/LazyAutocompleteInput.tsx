@@ -197,7 +197,7 @@ const LazyAutocompleteInput = forwardRef<
     {
       fetchOptions,
       label,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
       error,

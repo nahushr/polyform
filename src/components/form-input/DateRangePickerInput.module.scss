@@ -41,18 +41,31 @@
 }
 
 .rangeDay {
-  border-radius: 0;
+  border-radius: 6px;
+
+  &:hover {
+    background-color: #eaf5f2 !important;
+    color: #087d70 !important;
+  }
 }
 
 .rangeDayStart,
 .rangeDayEnd {
-  border-radius: 50%;
+  border-radius: 8px !important;
+  background-color: #087d70 !important;
+  color: #ffffff !important;
+  font-weight: 700;
+
+  &:hover {
+    background-color: #06665c !important;
+  }
 }
 
 .rangeDayInRange {
   border-radius: 0;
-  background-color: var(--app-selected, #e8edff) !important;
-  color: var(--app-text, #0f172a) !important;
+  background-color: #eaf5f2 !important;
+  color: #087d70 !important;
+  font-weight: 600;
 }
 
 .pickerActions {

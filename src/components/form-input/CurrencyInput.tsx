@@ -51,7 +51,7 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
     {
       value,
       onChange,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
       label = "Currency",

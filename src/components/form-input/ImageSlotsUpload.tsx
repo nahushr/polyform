@@ -36,6 +36,8 @@ export interface ImageSlotsUploadProps {
   maxSizeMB?: number;
   accept?: string;
   uploadAction?: ReactNode;
+  error?: boolean;
+  helperText?: string;
 }
 
 const getImageSource = (value: string): string => {
@@ -55,6 +57,8 @@ const ImageSlotsUpload = ({
   maxSizeMB = 5,
   accept = "image/*",
   uploadAction,
+  error = false,
+  helperText,
 }: ImageSlotsUploadProps): JSX.Element => {
   const inputIdPrefix = useId().replace(/:/g, "");
   const normalizedValues = slots.map((_, index) => values[index] ?? "");
@@ -162,7 +166,7 @@ const ImageSlotsUpload = ({
               lg={isSingleSlot ? 12 : 3}
               key={`image-slot-${index}`}
             >
-              <AppBox className={styles["image-slots-upload__card"]}>
+              <AppBox className={`${styles["image-slots-upload__card"]} ${error ? styles["image-slots-upload__card--error"] : ""}`}>
                 <AppBox className={styles["image-slots-upload__preview"]}>
                   {value ? (
                     <AppBox
@@ -247,6 +251,7 @@ const ImageSlotsUpload = ({
           );
         })}
       </AppGrid>
+      {helperText && <AppTypography variant="caption" color={error ? "error" : "text.secondary"} role={error ? "alert" : undefined} className={styles["image-slots-upload__helper"]}>{helperText}</AppTypography>}
     </AppBox>
   );
 };

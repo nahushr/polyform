@@ -8,6 +8,8 @@ interface ImageUploadInputProps {
   disabled?: boolean;
   label?: string;
   required?: boolean;
+  error?: boolean;
+  helperText?: string;
   accept?: string;
   maxSizeMB?: number;
   uploadAction?: ReactNode;
@@ -22,6 +24,8 @@ const ImageUploadInput = ({
   disabled = false,
   label = "Upload Photo",
   required = false,
+  error = false,
+  helperText,
   accept = "image/*",
   maxSizeMB = 5,
   uploadAction,
@@ -32,6 +36,8 @@ const ImageUploadInput = ({
       values={[value]}
       onChange={(values) => onChange(values[0] ?? "")}
       disabled={disabled}
+      error={error}
+      helperText={helperText}
       showHeader={false}
       maxSizeMB={maxSizeMB}
       accept={accept}

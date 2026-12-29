@@ -37,7 +37,7 @@ const TimePickerInput = forwardRef<HTMLDivElement, TimePickerInputProps>(
       format,
       ampm = true,
       minutesStep = 1,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       disabled = false,
       error = false,
@@ -64,15 +64,25 @@ const TimePickerInput = forwardRef<HTMLDivElement, TimePickerInputProps>(
           textField: {
             variant,
             margin,
+            size: "small",
             fullWidth: true,
             required,
             error,
             helperText,
             placeholder,
-            className: `${styles["filled-input"]} ${layoutStyles.root}`,
+            className: `${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]} ${layoutStyles.root}`.trim(),
             InputLabelProps: { shrink: true },
-            InputProps: { disableUnderline: variant === "filled" },
+            InputProps: {
+              ...(variant === "filled" ? { disableUnderline: true } : {}),
+              ...props.InputProps,
+            },
             ...props,
+          },
+          popper: {
+            className: styles["date-picker-popper"],
+          },
+          desktopPaper: {
+            className: styles["date-picker-paper"],
           },
         }}
       />

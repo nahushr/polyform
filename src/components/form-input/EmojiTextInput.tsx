@@ -138,6 +138,7 @@ const EmojiTextInput = ({
         onClose={closePicker}
         maxWidth="sm"
         fullWidth
+        closeButtonLabel="Close emoji picker"
         className={styles.dialog}
         aria-labelledby={dialogTitleId}
       >

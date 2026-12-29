@@ -2,14 +2,6 @@ import "./styles/typography.scss";
 
 export * from "./components/buttons";
 export * from "./components/pagination";
-export {
-  default as ProductImageCarousel,
-} from "./components/carousel/ProductImageCarousel";
-export type {
-  CarouselImage,
-  CarouselVariant,
-  ProductImageCarouselProps,
-} from "./components/carousel/ProductImageCarousel";
 export { default } from "./components/form";
 export * from "./components/form";
 export * from "./components/fonts";
@@ -46,3 +38,5 @@ export type {
   LazyOption,
 } from "./components/form-input";
 export * from "./components/form-input";
+export * from "./components/threadcraft";
+export * from "./utils/productCategories";

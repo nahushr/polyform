@@ -301,6 +301,7 @@ const LeadLabels = ({
         onClose={() => setCreateDialogOpen(false)}
         maxWidth="xs"
         fullWidth
+        closeButtonLabel="Close dialog"
       >
         <AppDialogTitle>Create lead label</AppDialogTitle>
         <AppDialogContent className={styles.createContent}>

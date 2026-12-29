@@ -35,7 +35,7 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
     {
       options,
       label,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
 
@@ -70,12 +70,22 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
     // Find the label for the current value
     const currentLabel = useMemo(() => {
       if (value === undefined || value === null || value === "") return null;
-      const option = sortedOptions.find((opt) => opt.value === value);
+      const strVal = String(value).trim().toLowerCase();
+      const option = sortedOptions.find((opt) => {
+        const optVal = String(opt.value).trim().toLowerCase();
+        const optLabel = opt.label.trim().toLowerCase();
+        if (optVal === strVal || optLabel === strVal) return true;
+        if ((strVal === "us" || strVal === "usa") && (optVal === "united states" || optLabel === "united states")) return true;
+        if (strVal === "in" && (optVal === "india" || optLabel === "india")) return true;
+        if (strVal === "ca" && (optVal === "canada" || optLabel === "canada")) return true;
+        if ((strVal === "gb" || strVal === "uk") && (optVal === "united kingdom" || optLabel === "united kingdom")) return true;
+        return false;
+      });
       return option?.label ?? null;
     }, [value, sortedOptions]);
     const selectedOption = useMemo(
-      () => sortedOptions.find((option) => option.value === value),
-      [sortedOptions, value],
+      () => sortedOptions.find((option) => option.value === value || option.label === currentLabel),
+      [sortedOptions, value, currentLabel],
     );
 
     return (
@@ -83,6 +93,20 @@ const AutocompleteInput = forwardRef<HTMLDivElement, AutocompleteInputProps>(
         ref={ref}
         options={optionLabels}
         value={currentLabel}
+        filterOptions={(opts, state) => {
+          const query = state.inputValue.trim().toLowerCase();
+          if (!query) return opts;
+          return opts.filter((optLabel) => {
+            const labelStr = String(optLabel).toLowerCase();
+            if (labelStr.includes(query)) return true;
+            const opt = sortedOptions.find((o) => o.label === optLabel);
+            if (opt && String(opt.value).toLowerCase().includes(query)) return true;
+            if ((query === "usa" || query === "us") && labelStr === "united states") return true;
+            if ((query === "in" || query === "ind") && labelStr === "india") return true;
+            if (query === "uk" && labelStr === "united kingdom") return true;
+            return false;
+          });
+        }}
         onChange={(_event, newValue, reason, details) => {
           if (onChange) {
             const selectedOption = sortedOptions.find(

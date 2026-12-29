@@ -64,11 +64,14 @@ export { default as RatingInput } from "./RatingInput";
 export { default as SliderInput } from "./SliderInput";
 export { default as SearchInput } from "./SearchInput";
 export type { SearchInputProps } from "./SearchInput";
+export { default as NumberStepperInput } from "./NumberStepperInput";
+export type { NumberStepperInputProps } from "./NumberStepperInput";
 export { default as TextFieldInput } from "./TextFieldInput";
 export { default as WebsiteProjectEditor } from "./WebsiteProjectEditor";
 export type {
   WebsiteProject,
   WebsiteProjectEditorProps,
+  WebsiteProjectEditorSidebarRenderProps,
   WebsiteProjectFile,
 } from "./WebsiteProjectEditor";
 

@@ -37,7 +37,7 @@ const SelectInput = forwardRef<HTMLDivElement, SelectInputProps>(
   (
     {
       options,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
 

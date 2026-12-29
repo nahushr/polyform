@@ -63,7 +63,7 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
     {
       value,
       onChange,
-      variant = "filled",
+      variant = "outlined",
       margin = "none",
       fullWidth = true,
       label = "Color",
