@@ -1,0 +1,37 @@
+[
+  {
+    "value": "STANDARD",
+    "label": "Standard",
+    "description": "General-purpose shipping parcel or carton."
+  },
+  {
+    "value": "FRAGILE",
+    "label": "Fragile",
+    "description": "Cushioned handling for breakable items."
+  },
+  {
+    "value": "OVERSIZED",
+    "label": "Oversized",
+    "description": "Exceeds standard carrier dimension thresholds."
+  },
+  {
+    "value": "ENVELOPE",
+    "label": "Envelope",
+    "description": "Flat mailer or padded bubble envelope."
+  },
+  {
+    "value": "BOX",
+    "label": "Box",
+    "description": "Corrugated single-wall or double-wall box."
+  },
+  {
+    "value": "TUBE",
+    "label": "Tube",
+    "description": "Cylindrical mailer for rolled prints or posters."
+  },
+  {
+    "value": "CUSTOM",
+    "label": "Custom",
+    "description": "Non-standard custom-dimension packaging."
+  }
+]

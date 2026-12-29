@@ -5,7 +5,7 @@ import {
 } from "./promoCurrency";
 import type { PromoCurrency } from "./promoCurrency";
 import { getCurrencyForCountry as getDatasetCurrencyForCountry } from "../utils/stateCityMapper";
-import { Country } from "country-state-city";
+import countriesData from "../data/countries-with-flags.json";
 
 export interface CurrencyOption {
   value: string;
@@ -25,7 +25,7 @@ type CountryCurrencyRecord = {
 };
 
 const currencyNames = new Intl.DisplayNames(["en"], { type: "currency" });
-const countryRecords = Country.getAllCountries() as CountryCurrencyRecord[];
+const countryRecords = countriesData as CountryCurrencyRecord[];
 const countryByCurrency = new Map<string, CountryCurrencyRecord>();
 
 for (const country of countryRecords) {

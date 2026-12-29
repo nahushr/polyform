@@ -6,6 +6,11 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["@simplishelf/polyform"],
     include: [
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/material",
+      "@mui/material/styles",
+      "@mui/material/Popper",
       "@mui/icons-material/AddPhotoAlternate",
       "@mui/icons-material/ArrowDropDown",
       "@mui/icons-material/CancelOutlined",

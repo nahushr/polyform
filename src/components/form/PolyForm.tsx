@@ -44,9 +44,8 @@ import {
   DatePickerInput,
   DateRangePickerInput,
   DateTimePickerInput,
-  EmailInput,
   EmojiTextInput,
-  ImageUploadInput,
+  ImageSlotsUpload,
   KeyValueInput,
   KeyValueSelectInput,
   LazyAutocompleteInput,
@@ -534,19 +533,20 @@ export const PolyForm = <
       }
 
       return (
-        <AddressFormController
-          key={name as string}
-          name={name}
-          control={formControl}
-          errors={errors}
-          disabled={isFieldDisabled}
-          states={states}
-          cities={cities}
-          onStateChange={onStateChange}
-          setValue={addressSetValue}
-          trigger={fieldTrigger ?? formTrigger}
-          allowedCountries={allowedCountries}
-        />
+        <AppGrid item xs={12} key={name as string}>
+          <AddressFormController
+            name={name}
+            control={formControl}
+            errors={errors}
+            disabled={isFieldDisabled}
+            states={states}
+            cities={cities}
+            onStateChange={onStateChange}
+            setValue={addressSetValue}
+            trigger={fieldTrigger ?? formTrigger}
+            allowedCountries={allowedCountries}
+          />
+        </AppGrid>
       );
     }
 
@@ -579,8 +579,10 @@ export const PolyForm = <
                   // Email field
                   case FieldType.Email: {
                   return (
-                    <EmailInput
+                    <TextFieldInput
                       {...fieldProps}
+                      type="email"
+                      inputProps={{ autoComplete: "email" }}
                       label={label}
                       required={required}
                       disabled={isFieldDisabled}
@@ -804,17 +806,18 @@ export const PolyForm = <
                   // Image Upload field
                   case FieldType.Image: {
                   return (
-                    <ImageUploadInput
-                      value={fieldProps.value as string}
-                      onChange={(value: string) => {
+                    <ImageSlotsUpload
+                      slots={[{ label, required }]}
+                      values={[fieldProps.value as string]}
+                      onChange={(values) => {
+                        const value = values[0] ?? "";
                         fieldProps.onChange(value);
                         if (onImageChange) {
                           onImageChange(value);
                         }
                       }}
                       disabled={isFieldDisabled}
-                      label={label}
-                      required={required}
+                      showHeader={false}
                       error={Boolean(fieldError)}
                       helperText={fieldError?.message}
                       maxSizeMB={maxSizeMB}

@@ -1,0 +1,153 @@
+{
+  "Aland Islands": {
+    "Mariehamns stad": {
+      "Mariehamn": [
+        "22100",
+        "22101",
+        "22110",
+        "22111"
+      ]
+    },
+    "Ålands landsbygd": {
+      "Eckerö": [
+        "22270"
+      ],
+      "Emkarby": [
+        "22220"
+      ],
+      "Geta": [
+        "22340"
+      ],
+      "Godby": [
+        "22410",
+        "22411"
+      ]
+    },
+    "Ålands skärgård": {
+      "Brändö": [
+        "22920"
+      ],
+      "Enklinge": [
+        "22830"
+      ],
+      "Fiskö": [
+        "22930"
+      ],
+      "Föglö": [
+        "22710"
+      ]
+    }
+  },
+  "Albania": {
+    "Qarku i Beratit": {
+      "Berati 1": [
+        "5002"
+      ],
+      "Berati 2": [
+        "5003"
+      ],
+      "Berati 4": [
+        "5004"
+      ],
+      "Berati 5": [
+        "5005"
+      ]
+    },
+    "Qarku i Dibrës": {
+      "Arras": [
+        "8311"
+      ],
+      "Baz": [
+        "8004"
+      ],
+      "Bejn": [
+        "8014"
+      ],
+      "Bulqiza 1": [
+        "8402"
+      ]
+    },
+    "Qarku i Durrësit": {
+      "4 Rruget e Shijakut": [
+        "2018"
+      ],
+      "Bruz": [
+        "1508"
+      ],
+      "Bubq": [
+        "1505"
+      ],
+      "Draç": [
+        "2016"
+      ]
+    }
+  },
+  "Algeria": {
+    "Adrar": {
+      "Abani": [
+        "01027"
+      ],
+      "Abenkour": [
+        "01021"
+      ],
+      "Aboud": [
+        "01012"
+      ],
+      "Adgha": [
+        "01016"
+      ]
+    },
+    "Ain-Defla": {
+      "Aghbal": [
+        "44029"
+      ],
+      "Aghbel": [
+        "44021"
+      ],
+      "Ahl El Oued": [
+        "44021"
+      ],
+      "Ain Beida": [
+        "44000"
+      ]
+    },
+    "Ain-Temouchent": {
+      "Ababsa": [
+        "46009"
+      ],
+      "Aghlal": [
+        "46016"
+      ],
+      "Ahl Kadi": [
+        "46023"
+      ],
+      "Ain Allem": [
+        "46027"
+      ]
+    }
+  },
+  "American Samoa": {
+    "As": {
+      "Pago Pago": [
+        "96799"
+      ]
+    }
+  },
+  "Andorra": {
+    "Andorra la Vella": {
+      "Andorra la Vella": [
+        "AD500"
+      ]
+    },
+    "Canillo": {
+      "Canillo": [
+        "AD100"
+      ]
+    },
+    "Encamp": {
+      "Encamp": [
+        "AD200"
+      ]
+    }
+  }
+}

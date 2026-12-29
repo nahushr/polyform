@@ -53,11 +53,14 @@ import {
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
 import {
   AppBox,
+  AppButton,
   AppFormHelperText,
   AppInputLabel,
 } from "../material-ui-component-wrappers";
+import { formatCodeSource } from "../form-input/CodeEditorInput";
 
 import styles from "../../styles/FormInput.module.scss";
 
@@ -84,7 +87,7 @@ const ImageButton: React.FC = () => {
 export interface RichTextEditorProps {
   value: string;
   onChange: (value: string) => void;
-  label: string;
+  label?: string;
   error?: boolean;
   helperText?: string;
   disabled?: boolean;
@@ -127,6 +130,28 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
   const [markdownSource, setMarkdownSource] = useState("");
   const [markdownDirty, setMarkdownDirty] = useState(false);
   const [previewHtml, setPreviewHtml] = useState(value ?? "");
+  const [formatting, setFormatting] = useState(false);
+
+  const handleFormatHtml = async (): Promise<void> => {
+    if (disabled || formatting) return;
+    setFormatting(true);
+    try {
+      const source = mode === "html" ? htmlSource : (value ?? "");
+      if (!source.trim()) return;
+      const formatted = await formatCodeSource(source, "html");
+      setHtmlSource(formatted);
+      setPreviewHtml(formatted);
+      if (mode !== "html") {
+        setMode("html");
+      }
+      if (formatted !== value) {
+        lastEmittedValueRef.current = formatted;
+        onChange(formatted);
+      }
+    } finally {
+      setFormatting(false);
+    }
+  };
 
   const emitHtml = useCallback((html: string) => {
     lastEmittedValueRef.current = html;
@@ -297,15 +322,17 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
 
   return (
     <AppBox className={`${styles["rich-text-editor-wrapper"]} ${styles["outlined-input"]}`}>
-      <AppInputLabel
-        shrink
-        disableAnimation
-        required={required}
-        error={error}
-        className={`${styles["rich-text-editor-label"]} ${error ? styles["rich-text-editor-label--error"] : ""}`}
-      >
-        {label}
-      </AppInputLabel>
+      {label && (
+        <AppInputLabel
+          shrink
+          disableAnimation
+          required={required}
+          error={error}
+          className={`${styles["rich-text-editor-label"]} ${error ? styles["rich-text-editor-label--error"] : ""}`}
+        >
+          {label}
+        </AppInputLabel>
+      )}
       <AppBox
         className={`${styles["rich-text-editor"]} ${error ? styles["rich-text-editor--error"] : ""} ${disabled ? styles["rich-text-editor--disabled"] : ""}`}
       >
@@ -315,7 +342,7 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
             <div
               className={styles["rich-text-editor-mode-switch"]}
               role="group"
-              aria-label={`${label} editing mode`}
+              aria-label={`${label ?? "Rich text editor"} editing mode`}
             >
               {([
                 ["visual", "Visual editor"],
@@ -335,9 +362,22 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
               ))}
             </div>
           </div>
-          <span className={styles["rich-text-editor-modebar__note"]}>
-            Saved as HTML · switch modes without losing your text
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <AppButton
+              type="button"
+              variant="outlined"
+              size="small"
+              startIcon={<AutoFixHighOutlinedIcon fontSize="small" />}
+              disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()}
+              onClick={() => void handleFormatHtml()}
+              className={styles["rich-text-editor-prettier-button"]}
+            >
+              {formatting ? "Formatting…" : "Prettier"}
+            </AppButton>
+            <span className={styles["rich-text-editor-modebar__note"]}>
+              Saved as HTML · switch modes without losing your text
+            </span>
+          </div>
         </div>
 
         <div

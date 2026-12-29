@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { AppBox, AppFormHelperText } from "../material-ui-component-wrappers";
+import ColorSwatch from "./ColorSwatch";
 
 import styles from "../../styles/FormInput.module.scss";
 
@@ -17,6 +18,10 @@ export interface ChoiceChipGroupInputProps {
   value: string | number | null | undefined;
   onChange: (value: string | number) => void;
   ariaLabel: string;
+  /** Optional accent color applied to selected chips, swatch dots, and border. */
+  color?: string;
+  /** Whether to render the leading color swatch dot inside each chip (defaults to true). */
+  showSwatch?: boolean;
   disabled?: boolean;
   error?: string;
   dataTestIdPrefix?: string;
@@ -28,6 +33,8 @@ const ChoiceChipGroupInput = ({
   value,
   onChange,
   ariaLabel,
+  color,
+  showSwatch = true,
   disabled = false,
   error,
   dataTestIdPrefix,
@@ -42,9 +49,20 @@ const ChoiceChipGroupInput = ({
       {options.map((option) => {
         const selected = value === option.value;
         const colorStyle = {
-          "--choice-chip-background": option.backgroundColor ?? "var(--app-input, #f1f3f6)",
-          "--choice-chip-foreground": option.textColor ?? "var(--app-text, #334155)",
-          "--choice-chip-swatch": option.swatchColor ?? option.textColor ?? "var(--app-text-muted, #64748b)",
+          "--choice-chip-background":
+            option.backgroundColor ??
+            (color ? (selected ? color : `${color}14`) : "var(--app-input, #f1f3f6)"),
+          "--choice-chip-foreground":
+            option.textColor ??
+            (color ? (selected ? "#ffffff" : color) : "var(--app-text, #334155)"),
+          "--choice-chip-swatch":
+            option.swatchColor ??
+            (selected && color ? "#ffffff" : color ?? option.textColor ?? "var(--app-text-muted, #64748b)"),
+          ...(selected && color
+            ? { backgroundColor: option.backgroundColor ?? color, color: option.textColor ?? "#ffffff", borderColor: option.swatchColor ?? color }
+            : color
+              ? { backgroundColor: option.backgroundColor ?? `${color}14`, color: option.textColor ?? color, borderColor: option.swatchColor ? `${option.swatchColor}55` : `${color}45` }
+              : {}),
         } as CSSProperties;
 
         return (
@@ -60,7 +78,9 @@ const ChoiceChipGroupInput = ({
             className={`${styles["choice-chip-group__option"]} ${selected ? styles["choice-chip-group__option--selected"] : ""}`}
             style={colorStyle}
           >
-            <span className={styles["choice-chip-group__swatch"]} aria-hidden="true" />
+            {showSwatch && (
+              <ColorSwatch color={option.swatchColor ?? (selected && color ? "#ffffff" : color ?? option.textColor ?? "#64748b")} />
+            )}
             <span>{option.label}</span>
             {selected && <span className={styles["choice-chip-group__selected"]}>Selected</span>}
           </AppBox>

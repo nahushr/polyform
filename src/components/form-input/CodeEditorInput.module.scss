@@ -10,13 +10,56 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #dce9df;
+  background: #f4f9f6;
+}
+
+.toolbarEyebrow {
+  color: #087d70;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.toolbarActions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.formatButton {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 0.75rem !important;
+  border-color: #c6e2d5 !important;
+  background: #eef8f3 !important;
+  color: #087d70 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: #e2f2ea !important;
+    border-color: #087d70 !important;
+    color: #066a60 !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
 }
 
 .label {
-  color: var(--app-text, #0f172a);
+  color: var(--app-text, #173e2c);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .requiredAsterisk {
@@ -25,14 +68,40 @@
 }
 
 .languageSelect {
-  min-width: 10rem;
+  width: auto !important;
+  min-width: 120px;
+
+  :global(.MuiOutlinedInput-root) {
+    height: 32px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    font-size: 0.8rem !important;
+    font-weight: 600;
+    color: #173e2c;
+  }
+
+  :global(.MuiSelect-select) {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    display: flex;
+    align-items: center;
+    height: 32px !important;
+    box-sizing: border-box;
+  }
+
+  :global(.MuiOutlinedInput-notchedOutline) {
+    border-color: #d5e5d9 !important;
+  }
 }
 
 .editorFrame {
+  display: flex;
+  flex-direction: column;
   max-height: var(--polyform-code-editor-max-height, none);
   overflow: hidden;
-  border: 1px solid var(--app-divider, #cbd5e1);
-  border-radius: 0.5rem;
+  border: 1px solid #d5e5d9;
+  border-radius: 12px;
   background: #fff;
 
   :global(.cm-editor) {
@@ -49,13 +118,23 @@
   }
 
   :global(.cm-gutters) {
-    border-right: 1px solid var(--app-divider, #e2e8f0);
-    background: #f8fafc;
+    border-right: 1px solid #dce9df;
+    background: #f4f9f6;
+    color: #557063;
+  }
+
+  :global(.cm-activeLineGutter) {
+    background: #e7f4ee;
+    color: #087d70;
+  }
+
+  :global(.cm-activeLine) {
+    background: rgba(8, 125, 112, 0.045);
   }
 
   &:focus-within {
-    border-color: #1976d2;
-    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+    border-color: #087d70;
+    box-shadow: 0 0 0 3px rgba(8, 125, 112, 0.14);
   }
 }
 

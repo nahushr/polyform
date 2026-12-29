@@ -10,7 +10,8 @@ import {
 } from "../../constants/currency";
 import { getCountryCode } from "../../utils/stateCityMapper";
 import type { FieldConfig, FieldOption } from "./PolyForm";
-import type { LazyOption, LeadLabelOption } from "../form-input";
+import type { LeadLabelOption } from "../form-input/LeadLabels";
+import type { LazyOption } from "../form-input";
 import styles from "./ReadOnlyField.module.scss";
 
 type DataRecord = Record<string, unknown>;

@@ -163,7 +163,7 @@ const ImageSlotsUpload = ({
               xs={12}
               sm={isSingleSlot ? 12 : 6}
               md={isSingleSlot ? 12 : 4}
-              lg={isSingleSlot ? 12 : 3}
+              lg={isSingleSlot ? 12 : 4}
               key={`image-slot-${index}`}
             >
               <AppBox className={`${styles["image-slots-upload__card"]} ${error ? styles["image-slots-upload__card--error"] : ""}`}>

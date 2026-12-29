@@ -26,7 +26,6 @@ import {
 } from "../../utils/stateCityMapper";
 import {
   AutocompleteInput,
-  EmailInput,
   PhoneInput,
   SelectInput,
   TextFieldInput,
@@ -322,7 +321,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
         disabled,
         gridSize: {
           xs: 12,
-          sm: 12,
+          sm: 6,
         },
         placeholder: "e.g., 123 Main Street",
       },
@@ -454,7 +453,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
 
   // Render each address field as a Grid item to match the spacing of other sections
   return (
-    <>
+    <AppGrid container spacing={2}>
       {addressFields.map((fieldConfig) => {
         const {
           name,
@@ -504,8 +503,10 @@ const AddressFormController = <TFieldValues extends FieldValues>({
                 // Email field
                 if (type === FieldType.Email) {
                   return (
-                    <EmailInput
+                    <TextFieldInput
                       {...controllerInputProps}
+                      type="email"
+                      inputProps={{ autoComplete: "email" }}
                       label={label}
                       required={required}
                       disabled={isFieldDisabled}
@@ -582,7 +583,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
           </AppGrid>
         );
       })}
-    </>
+    </AppGrid>
   );
 };
 

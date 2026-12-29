@@ -1,0 +1,133 @@
+{
+  "orderStatuses": [
+    {
+      "value": "PENDING",
+      "label": "Pending",
+      "stage": "New",
+      "color": "#d97706",
+      "description": "Order placed; awaiting payment confirmation."
+    },
+    {
+      "value": "CONFIRMED",
+      "label": "Confirmed",
+      "stage": "New",
+      "color": "#0284c7",
+      "description": "Payment confirmed and order accepted."
+    },
+    {
+      "value": "PROCESSING",
+      "label": "Processing",
+      "stage": "Fulfillment",
+      "color": "#087d70",
+      "description": "Picking, packing, and preparing for dispatch."
+    },
+    {
+      "value": "PARTIALLY_SHIPPED",
+      "label": "Partially Shipped",
+      "stage": "Fulfillment",
+      "color": "#0d9488",
+      "description": "One or more packages dispatched; remainder pending."
+    },
+    {
+      "value": "SHIPPED",
+      "label": "Shipped",
+      "stage": "Transit",
+      "color": "#2563eb",
+      "description": "All packages handed to carrier."
+    },
+    {
+      "value": "DELIVERED",
+      "label": "Delivered",
+      "stage": "Completed",
+      "color": "#15803d",
+      "description": "Successfully delivered to customer."
+    },
+    {
+      "value": "RETURN_REQUESTED",
+      "label": "Return Requested",
+      "stage": "Returns",
+      "color": "#c2410c",
+      "description": "Customer submitted a return request."
+    },
+    {
+      "value": "RETURNED",
+      "label": "Returned",
+      "stage": "Returns",
+      "color": "#9a3412",
+      "description": "Returned items received at fulfillment center."
+    },
+    {
+      "value": "REFUNDED",
+      "label": "Refunded",
+      "stage": "Closed",
+      "color": "#64748b",
+      "description": "Full or partial refund issued to customer."
+    },
+    {
+      "value": "ON_HOLD",
+      "label": "On Hold",
+      "stage": "Exception",
+      "color": "#ca8a04",
+      "description": "Paused pending verification or inventory."
+    },
+    {
+      "value": "CANCELLED",
+      "label": "Cancelled",
+      "stage": "Closed",
+      "color": "#dc2626",
+      "description": "Order cancelled prior to completion."
+    }
+  ],
+  "shipmentStatuses": [
+    {
+      "value": "LABEL_CREATED",
+      "label": "Label Created",
+      "color": "#64748b"
+    },
+    {
+      "value": "READY_FOR_PICKUP",
+      "label": "Ready for Pickup",
+      "color": "#0284c7"
+    },
+    {
+      "value": "PICKED_UP",
+      "label": "Picked Up",
+      "color": "#087d70"
+    },
+    {
+      "value": "IN_TRANSIT",
+      "label": "In Transit",
+      "color": "#2563eb"
+    },
+    {
+      "value": "CUSTOMS_CLEARANCE",
+      "label": "Customs Clearance",
+      "color": "#7c3aed"
+    },
+    {
+      "value": "OUT_FOR_DELIVERY",
+      "label": "Out for Delivery",
+      "color": "#0d9488"
+    },
+    {
+      "value": "DELIVERY_ATTEMPTED",
+      "label": "Delivery Attempted",
+      "color": "#d97706"
+    },
+    {
+      "value": "DELIVERED",
+      "label": "Delivered",
+      "color": "#15803d"
+    },
+    {
+      "value": "EXCEPTION",
+      "label": "Exception",
+      "color": "#dc2626"
+    },
+    {
+      "value": "RETURN_TO_SENDER",
+      "label": "Return to Sender",
+      "color": "#991b1b"
+    }
+  ]
+}

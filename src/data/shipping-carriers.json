@@ -1,0 +1,185 @@
+[
+  {
+    "id": "FEDEX",
+    "name": "FedEx",
+    "regions": [
+      "US",
+      "CA",
+      "Global"
+    ],
+    "services": [
+      {
+        "code": "FEDEX_GROUND",
+        "label": "FedEx Ground",
+        "transitDays": "1–5 business days"
+      },
+      {
+        "code": "FEDEX_2_DAY",
+        "label": "FedEx 2Day",
+        "transitDays": "2 business days"
+      },
+      {
+        "code": "FEDEX_EXPRESS_SAVER",
+        "label": "FedEx Express Saver",
+        "transitDays": "3 business days"
+      },
+      {
+        "code": "PRIORITY_OVERNIGHT",
+        "label": "FedEx Priority Overnight",
+        "transitDays": "Next business morning"
+      }
+    ]
+  },
+  {
+    "id": "UPS",
+    "name": "UPS",
+    "regions": [
+      "US",
+      "CA",
+      "Global"
+    ],
+    "services": [
+      {
+        "code": "UPS_GROUND",
+        "label": "UPS Ground",
+        "transitDays": "1–5 business days"
+      },
+      {
+        "code": "UPS_3_DAY_SELECT",
+        "label": "UPS 3 Day Select",
+        "transitDays": "3 business days"
+      },
+      {
+        "code": "UPS_2ND_DAY_AIR",
+        "label": "UPS 2nd Day Air",
+        "transitDays": "2 business days"
+      },
+      {
+        "code": "UPS_NEXT_DAY_AIR",
+        "label": "UPS Next Day Air",
+        "transitDays": "Next business day"
+      }
+    ]
+  },
+  {
+    "id": "USPS",
+    "name": "USPS",
+    "regions": [
+      "US"
+    ],
+    "services": [
+      {
+        "code": "USPS_GROUND_ADVANTAGE",
+        "label": "USPS Ground Advantage",
+        "transitDays": "2–5 business days"
+      },
+      {
+        "code": "USPS_PRIORITY",
+        "label": "USPS Priority Mail",
+        "transitDays": "1–3 business days"
+      },
+      {
+        "code": "USPS_PRIORITY_EXPRESS",
+        "label": "USPS Priority Mail Express",
+        "transitDays": "1–2 days"
+      }
+    ]
+  },
+  {
+    "id": "DHL",
+    "name": "DHL Express",
+    "regions": [
+      "Global",
+      "EU",
+      "APAC"
+    ],
+    "services": [
+      {
+        "code": "DHL_EXPRESS_WORLDWIDE",
+        "label": "DHL Express Worldwide",
+        "transitDays": "2–5 business days"
+      },
+      {
+        "code": "DHL_ECONOMY_SELECT",
+        "label": "DHL Economy Select",
+        "transitDays": "3–7 business days"
+      }
+    ]
+  },
+  {
+    "id": "BLUE_DART",
+    "name": "Blue Dart",
+    "regions": [
+      "IN"
+    ],
+    "services": [
+      {
+        "code": "BLUEDART_SURFACE",
+        "label": "Blue Dart Surface",
+        "transitDays": "3–6 business days"
+      },
+      {
+        "code": "BLUEDART_AIR",
+        "label": "Blue Dart Air Express",
+        "transitDays": "1–3 business days"
+      }
+    ]
+  },
+  {
+    "id": "DELHIVERY",
+    "name": "Delhivery",
+    "regions": [
+      "IN"
+    ],
+    "services": [
+      {
+        "code": "DELHIVERY_SURFACE",
+        "label": "Delhivery Surface",
+        "transitDays": "3–7 business days"
+      },
+      {
+        "code": "DELHIVERY_EXPRESS",
+        "label": "Delhivery Express",
+        "transitDays": "2–4 business days"
+      }
+    ]
+  },
+  {
+    "id": "CANADA_POST",
+    "name": "Canada Post",
+    "regions": [
+      "CA"
+    ],
+    "services": [
+      {
+        "code": "CP_REGULAR",
+        "label": "Regular Parcel",
+        "transitDays": "2–9 business days"
+      },
+      {
+        "code": "CP_XPRESSPOST",
+        "label": "Xpresspost",
+        "transitDays": "1–2 business days"
+      }
+    ]
+  },
+  {
+    "id": "ROYAL_MAIL",
+    "name": "Royal Mail",
+    "regions": [
+      "GB"
+    ],
+    "services": [
+      {
+        "code": "RM_TRACKED_48",
+        "label": "Tracked 48",
+        "transitDays": "2–3 business days"
+      },
+      {
+        "code": "RM_TRACKED_24",
+        "label": "Tracked 24",
+        "transitDays": "1 business day"
+      }
+    ]
+  }
+]

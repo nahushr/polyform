@@ -1184,10 +1184,10 @@ html[data-app-theme="dark"] {
 
 .rich-text-editor {
   --app-primary: #087d70;
-  border: 1px solid var(--app-divider, #dbe3ec);
+  border: 1px solid #d5e5d9;
   border-radius: 12px;
   background-color: var(--app-surface, #fff);
-  color: var(--app-text, inherit);
+  color: var(--app-text, #173e2c);
   transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   display: flex;
   flex-direction: column;
@@ -1285,15 +1285,37 @@ html[data-app-theme="dark"] {
 }
 
 .rich-text-editor-modebar__note {
-  color: #64748b;
+  color: #557063;
   font-size: 0.75rem;
   font-weight: 500;
 }
 
+.rich-text-editor-prettier-button {
+  height: 30px;
+  padding: 0 10px !important;
+  border-color: #c6e2d5 !important;
+  background: #eef8f3 !important;
+  color: #087d70 !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  border-radius: 8px !important;
+
+  &:hover:not(:disabled) {
+    background: #e2f2ea !important;
+    border-color: #087d70 !important;
+    color: #066a60 !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
 .rich-text-editor-source {
   padding: 14px;
-  border-top: 1px solid var(--app-divider, #e2e8f0);
-  background: #f6f9fb;
+  border-top: 1px solid #dce9df;
+  background: #f4f9f6;
 }
 
 .rich-text-editor-source__header {
@@ -1321,10 +1343,10 @@ html[data-app-theme="dark"] {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  border: 1px solid #dce8ed;
+  border: 1px solid #c6e2d5;
   border-radius: 999px;
-  background: #fff;
-  color: #5b7185;
+  background: #eef8f3;
+  color: #087d70;
   font-size: 0.65rem;
   font-weight: 750;
   letter-spacing: 0.05em;
@@ -1341,10 +1363,10 @@ html[data-app-theme="dark"] {
 .rich-text-editor-source__panel {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #dce6ee;
+  border: 1px solid #d5e5d9;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.045);
+  box-shadow: 0 2px 7px rgba(8, 125, 112, 0.045);
 }
 
 .rich-text-editor-source__panel-title {
@@ -1353,8 +1375,8 @@ html[data-app-theme="dark"] {
   justify-content: space-between;
   gap: 12px;
   min-height: 42px;
-  border-bottom: 1px solid #e8eef3;
-  color: #26384a;
+  border-bottom: 1px solid #dce9df;
+  color: #173e2c;
   font-size: 0.83rem;
   font-weight: 700;
   padding: 8px 12px;

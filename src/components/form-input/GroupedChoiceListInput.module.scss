@@ -12,7 +12,7 @@
 
 .group + .group {
   padding-top: 14px;
-  border-top: 1px solid var(--app-divider, #dce6eb);
+  border-top: 1px solid var(--app-divider, #dce9df);
 }
 
 .groupLabel {
@@ -49,28 +49,28 @@
 }
 
 .option:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--app-primary, #0e7490) 28%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--app-primary, #087d70) 28%, transparent);
   outline-offset: 1px;
 }
 
 .selected {
-  color: var(--app-primary-dark, #0e6f80);
-  background: color-mix(in srgb, var(--app-primary, #0e7490) 10%, var(--app-surface, #fff));
-  border-color: color-mix(in srgb, var(--app-primary, #0e7490) 28%, var(--app-divider, #dce6eb));
+  color: var(--app-primary-dark, #066a60);
+  background: color-mix(in srgb, var(--app-primary, #087d70) 10%, var(--app-surface, #fff));
+  border-color: color-mix(in srgb, var(--app-primary, #087d70) 28%, var(--app-divider, #dce9df));
 }
 
 .indicator {
   width: 9px;
   height: 9px;
   flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--app-primary, #0e7490) 24%, var(--app-divider, #dce6eb));
+  border: 1px solid color-mix(in srgb, var(--app-primary, #087d70) 24%, var(--app-divider, #dce9df));
   border-radius: 50%;
-  background: color-mix(in srgb, var(--app-primary, #0e7490) 7%, var(--app-surface, #fff));
+  background: color-mix(in srgb, var(--app-primary, #087d70) 7%, var(--app-surface, #fff));
   transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .option:hover:not(:disabled) .indicator {
-  border-color: var(--app-primary, #0e7490);
+  border-color: var(--app-primary, #087d70);
 }
 
 .selected .indicator {

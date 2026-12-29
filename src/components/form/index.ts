@@ -14,6 +14,7 @@ export type {
   PolyFormSectionItem,
   SectionConfig,
 } from "./PolyForm";
+export type { LeadLabelOption } from "../form-input/LeadLabels";
 export type {
   FormFieldControllerProps,
   TextFieldConfig,

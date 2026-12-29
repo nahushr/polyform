@@ -1,0 +1,330 @@
+[
+  {
+    "id": "STRIPE",
+    "name": "Stripe",
+    "description": "Global cards, wallets, bank debits & BNPL",
+    "badge": "S",
+    "accentColor": "#635bff",
+    "methods": [
+      {
+        "value": "STRIPE_CARDS_VISA",
+        "label": "Visa (Credit & Debit)"
+      },
+      {
+        "value": "STRIPE_CARDS_MASTERCARD",
+        "label": "Mastercard (Credit & Debit)"
+      },
+      {
+        "value": "STRIPE_CARDS_AMEX",
+        "label": "American Express"
+      },
+      {
+        "value": "STRIPE_CARDS_DISCOVER",
+        "label": "Discover & Diners"
+      },
+      {
+        "value": "STRIPE_CARDS_JCB",
+        "label": "JCB"
+      },
+      {
+        "value": "STRIPE_CARDS_UNIONPAY",
+        "label": "UnionPay"
+      },
+      {
+        "value": "STRIPE_APPLE_PAY",
+        "label": "Apple Pay"
+      },
+      {
+        "value": "STRIPE_GOOGLE_PAY",
+        "label": "Google Pay"
+      },
+      {
+        "value": "STRIPE_LINK",
+        "label": "Stripe Link"
+      },
+      {
+        "value": "STRIPE_CASH_APP",
+        "label": "Cash App Pay"
+      },
+      {
+        "value": "STRIPE_AMAZON_PAY",
+        "label": "Amazon Pay"
+      },
+      {
+        "value": "STRIPE_ACH",
+        "label": "US Bank Account (ACH)"
+      },
+      {
+        "value": "STRIPE_SEPA",
+        "label": "SEPA Direct Debit"
+      },
+      {
+        "value": "STRIPE_IDEAL",
+        "label": "iDEAL"
+      },
+      {
+        "value": "STRIPE_BANCONTACT",
+        "label": "Bancontact"
+      },
+      {
+        "value": "STRIPE_GIROPAY",
+        "label": "Giropay"
+      },
+      {
+        "value": "STRIPE_EPS",
+        "label": "EPS"
+      },
+      {
+        "value": "STRIPE_P24",
+        "label": "Przelewy24 (P24)"
+      },
+      {
+        "value": "STRIPE_KLARNA",
+        "label": "Klarna (BNPL)"
+      },
+      {
+        "value": "STRIPE_AFFIRM",
+        "label": "Affirm (BNPL)"
+      },
+      {
+        "value": "STRIPE_AFTERPAY",
+        "label": "Afterpay / Clearpay"
+      },
+      {
+        "value": "STRIPE_ALIPAY",
+        "label": "Alipay"
+      },
+      {
+        "value": "STRIPE_WECHAT_PAY",
+        "label": "WeChat Pay"
+      },
+      {
+        "value": "STRIPE_WIRE",
+        "label": "Bank Transfer / Wire"
+      }
+    ]
+  },
+  {
+    "id": "RAZORPAY",
+    "name": "Razorpay",
+    "description": "UPI, Indian cards, netbanking, wallets & EMI",
+    "badge": "R",
+    "accentColor": "#0c2451",
+    "methods": [
+      {
+        "value": "RAZORPAY_UPI_GPAY",
+        "label": "UPI · Google Pay"
+      },
+      {
+        "value": "RAZORPAY_UPI_PHONEPE",
+        "label": "UPI · PhonePe"
+      },
+      {
+        "value": "RAZORPAY_UPI_PAYTM",
+        "label": "UPI · Paytm"
+      },
+      {
+        "value": "RAZORPAY_UPI_BHIM",
+        "label": "UPI · BHIM / QR"
+      },
+      {
+        "value": "RAZORPAY_UPI_AUTOPAY",
+        "label": "UPI AutoPay"
+      },
+      {
+        "value": "RAZORPAY_CREDIT_CARDS",
+        "label": "Credit Cards (Visa/MC/Amex)"
+      },
+      {
+        "value": "RAZORPAY_DEBIT_CARDS",
+        "label": "Debit Cards (Visa/MC/RuPay)"
+      },
+      {
+        "value": "RAZORPAY_RUPAY",
+        "label": "RuPay Cards"
+      },
+      {
+        "value": "RAZORPAY_MAESTRO",
+        "label": "Maestro Cards"
+      },
+      {
+        "value": "RAZORPAY_NETBANKING",
+        "label": "Netbanking (50+ banks)"
+      },
+      {
+        "value": "RAZORPAY_WALLET_PAYTM",
+        "label": "Paytm Wallet"
+      },
+      {
+        "value": "RAZORPAY_WALLET_PHONEPE",
+        "label": "PhonePe Wallet"
+      },
+      {
+        "value": "RAZORPAY_WALLET_AMAZON",
+        "label": "Amazon Pay Balance"
+      },
+      {
+        "value": "RAZORPAY_WALLET_MOBIKWIK",
+        "label": "MobiKwik Wallet"
+      },
+      {
+        "value": "RAZORPAY_WALLET_FREECHARGE",
+        "label": "Freecharge Wallet"
+      },
+      {
+        "value": "RAZORPAY_WALLET_AIRTEL",
+        "label": "Airtel Money"
+      },
+      {
+        "value": "RAZORPAY_CARD_EMI",
+        "label": "Credit & Debit Card EMI"
+      },
+      {
+        "value": "RAZORPAY_NO_COST_EMI",
+        "label": "No-Cost EMI"
+      },
+      {
+        "value": "RAZORPAY_CARDLESS_EMI",
+        "label": "Cardless EMI (Axio/Zest)"
+      },
+      {
+        "value": "RAZORPAY_PAY_LATER",
+        "label": "Pay Later (Simpl/LazyPay)"
+      },
+      {
+        "value": "RAZORPAY_BANK_TRANSFER",
+        "label": "Bank Transfer (NEFT/RTGS/IMPS)"
+      },
+      {
+        "value": "RAZORPAY_INTL_CARDS",
+        "label": "International Cards"
+      }
+    ]
+  },
+  {
+    "id": "PAYPAL",
+    "name": "PayPal",
+    "description": "PayPal wallet, Pay Later, Venmo & local methods",
+    "badge": "P",
+    "accentColor": "#003087",
+    "methods": [
+      {
+        "value": "PAYPAL_BALANCE",
+        "label": "PayPal Balance"
+      },
+      {
+        "value": "PAYPAL_PAY_IN_4",
+        "label": "PayPal Pay in 4"
+      },
+      {
+        "value": "PAYPAL_CREDIT",
+        "label": "PayPal Credit / Monthly"
+      },
+      {
+        "value": "PAYPAL_GUEST_CARDS",
+        "label": "Guest Credit & Debit Cards"
+      },
+      {
+        "value": "PAYPAL_VENMO",
+        "label": "Venmo (US)"
+      },
+      {
+        "value": "PAYPAL_APPLE_PAY",
+        "label": "Apple Pay via PayPal"
+      },
+      {
+        "value": "PAYPAL_GOOGLE_PAY",
+        "label": "Google Pay via PayPal"
+      },
+      {
+        "value": "PAYPAL_SEPA",
+        "label": "SEPA Direct Debit"
+      },
+      {
+        "value": "PAYPAL_IDEAL",
+        "label": "iDEAL"
+      },
+      {
+        "value": "PAYPAL_BANCONTACT",
+        "label": "Bancontact"
+      },
+      {
+        "value": "PAYPAL_BLIK",
+        "label": "BLIK"
+      },
+      {
+        "value": "PAYPAL_P24",
+        "label": "Przelewy24 (P24)"
+      },
+      {
+        "value": "PAYPAL_EPS",
+        "label": "EPS"
+      },
+      {
+        "value": "PAYPAL_MULTIBANCO",
+        "label": "Multibanco"
+      },
+      {
+        "value": "PAYPAL_MYBANK",
+        "label": "MyBank"
+      },
+      {
+        "value": "PAYPAL_TRUSTLY",
+        "label": "Trustly"
+      }
+    ]
+  },
+  {
+    "id": "GPAY",
+    "name": "Google Pay",
+    "description": "Express checkout with tokenized cards & UPI",
+    "badge": "G",
+    "accentColor": "#1a73e8",
+    "methods": [
+      {
+        "value": "GPAY_EXPRESS",
+        "label": "Google Pay Express Checkout"
+      },
+      {
+        "value": "GPAY_CREDIT_VISA",
+        "label": "Saved Visa Credit Card"
+      },
+      {
+        "value": "GPAY_CREDIT_MC",
+        "label": "Saved Mastercard Credit Card"
+      },
+      {
+        "value": "GPAY_CREDIT_AMEX",
+        "label": "Saved Amex Credit Card"
+      },
+      {
+        "value": "GPAY_CREDIT_DISCOVER",
+        "label": "Saved Discover Card"
+      },
+      {
+        "value": "GPAY_DEBIT_CARDS",
+        "label": "Saved Debit Cards"
+      },
+      {
+        "value": "GPAY_VIRTUAL_CARD",
+        "label": "Tokenized Virtual Card"
+      },
+      {
+        "value": "GPAY_UPI",
+        "label": "UPI via Google Pay (India)"
+      },
+      {
+        "value": "GPAY_BANK_LINKED",
+        "label": "Linked Bank Account"
+      },
+      {
+        "value": "GPAY_PAYPAL_LINKED",
+        "label": "PayPal Linked to GPay"
+      },
+      {
+        "value": "GPAY_GIFT_CARDS",
+        "label": "Gift & Rewards Cards"
+      }
+    ]
+  }
+]

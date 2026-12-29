@@ -35,11 +35,11 @@
 }
 
 .removeButton {
-  color: var(--app-text-muted, #64748b);
+  color: #dc2626 !important;
 
   &:hover {
-    color: #a31d1d;
-    background: #ffebee;
+    color: #b91c1c !important;
+    background: #fef2f2 !important;
   }
 }
 

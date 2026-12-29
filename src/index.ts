@@ -1,5 +1,7 @@
 import "./styles/typography.scss";
 
+export { AppCheckbox, AppSlider } from "./components/admin-ui/mui";
+export type { AppCheckboxProps, AppSliderProps } from "./components/admin-ui/mui";
 export * from "./components/buttons";
 export * from "./components/pagination";
 export { default } from "./components/form";
@@ -16,6 +18,7 @@ export type { TimePickerInputProps } from "./components/form-input/TimePickerInp
 export {
   PolyFormActionRow,
   PolyFormActionButton,
+  PolyFormFillTestDataButton,
   PolyFormCardGrid,
   PolyFormCheckboxOption,
   PolyFormContentCard,
@@ -25,6 +28,7 @@ export {
 export type {
   PolyFormActionButtonProps,
   PolyFormActionRowProps,
+  PolyFormFillTestDataButtonProps,
   PolyFormCardGridProps,
   PolyFormCheckboxOptionProps,
   PolyFormContentCardProps,

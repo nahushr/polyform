@@ -18,7 +18,7 @@ export interface KeyValueEntry {
 }
 
 export interface KeyValueInputProps {
-  label: string;
+  label?: string;
   value: KeyValueEntry[] | undefined;
   onChange: (value: KeyValueEntry[]) => void;
   disabled?: boolean;
@@ -74,10 +74,12 @@ const KeyValueInput = ({
 
   return (
     <AppBox className={styles.root}>
-      <AppTypography component="div" variant="body2" className={styles.label}>
-        {label}{required ? " *" : ""}
-      </AppTypography>
-      <AppBox role="table" aria-label={label} className={styles.table}>
+      {label && (
+        <AppTypography component="div" variant="body2" className={styles.label}>
+          {label}{required ? " *" : ""}
+        </AppTypography>
+      )}
+      <AppBox role="table" aria-label={label || "Key-value pairs"} className={styles.table}>
         <AppBox role="row" className={styles.header}>
           <AppTypography role="columnheader" component="div" variant="caption">
             Key

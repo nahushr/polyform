@@ -21,6 +21,7 @@ export interface ShowcaseSection {
   label: string;
   description: string;
   icon: ReactNode;
+  verified?: boolean;
   items: readonly ShowcaseComponentItem[];
 }
 
@@ -250,6 +251,11 @@ export function PolyFormShowcaseShell({
                       }}
                     >
                       <span className="pf-nav-btn-left">
+                        {sec.verified && (
+                          <span className="pf-nav-check" title="Reviewed & verified" aria-label="Verified">
+                            <CheckRoundedIcon sx={{ fontSize: 14 }} />
+                          </span>
+                        )}
                         {sec.icon}
                         <span className="pf-nav-btn-label">{sec.label}</span>
                       </span>

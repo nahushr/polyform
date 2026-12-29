@@ -1,0 +1,218 @@
+[
+  {
+    "value": "new_arrival",
+    "label": "New Arrival",
+    "group": "Merchandising",
+    "color": "#087d70"
+  },
+  {
+    "value": "bestseller",
+    "label": "Bestseller",
+    "group": "Merchandising",
+    "color": "#15803d"
+  },
+  {
+    "value": "featured",
+    "label": "Featured",
+    "group": "Merchandising",
+    "color": "#0284c7"
+  },
+  {
+    "value": "trending",
+    "label": "Trending",
+    "group": "Merchandising",
+    "color": "#7c3aed"
+  },
+  {
+    "value": "limited_edition",
+    "label": "Limited Edition",
+    "group": "Merchandising",
+    "color": "#9333ea"
+  },
+  {
+    "value": "staff_pick",
+    "label": "Staff Pick",
+    "group": "Merchandising",
+    "color": "#0d9488"
+  },
+  {
+    "value": "exclusive",
+    "label": "Exclusive",
+    "group": "Merchandising",
+    "color": "#1e293b"
+  },
+  {
+    "value": "back_in_stock",
+    "label": "Back in Stock",
+    "group": "Merchandising",
+    "color": "#16a34a"
+  },
+  {
+    "value": "on_sale",
+    "label": "On Sale",
+    "group": "Promotions",
+    "color": "#dc2626"
+  },
+  {
+    "value": "clearance",
+    "label": "Clearance",
+    "group": "Promotions",
+    "color": "#b91c1c"
+  },
+  {
+    "value": "bundle",
+    "label": "Bundle",
+    "group": "Promotions",
+    "color": "#c2410c"
+  },
+  {
+    "value": "flash_deal",
+    "label": "Flash Deal",
+    "group": "Promotions",
+    "color": "#ea580c"
+  },
+  {
+    "value": "free_shipping",
+    "label": "Free Shipping",
+    "group": "Fulfillment",
+    "color": "#0369a1"
+  },
+  {
+    "value": "same_day_ship",
+    "label": "Same-Day Dispatch",
+    "group": "Fulfillment",
+    "color": "#0284c7"
+  },
+  {
+    "value": "fragile",
+    "label": "Fragile",
+    "group": "Fulfillment",
+    "color": "#d97706"
+  },
+  {
+    "value": "heavy_freight",
+    "label": "Heavy / Freight",
+    "group": "Fulfillment",
+    "color": "#b45309"
+  },
+  {
+    "value": "temperature_sensitive",
+    "label": "Temperature Sensitive",
+    "group": "Fulfillment",
+    "color": "#0ea5e9"
+  },
+  {
+    "value": "hazmat",
+    "label": "Hazmat",
+    "group": "Fulfillment",
+    "color": "#991b1b"
+  },
+  {
+    "value": "oversized",
+    "label": "Oversized",
+    "group": "Fulfillment",
+    "color": "#78350f"
+  },
+  {
+    "value": "preorder",
+    "label": "Pre-Order",
+    "group": "Inventory",
+    "color": "#6d28d9"
+  },
+  {
+    "value": "low_stock",
+    "label": "Low Stock",
+    "group": "Inventory",
+    "color": "#ea580c"
+  },
+  {
+    "value": "made_to_order",
+    "label": "Made to Order",
+    "group": "Inventory",
+    "color": "#4f46e5"
+  },
+  {
+    "value": "dropship",
+    "label": "Dropship",
+    "group": "Inventory",
+    "color": "#475569"
+  },
+  {
+    "value": "wholesale_only",
+    "label": "Wholesale Only",
+    "group": "Inventory",
+    "color": "#334155"
+  },
+  {
+    "value": "eco_friendly",
+    "label": "Eco-Friendly",
+    "group": "Sustainability",
+    "color": "#15803d"
+  },
+  {
+    "value": "organic",
+    "label": "Organic",
+    "group": "Sustainability",
+    "color": "#16a34a"
+  },
+  {
+    "value": "recycled_materials",
+    "label": "Recycled Materials",
+    "group": "Sustainability",
+    "color": "#059669"
+  },
+  {
+    "value": "cruelty_free",
+    "label": "Cruelty-Free",
+    "group": "Sustainability",
+    "color": "#0d9488"
+  },
+  {
+    "value": "fair_trade",
+    "label": "Fair Trade",
+    "group": "Sustainability",
+    "color": "#087d70"
+  },
+  {
+    "value": "plastic_free",
+    "label": "Plastic-Free",
+    "group": "Sustainability",
+    "color": "#047857"
+  },
+  {
+    "value": "spring_collection",
+    "label": "Spring Collection",
+    "group": "Seasonal",
+    "color": "#16a34a"
+  },
+  {
+    "value": "summer_collection",
+    "label": "Summer Collection",
+    "group": "Seasonal",
+    "color": "#ca8a04"
+  },
+  {
+    "value": "fall_collection",
+    "label": "Fall Collection",
+    "group": "Seasonal",
+    "color": "#c2410c"
+  },
+  {
+    "value": "winter_collection",
+    "label": "Winter Collection",
+    "group": "Seasonal",
+    "color": "#0284c7"
+  },
+  {
+    "value": "holiday_gift",
+    "label": "Holiday Gift",
+    "group": "Seasonal",
+    "color": "#be123c"
+  },
+  {
+    "value": "gift_wrapped",
+    "label": "Gift Wrapped",
+    "group": "Seasonal",
+    "color": "#db2777"
+  }
+]

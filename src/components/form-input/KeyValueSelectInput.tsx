@@ -19,7 +19,7 @@ export interface KeyValueSelectOption {
 }
 
 export interface KeyValueSelectInputProps {
-  label: string;
+  label?: string;
   value: KeyValueEntry[] | undefined;
   onChange: (value: KeyValueEntry[]) => void;
   keyOptions: KeyValueSelectOption[];
@@ -101,10 +101,12 @@ const KeyValueSelectInput = ({
 
   return (
     <AppBox className={styles.root}>
-      <AppTypography component="div" variant="body2" className={styles.label}>
-        {label}{required ? " *" : ""}
-      </AppTypography>
-      <AppBox role="table" aria-label={label} className={styles.table}>
+      {label && (
+        <AppTypography component="div" variant="body2" className={styles.label}>
+          {label}{required ? " *" : ""}
+        </AppTypography>
+      )}
+      <AppBox role="table" aria-label={label || "Key-value pairs"} className={styles.table}>
         <AppBox role="row" className={styles.header}>
           <AppTypography role="columnheader" component="div" variant="caption">
             Key

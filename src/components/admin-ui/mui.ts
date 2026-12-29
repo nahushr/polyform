@@ -9,8 +9,12 @@ export { default as AppFab } from "@mui/material/Fab";
 export type { FabProps } from "@mui/material/Fab";
 export { default as AppIconButton } from "@mui/material/IconButton";
 export type { IconButtonProps } from "@mui/material/IconButton";
+export { default as AppCheckbox } from "./AppCheckbox";
+export type { AppCheckboxProps } from "./AppCheckbox";
 export { default as AppToggleButton } from "@mui/material/ToggleButton";
+export type { ToggleButtonProps } from "@mui/material/ToggleButton";
 export { default as AppToggleButtonGroup } from "@mui/material/ToggleButtonGroup";
+export type { ToggleButtonGroupProps } from "@mui/material/ToggleButtonGroup";
 export { default as AppTabs } from "@mui/material/Tabs";
 export type { TabsProps } from "@mui/material/Tabs";
 export { default as AppTab } from "@mui/material/Tab";
@@ -32,7 +36,6 @@ export type {
   AutocompleteProps,
   AutocompleteRenderInputParams,
 } from "@mui/material/Autocomplete";
-export { default as AppCheckbox } from "@mui/material/Checkbox";
 export type { CheckboxProps } from "@mui/material/Checkbox";
 export { default as AppFormControl } from "@mui/material/FormControl";
 export { default as AppFormControlLabel } from "@mui/material/FormControlLabel";
@@ -61,6 +64,8 @@ export { default as AppTextField } from "@mui/material/TextField";
 export type { TextFieldProps } from "@mui/material/TextField";
 export { default as AppLink } from "@mui/material/Link";
 export type { LinkProps } from "@mui/material/Link";
+export { default as AppSlider } from "../form-input/SliderInput";
+export type { SliderInputProps as AppSliderProps } from "../form-input/SliderInput";
 
 export { default as AppList } from "@mui/material/List";
 export { default as AppListItem } from "@mui/material/ListItem";

@@ -17,7 +17,6 @@ const externalPackages = [
   "@uiw/react-codemirror",
   "@tiptap",
   "mui-tiptap",
-  "country-state-city",
   "date-fns",
   "libphonenumber-js",
   "react-imask",
@@ -38,6 +37,7 @@ export default defineConfig({
       entry: {
         polyform: `${packageRoot}src/index.ts`,
         buttons: `${packageRoot}src/components/buttons/index.ts`,
+        inputs: `${packageRoot}src/inputs.ts`,
         mui: `${packageRoot}src/components/admin-ui/mui.ts`,
         icons: `${packageRoot}src/components/admin-ui/icons.ts`,
         storefront: `${packageRoot}src/storefront/index.ts`,

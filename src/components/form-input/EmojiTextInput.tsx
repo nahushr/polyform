@@ -1,11 +1,11 @@
 import { useId, useMemo, useRef, useState, type ChangeEvent } from "react";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
 
 import {
   AppBox,
   AppButtonBase,
-  AppDialog,
-  AppDialogContent,
-  AppDialogTitle,
   AppFormHelperText,
   AppIconButton,
   AppInputAdornment,
@@ -133,16 +133,15 @@ const EmojiTextInput = ({
         <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
       )}
 
-      <AppDialog
+      <Dialog
         open={pickerOpen}
         onClose={closePicker}
         maxWidth="sm"
         fullWidth
-        closeButtonLabel="Close emoji picker"
         className={styles.dialog}
         aria-labelledby={dialogTitleId}
       >
-        <AppDialogTitle id={dialogTitleId} className={styles.dialogTitle}>
+        <DialogTitle id={dialogTitleId} className={styles.dialogTitle}>
           <span>Choose an emoji</span>
           <AppIconButton
             type="button"
@@ -152,8 +151,26 @@ const EmojiTextInput = ({
           >
             <CancelOutlined fontSize="small" />
           </AppIconButton>
-        </AppDialogTitle>
-        <AppDialogContent className={styles.dialogContent}>
+        </DialogTitle>
+        <DialogContent className={styles.dialogContent}>
+          <AppBox className={styles.livePreviewBar}>
+            <AppBox className={styles.livePreviewText}>
+              {value || <span className={styles.livePreviewPlaceholder}>{placeholder}</span>}
+            </AppBox>
+            <AppBox className={styles.livePreviewMeta}>
+              <AppTypography variant="caption" className={styles.livePreviewCount}>
+                {value.length}/{maxLength}
+              </AppTypography>
+              <AppButtonBase
+                type="button"
+                className={styles.doneButton}
+                onClick={closePicker}
+              >
+                Done
+              </AppButtonBase>
+            </AppBox>
+          </AppBox>
+
           <TextFieldInput
             label="Search all emojis"
             value={query}
@@ -223,8 +240,8 @@ const EmojiTextInput = ({
               </AppTypography>
             )}
           </AppBox>
-        </AppDialogContent>
-      </AppDialog>
+        </DialogContent>
+      </Dialog>
     </AppBox>
   );
 };

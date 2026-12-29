@@ -1,0 +1,107 @@
+[
+  {
+    "value": "new",
+    "label": "New",
+    "category": "Open",
+    "color": "#0284c7",
+    "description": "Newly captured lead awaiting initial review."
+  },
+  {
+    "value": "attempted_contact",
+    "label": "Attempted Contact",
+    "category": "Open",
+    "color": "#0ea5e9",
+    "description": "Outreach attempted; awaiting a response."
+  },
+  {
+    "value": "contacted",
+    "label": "Contacted",
+    "category": "In Progress",
+    "color": "#087d70",
+    "description": "Initial conversation completed with the lead."
+  },
+  {
+    "value": "discovery",
+    "label": "Discovery",
+    "category": "In Progress",
+    "color": "#0d9488",
+    "description": "Gathering requirements, budget, and timeline."
+  },
+  {
+    "value": "qualified",
+    "label": "Qualified",
+    "category": "In Progress",
+    "color": "#16a34a",
+    "description": "Confirmed fit and ready for sales progression."
+  },
+  {
+    "value": "demo_scheduled",
+    "label": "Demo Scheduled",
+    "category": "In Progress",
+    "color": "#2563eb",
+    "description": "Product demo or consultation call booked."
+  },
+  {
+    "value": "proposal_sent",
+    "label": "Proposal Sent",
+    "category": "In Progress",
+    "color": "#7c3aed",
+    "description": "Formal quote or proposal delivered."
+  },
+  {
+    "value": "negotiation",
+    "label": "Negotiation",
+    "category": "In Progress",
+    "color": "#c2410c",
+    "description": "Reviewing pricing, contract terms, or scope."
+  },
+  {
+    "value": "nurturing",
+    "label": "Nurturing",
+    "category": "Hold",
+    "color": "#d97706",
+    "description": "Not ready now; kept in periodic follow-up sequence."
+  },
+  {
+    "value": "on_hold",
+    "label": "On Hold",
+    "category": "Hold",
+    "color": "#ca8a04",
+    "description": "Paused pending external approval or timing."
+  },
+  {
+    "value": "won",
+    "label": "Closed Won",
+    "category": "Closed",
+    "color": "#15803d",
+    "description": "Deal signed and converted into a customer."
+  },
+  {
+    "value": "lost",
+    "label": "Closed Lost",
+    "category": "Closed",
+    "color": "#dc2626",
+    "description": "Opportunity lost to competitor or no decision."
+  },
+  {
+    "value": "unqualified",
+    "label": "Unqualified",
+    "category": "Closed",
+    "color": "#64748b",
+    "description": "Does not meet target profile or requirements."
+  },
+  {
+    "value": "do_not_contact",
+    "label": "Do Not Contact",
+    "category": "Closed",
+    "color": "#991b1b",
+    "description": "Opted out of all future outreach."
+  },
+  {
+    "value": "archived",
+    "label": "Archived",
+    "category": "Closed",
+    "color": "#475569",
+    "description": "Inactive record archived for historical reference."
+  }
+]

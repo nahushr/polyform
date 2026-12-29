@@ -7,7 +7,7 @@ import {
   get,
 } from "react-hook-form";
 
-import { AppTextField } from "../material-ui-component-wrappers";
+import TextFieldInput from "../form-input/TextFieldInput";
 
 export interface NotesFieldProps<TFieldValues extends FieldValues = FieldValues> {
   name: Path<TFieldValues>;
@@ -48,7 +48,7 @@ const NotesField = <TFieldValues extends FieldValues = FieldValues>({
       name={name}
       control={control}
       render={({ field }) => (
-        <AppTextField
+        <TextFieldInput
           {...field}
           fullWidth
           multiline

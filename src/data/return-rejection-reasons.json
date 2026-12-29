@@ -1,0 +1,210 @@
+{
+  "returnReasons": [
+    {
+      "value": "DAMAGED_IN_TRANSIT",
+      "label": "Damaged in Transit",
+      "requiresPhoto": true,
+      "restockable": false,
+      "refundEligible": true
+    },
+    {
+      "value": "DEFECTIVE_PRODUCT",
+      "label": "Defective / Not Working",
+      "requiresPhoto": true,
+      "restockable": false,
+      "refundEligible": true
+    },
+    {
+      "value": "WRONG_ITEM_SENT",
+      "label": "Wrong Item Received",
+      "requiresPhoto": true,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "MISSING_PARTS",
+      "label": "Missing Parts or Accessories",
+      "requiresPhoto": true,
+      "restockable": false,
+      "refundEligible": true
+    },
+    {
+      "value": "NOT_AS_DESCRIBED",
+      "label": "Item Not as Described",
+      "requiresPhoto": true,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "SIZE_FIT_ISSUE",
+      "label": "Size or Fit Issue",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "COLOR_MISMATCH",
+      "label": "Color / Style Mismatch",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "ARRIVED_TOO_LATE",
+      "label": "Arrived Too Late",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "CHANGED_MIND",
+      "label": "Changed Mind / No Longer Needed",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "ORDERED_BY_MISTAKE",
+      "label": "Ordered by Mistake",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "BETTER_PRICE_FOUND",
+      "label": "Found Better Price Elsewhere",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "DUPLICATE_ORDER",
+      "label": "Duplicate Order",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    },
+    {
+      "value": "EXPIRED_ITEM",
+      "label": "Expired or Past Shelf Life",
+      "requiresPhoto": true,
+      "restockable": false,
+      "refundEligible": true
+    },
+    {
+      "value": "QUALITY_BELOW_EXPECTATION",
+      "label": "Quality Below Expectations",
+      "requiresPhoto": false,
+      "restockable": true,
+      "refundEligible": true
+    }
+  ],
+  "purchaseOrderRejectionReasons": [
+    {
+      "value": "OUT_OF_STOCK",
+      "label": "Out of Stock",
+      "category": "Inventory",
+      "description": "Requested SKU is currently unavailable."
+    },
+    {
+      "value": "INSUFFICIENT_QUANTITY",
+      "label": "Insufficient Quantity",
+      "category": "Inventory",
+      "description": "Cannot fulfill the full ordered quantity."
+    },
+    {
+      "value": "DISCONTINUED_SKU",
+      "label": "Discontinued Product",
+      "category": "Catalog",
+      "description": "Item has been permanently discontinued."
+    },
+    {
+      "value": "PRICE_MISMATCH",
+      "label": "Price / Quote Mismatch",
+      "category": "Commercial",
+      "description": "PO unit price does not match current agreed pricing."
+    },
+    {
+      "value": "BELOW_MOQ",
+      "label": "Below Minimum Order Quantity (MOQ)",
+      "category": "Commercial",
+      "description": "Order does not meet supplier minimum quantity."
+    },
+    {
+      "value": "CREDIT_HOLD",
+      "label": "Account / Credit Hold",
+      "category": "Billing",
+      "description": "Pending overdue invoices or credit limit reached."
+    },
+    {
+      "value": "INVALID_SHIPPING_ADDRESS",
+      "label": "Invalid or Unserviceable Address",
+      "category": "Logistics",
+      "description": "Destination cannot be reached by supported carriers."
+    },
+    {
+      "value": "LEAD_TIME_UNMET",
+      "label": "Cannot Meet Requested Delivery Date",
+      "category": "Logistics",
+      "description": "Required SLA or delivery window is not achievable."
+    },
+    {
+      "value": "QUALITY_INSPECTION_FAILED",
+      "label": "Failed Quality Inspection",
+      "category": "Quality",
+      "description": "Batch did not pass pre-dispatch QA checks."
+    },
+    {
+      "value": "COMPLIANCE_DOCS_MISSING",
+      "label": "Missing Compliance / Tax Documents",
+      "category": "Compliance",
+      "description": "Required certificates, HSN, or tax IDs missing."
+    },
+    {
+      "value": "DUPLICATE_PO",
+      "label": "Duplicate Purchase Order",
+      "category": "Admin",
+      "description": "Order appears to duplicate an existing PO."
+    },
+    {
+      "value": "BUYER_CANCELLED",
+      "label": "Cancelled by Buyer",
+      "category": "Admin",
+      "description": "Buyer requested cancellation before fulfillment."
+    }
+  ],
+  "cancellationReasons": [
+    {
+      "value": "CUSTOMER_REQUEST",
+      "label": "Customer Requested Cancellation"
+    },
+    {
+      "value": "PAYMENT_FAILED",
+      "label": "Payment Authorization Failed"
+    },
+    {
+      "value": "SUSPECTED_FRAUD",
+      "label": "Suspected Fraud / High Risk"
+    },
+    {
+      "value": "ADDRESS_UNVERIFIED",
+      "label": "Shipping Address Could Not Be Verified"
+    },
+    {
+      "value": "OUT_OF_STOCK",
+      "label": "Item Out of Stock"
+    },
+    {
+      "value": "FULFILLMENT_DELAY",
+      "label": "Unexpected Fulfillment Delay"
+    },
+    {
+      "value": "PRICE_ERROR",
+      "label": "Pricing or Listing Error"
+    },
+    {
+      "value": "DUPLICATE_ORDER",
+      "label": "Duplicate Order"
+    }
+  ]
+}

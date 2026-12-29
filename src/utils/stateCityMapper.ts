@@ -1,12 +1,10 @@
 /**
- * Country, state, and city lookup helpers.
- *
- * The data comes from the `country-state-city` package, which is generated from
- * the dr5hn countries-states-cities database. Keeping the lookup dynamic means
- * address forms can support every country without maintaining a second,
- * incomplete country mapping in the application.
+ * Country, state, and city lookup helpers backed by local JSON datasets
+ * stored directly in `src/data/` (no runtime `country-state-city` dependency).
  */
-import { City, Country, State } from "country-state-city";
+import countriesData from "../data/countries-with-flags.json";
+import countryStatesData from "../data/country-states-map.json";
+import countryStateCitiesData from "../data/country-state-cities-map.json";
 
 export interface StateCityMap {
   [state: string]: string[];
@@ -20,12 +18,25 @@ type CountryRecord = {
   name: string;
   isoCode: string;
   currency?: string;
+  flag?: string;
+  phonecode?: string;
 };
 
-const countries = Country.getAllCountries() as CountryRecord[];
+type StateRecord = {
+  isoCode: string;
+  name: string;
+};
+
+const countries = countriesData as CountryRecord[];
+const statesByCountryName = countryStatesData as Record<string, StateRecord[]>;
+const citiesByCountryAndState = countryStateCitiesData as Record<string, Record<string, string[]>>;
+
 const countryByName = new Map(
   countries.map((country) => [country.name.trim().toLowerCase(), country]),
 );
+
+const getStatesForCountryRecord = (country?: CountryRecord): StateRecord[] =>
+  country ? statesByCountryName[country.name] ?? [] : [];
 
 export const normalizeCountryName = (country?: string): string => {
   const value = country?.trim();
@@ -73,14 +84,16 @@ export const getStateCode = (
   country?: string,
 ): string | undefined => {
   if (!state?.trim()) return undefined;
+  const target = state.trim().toLowerCase();
 
   const countryRecords = country
-    ? [findCountry(country)].filter(Boolean)
+    ? [findCountry(country)].filter((c): c is CountryRecord => Boolean(c))
     : countries;
-  for (const countryRecord of countryRecords as CountryRecord[]) {
-    const matchingState = State.getStatesOfCountry(countryRecord.isoCode).find(
+  for (const countryRecord of countryRecords) {
+    const matchingState = getStatesForCountryRecord(countryRecord).find(
       (candidate) =>
-        candidate.name.toLowerCase() === state.trim().toLowerCase() || candidate.isoCode.toLowerCase() === state.trim().toLowerCase(),
+        candidate.name.toLowerCase() === target ||
+        candidate.isoCode.toLowerCase() === target,
     );
     if (matchingState?.isoCode) return matchingState.isoCode;
   }
@@ -89,37 +102,37 @@ export const getStateCode = (
 
 /** Resolve a subdivision name or ISO subdivision code to its display name. */
 export const getStateName = (state?: string, country?: string): string | undefined => {
-  const countryCode = findCountry(country)?.isoCode;
-  if (!countryCode || !state?.trim()) return undefined;
+  const countryRecord = findCountry(country);
+  if (!countryRecord || !state?.trim()) return undefined;
   const value = state.trim().toLowerCase();
-  return State.getStatesOfCountry(countryCode).find(
+  return getStatesForCountryRecord(countryRecord).find(
     (candidate) => candidate.name.toLowerCase() === value || candidate.isoCode.toLowerCase() === value,
   )?.name;
 };
 
 /** Returns all states/provinces for the selected country. */
 export const getStatesByCountry = (country?: string): string[] => {
-  const countryCode = findCountry(country)?.isoCode;
-  if (!countryCode) return [];
+  const countryRecord = findCountry(country);
+  if (!countryRecord) return [];
 
-  return State.getStatesOfCountry(countryCode)
+  return getStatesForCountryRecord(countryRecord)
     .map((state) => state.name)
     .sort((a, b) => a.localeCompare(b));
 };
 
 /** Returns all cities for a state in the selected country. */
 export const getCitiesByState = (state: string, country?: string): string[] => {
-  const countryCode = findCountry(country)?.isoCode;
-  if (!countryCode || !state?.trim()) return [];
+  const countryRecord = findCountry(country);
+  if (!countryRecord || !state?.trim()) return [];
 
-  const stateRecord = State.getStatesOfCountry(countryCode).find(
-    (candidate) => candidate.name.toLowerCase() === state.trim().toLowerCase() || candidate.isoCode.toLowerCase() === state.trim().toLowerCase(),
+  const target = state.trim().toLowerCase();
+  const stateRecord = getStatesForCountryRecord(countryRecord).find(
+    (candidate) => candidate.name.toLowerCase() === target || candidate.isoCode.toLowerCase() === target,
   );
   if (!stateRecord) return [];
 
-  return City.getCitiesOfState(countryCode, stateRecord.isoCode)
-    .map((city) => city.name)
-    .sort((a, b) => a.localeCompare(b));
+  const cities = citiesByCountryAndState[countryRecord.name]?.[stateRecord.name] ?? [];
+  return [...cities].sort((a, b) => a.localeCompare(b));
 };
 
 export const getAllStates = (country?: string): string[] => {
