@@ -381,9 +381,9 @@ function createLabelChipRenderer(defaults: Readonly<GridChipProps>): LabelChipRe
     const chipTone = props.tone ?? defaults.tone ?? "cyan";
     const chipColor = props.color ?? defaults.color ?? chipTone;
     const chipVariant = props.variant ?? defaults.variant ?? "soft";
-    const variantClass = chipVariant === "outlined"
-      ? styles.gridChipOutlined
-      : chipVariant === "solid" ? styles.gridChipSolid : "";
+    let variantClass = "";
+    if (chipVariant === "outlined") variantClass = styles.gridChipOutlined;
+    if (chipVariant === "solid") variantClass = styles.gridChipSolid;
     const itemTestId = props.testId ?? defaults.testId ?? "super-data-grid-chip";
     const itemClassName = props.className ?? defaults.className ?? "";
     const leadingIcon = props.leadingIcon ?? defaults.leadingIcon;
@@ -433,13 +433,16 @@ function renderCountChip(props: Readonly<GridChipProps>, renderChip: LabelChipRe
   const numeric = typeof props.value === "number" ? props.value : Number(record?.count ?? record?.value ?? props.value);
   const count = Number.isFinite(numeric) ? numeric : 0;
   const noun = props.countLabel?.trim();
-  const countText = count <= 0 && props.zeroLabel ? props.zeroLabel : noun ? `${noun} ${count.toLocaleString()}` : count.toLocaleString();
-  const content = count <= 0 && props.zeroLabel
-    ? countText
-    : noun ? <span className={styles.gridChipCount}>
+  let countText = count.toLocaleString();
+  if (noun) countText = `${noun} ${count.toLocaleString()}`;
+  if (count <= 0 && props.zeroLabel) countText = props.zeroLabel;
+  let content: React.ReactNode = countText;
+  if (!(count <= 0 && props.zeroLabel) && noun) {
+    content = <span className={styles.gridChipCount}>
       <ChipText kind="inherit" component="span" data-test-id={`${props.testId}-count-label`}>{noun}</ChipText>
       <ChipText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${props.testId}-count-value`}>{count.toLocaleString()}</ChipText>
-    </span> : countText;
+    </span>;
+  }
   return renderChip(content, {
     leadingIcon: props.leadingIcon,
     disabled: (props.disabled ?? false) || count <= 0,
@@ -511,11 +514,15 @@ function renderAccountStatusChip(props: Readonly<GridChipProps>, renderChip: Lab
   const isConfirmed = account.emailConfirmed === true;
   const isLocked = account.locked === true;
   const labels = props.accountStatusLabels;
-  const accountLabel = isDeleted ? labels?.inactive : isConfirmed ? labels?.active : labels?.pending;
+  let accountLabel = labels?.pending;
+  if (isConfirmed) accountLabel = labels?.active;
+  if (isDeleted) accountLabel = labels?.inactive;
   const lockedLabel = isLocked ? labels?.locked : labels?.unlocked;
   const lastLogin = props.formattedLastLogin || getValueText(account.lastLoginAt);
   const loginTitle = applyTemplate(labels?.lastLoginTitleTemplate, { value: lastLogin });
-  const statusColor = isDeleted ? "slate" : isConfirmed ? "green" : "amber";
+  let statusColor = "amber";
+  if (isConfirmed) statusColor = "green";
+  if (isDeleted) statusColor = "slate";
   return <span className={`${styles.gridUserStatus} ${props.className ?? ""}`.trim()} data-test-id={props.testId === "super-data-grid-chip" ? "grid-user-status-chips" : props.testId}>
     <span className={styles.gridBadgeList}>
       {accountLabel && renderChip(accountLabel, { color: props.colors?.[accountLabel] ?? props.color ?? statusColor, testId: `${props.testId}-account` })}

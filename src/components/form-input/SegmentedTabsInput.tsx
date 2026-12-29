@@ -18,6 +18,14 @@ export interface SegmentedTabsInputProps<Value extends string = string> {
   className?: string;
 }
 
+function getKeyboardTargetIndex(key: string, index: number, length: number): number | undefined {
+  if (key === "ArrowRight") return (index + 1) % length;
+  if (key === "ArrowLeft") return (index - 1 + length) % length;
+  if (key === "Home") return 0;
+  if (key === "End") return length - 1;
+  return undefined;
+}
+
 /** Compact, accessible single-select tabs for switching a displayed panel. */
 export default function SegmentedTabsInput<Value extends string>({
   options,
@@ -46,14 +54,6 @@ export default function SegmentedTabsInput<Value extends string>({
     onChange(nextOption.value);
     tabRefs.current[nextIndex]?.focus();
   };
-
-function getKeyboardTargetIndex(key: string, index: number, length: number): number | undefined {
-  if (key === "ArrowRight") return (index + 1) % length;
-  if (key === "ArrowLeft") return (index - 1 + length) % length;
-  if (key === "Home") return 0;
-  if (key === "End") return length - 1;
-  return undefined;
-}
 
   return (
     <div

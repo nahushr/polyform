@@ -624,10 +624,10 @@ const toDataUrl = (file: WebsiteProjectFile): string => {
 };
 
 const protectClosingTag = (source: string, tagName: string): string =>
-  source.replace(new RegExp("</" + tagName, "gi"), "<" + String.fromCharCode(92) + "/" + tagName);
+  source.replace(new RegExp("</" + tagName, "gi"), "<" + String.fromCodePoint(92) + "/" + tagName);
 
 const toScriptLiteral = (value: unknown): string =>
-  JSON.stringify(value).replace(/</g, String.fromCharCode(92) + "u003c");
+  JSON.stringify(value).replace(/</g, String.fromCodePoint(92) + "u003c");
 
 const rewriteCssAssets = (
   css: string,
@@ -724,7 +724,7 @@ function inlinePreviewAssets(
 }
 
 function addPreviewNavigation(html: string, entryPath: string, pages: readonly string[], values: Record<string, string>): string {
-  const navigationScript = String.raw`<script>(() => {
+  const navigationScript = `<script>(() => {
     const entry = ${toScriptLiteral(entryPath)};
     const pages = ${toScriptLiteral(pages)};
     const storeDomain = ${toScriptLiteral(values.STORE_DOMAIN ?? "")};

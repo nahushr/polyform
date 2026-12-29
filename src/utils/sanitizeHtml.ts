@@ -11,7 +11,7 @@ const safeUrl = (value: string): boolean => {
 };
 
 function sanitizeAttributes(element: Element): string[] {
-  const escapeAttribute = (value: string): string => value.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
+  const escapeAttribute = (value: string): string => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const attributes: string[] = [];
   for (const attribute of Array.from(element.attributes)) {
     const name = attribute.name.toLowerCase();

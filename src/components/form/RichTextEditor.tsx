@@ -185,29 +185,24 @@ function applyBlockCommand(editor: HTMLElement, tagName: string): void {
   range.insertNode(replacement);
 }
 
-function applyListCommand(editor: HTMLElement, tagName: "ul" | "ol"): void {
-  const range = getEditorRange(editor);
-  if (!range) return;
-  const container = range.commonAncestorContainer;
-  const parent = container instanceof Element ? container : container.parentElement;
-  const list = parent?.closest("ul,ol");
-  if (list && editor.contains(list)) {
-    if (list.tagName.toLowerCase() === tagName) {
-      const fragment = editor.ownerDocument.createDocumentFragment();
-      while (list.firstChild) {
-        const paragraph = editor.ownerDocument.createElement("p");
-        while (list.firstChild?.firstChild) paragraph.appendChild(list.firstChild.firstChild);
-        fragment.appendChild(paragraph);
-        list.firstChild?.remove();
-      }
-      list.replaceWith(fragment);
-    } else {
-      const replacement = editor.ownerDocument.createElement(tagName);
-      while (list.firstChild) replacement.appendChild(list.firstChild);
-      list.replaceWith(replacement);
-    }
-    return;
+function unwrapList(list: Element, ownerDocument: Document): void {
+  const fragment = ownerDocument.createDocumentFragment();
+  while (list.firstChild) {
+    const paragraph = ownerDocument.createElement("p");
+    while (list.firstChild.firstChild) paragraph.appendChild(list.firstChild.firstChild);
+    fragment.appendChild(paragraph);
+    list.firstChild.remove();
   }
+  list.replaceWith(fragment);
+}
+
+function replaceListType(list: Element, ownerDocument: Document, tagName: "ul" | "ol"): void {
+  const replacement = ownerDocument.createElement(tagName);
+  while (list.firstChild) replacement.appendChild(list.firstChild);
+  list.replaceWith(replacement);
+}
+
+function createListAtRange(editor: HTMLElement, range: Range, tagName: "ul" | "ol"): void {
   const listElement = editor.ownerDocument.createElement(tagName);
   const item = editor.ownerDocument.createElement("li");
   item.appendChild(range.extractContents());
@@ -216,10 +211,54 @@ function applyListCommand(editor: HTMLElement, tagName: "ul" | "ol"): void {
   range.insertNode(listElement);
 }
 
+function applyListCommand(editor: HTMLElement, tagName: "ul" | "ol"): void {
+  const range = getEditorRange(editor);
+  if (!range) return;
+  const container = range.commonAncestorContainer;
+  const parent = container instanceof Element ? container : container.parentElement;
+  const list = parent?.closest("ul,ol");
+  if (!list || !editor.contains(list)) {
+    createListAtRange(editor, range, tagName);
+    return;
+  }
+  if (list.tagName.toLowerCase() === tagName) {
+    unwrapList(list, editor.ownerDocument);
+    return;
+  }
+  replaceListType(list, editor.ownerDocument, tagName);
+}
+
+const INLINE_COMMAND_TAGS: Readonly<Record<string, string>> = {
+  bold: "strong",
+  italic: "em",
+  underline: "u",
+  strikeThrough: "s",
+};
+
+function applyLinkCommand(editor: HTMLElement, argument: string): void {
+  const range = getEditorRange(editor);
+  if (!range) return;
+  const anchor = editor.ownerDocument.createElement("a");
+  anchor.href = argument;
+  anchor.rel = "noopener noreferrer";
+  anchor.appendChild(range.extractContents());
+  if (!anchor.hasChildNodes()) anchor.textContent = argument;
+  range.insertNode(anchor);
+}
+
+function applyImageCommand(editor: HTMLElement, argument: string): void {
+  const range = getEditorRange(editor);
+  if (!range) return;
+  const image = editor.ownerDocument.createElement("img");
+  image.src = argument;
+  image.alt = "";
+  range.insertNode(image);
+}
+
 function applyRichTextCommand(editor: HTMLElement, command: string, argument?: string): void {
-  if (["bold", "italic", "underline", "strikeThrough"].includes(command)) {
-    const tagName = command === "bold" ? "strong" : command === "italic" ? "em" : command === "underline" ? "u" : "s";
-    applyInlineCommand(editor, tagName);
+  const inlineTag = INLINE_COMMAND_TAGS[command];
+  if (inlineTag) {
+    applyInlineCommand(editor, inlineTag);
     return;
   }
   if (command === "foreColor") {
@@ -234,21 +273,12 @@ function applyRichTextCommand(editor: HTMLElement, command: string, argument?: s
     applyListCommand(editor, command === "insertUnorderedList" ? "ul" : "ol");
     return;
   }
-  const range = getEditorRange(editor);
-  if (!range) return;
   if (command === "createLink" && argument) {
-    const anchor = editor.ownerDocument.createElement("a");
-    anchor.href = argument;
-    anchor.rel = "noopener noreferrer";
-    anchor.appendChild(range.extractContents());
-    if (!anchor.hasChildNodes()) anchor.textContent = argument;
-    range.insertNode(anchor);
+    applyLinkCommand(editor, argument);
+    return;
   }
   if (command === "insertImage" && argument) {
-    const image = editor.ownerDocument.createElement("img");
-    image.src = argument;
-    image.alt = "";
-    range.insertNode(image);
+    applyImageCommand(editor, argument);
   }
 }
 

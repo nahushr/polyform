@@ -19,6 +19,24 @@ interface PendingCategory {
   databaseCategoryId?: number;
 }
 
+function addTaxonomySegment(
+  segment: string,
+  fullPath: string,
+  parentPath: string | null,
+  byPath: Map<string, PendingCategory>,
+  pending: PendingCategory[],
+): PendingCategory {
+  let category = byPath.get(fullPath);
+  if (!category) {
+    category = { name: segment, fullPath, parentPath, isEnd: true };
+    byPath.set(fullPath, category);
+    pending.push(category);
+  }
+  const parent = parentPath === null ? undefined : byPath.get(parentPath);
+  if (parent) parent.isEnd = false;
+  return category;
+}
+
 function addTaxonomyPaths(paths: readonly string[], byPath: Map<string, PendingCategory>, pending: PendingCategory[]): void {
   for (const rawPath of paths) {
     const segments = rawPath.split(">").map((segment) => segment.trim()).filter(Boolean);
@@ -26,16 +44,7 @@ function addTaxonomyPaths(paths: readonly string[], byPath: Map<string, PendingC
     let fullPath = "";
     for (const segment of segments) {
       fullPath = fullPath ? `${fullPath} > ${segment}` : segment;
-      let category = byPath.get(fullPath);
-      if (!category) {
-        category = { name: segment, fullPath, parentPath, isEnd: true };
-        byPath.set(fullPath, category);
-        pending.push(category);
-      }
-      if (parentPath !== null) {
-        const parent = byPath.get(parentPath);
-        if (parent) parent.isEnd = false;
-      }
+      const category = addTaxonomySegment(segment, fullPath, parentPath, byPath, pending);
       parentPath = category.fullPath;
     }
   }

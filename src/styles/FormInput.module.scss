@@ -1332,7 +1332,7 @@ html[data-app-theme="dark"] {
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 
   &:hover:not(:disabled) {
-    background: rgba(8, 125, 112, 0.06);
+    background: #e0f0ee;
     color: #065f56;
   }
 

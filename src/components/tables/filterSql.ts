@@ -118,9 +118,9 @@ const COMPARISON_SQL_OPERATORS: Readonly<Record<string, string>> = {
 
 function buildTextMatchSql(operator: string, expression: string, value: unknown): string | undefined {
   const text = safeValueText(value);
-  if (operator === "contains") return `${expression} ILIKE ${toSqlLiteral(`%${text}%`)}`;
-  if (operator === "startsWith") return `${expression} ILIKE ${toSqlLiteral(`${text}%`)}`;
-  if (operator === "endsWith") return `${expression} ILIKE ${toSqlLiteral(`%${text}`)}`;
+  if (operator === "contains") return expression + " ILIKE " + toSqlLiteral("%" + text + "%");
+  if (operator === "startsWith") return expression + " ILIKE " + toSqlLiteral(text + "%");
+  if (operator === "endsWith") return expression + " ILIKE " + toSqlLiteral("%" + text);
   return undefined;
 }
 
@@ -135,7 +135,7 @@ function buildMembershipSql(rule: PolyFormFilterRule, column: FilterSqlColumn): 
   if (rule.operator !== "containsOneOf") return undefined;
   const values = Array.isArray(rule.value) ? rule.value : [rule.value];
   if (values.length === 0) return "FALSE";
-  const expressions = values.map((entry) => `${column.expression} ILIKE ${toSqlLiteral(`%${safeValueText(entry)}%`)}`);
+  const expressions = values.map((entry) => column.expression + " ILIKE " + toSqlLiteral("%" + safeValueText(entry) + "%"));
   return `(${expressions.join(" OR ")})`;
 }
 
