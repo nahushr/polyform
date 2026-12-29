@@ -12,12 +12,10 @@ import {
   type CurrencyOption,
   type DateRangeValue,
   type DateTimeValue,
-} from "@simplishelf/polyform";
-import type {
-  FieldOption,
-  FieldConfig,
-  FormCardConfig,
-  LazyOption,
+  type FieldOption,
+  type FieldConfig,
+  type FormCardConfig,
+  type LazyOption,
 } from "@simplishelf/polyform";
 
 export interface FillDemoFormDataResult {
@@ -207,10 +205,10 @@ const chooseAddressCity = (
   return cities.includes(preferredCity) ? preferredCity : cities[0] ?? "";
 };
 
-const getAddressTestValue = async (
+const getAddressTestValue = (
   field: FieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
-): Promise<Record<string, string>> => {
+): Record<string, string> => {
   const country = chooseAddressCountry(field);
   const state = chooseAddressState(field, country);
   const city = chooseAddressCity(field, country, state);

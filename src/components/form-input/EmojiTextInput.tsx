@@ -221,8 +221,6 @@ const EmojiTextInput = ({
           <AppBox
             ref={gridRef}
             className={styles.emojiGrid}
-            role="group"
-            aria-label={query.trim() ? "Emoji search results" : activeGroupData.name}
           >
             {filteredEmojis.map((emoji) => (
               <AppButtonBase

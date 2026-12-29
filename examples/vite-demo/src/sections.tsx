@@ -445,7 +445,10 @@ function ExampleFormDemo(): JSX.Element {
                 onLazyOption: (name, option) =>
                   setLazyOptions((current) => ({ ...current, [name]: option })),
               });
-              return `Filled ${result.filled} fields${result.skipped ? `; skipped ${result.skipped}` : ""}.`;
+              const skippedMessage = result.skipped
+                ? "; skipped " + result.skipped
+                : "";
+              return `Filled ${result.filled} fields${skippedMessage}.`;
             }}
           />
           <PolyFormButton type="submit">Submit</PolyFormButton>
@@ -1520,7 +1523,7 @@ const LAZY_PEOPLE = [
   { value: "8", label: "Oliver Singh" },
 ];
 
-async function fetchLazyPeople(
+function fetchLazyPeople(
   searchText: string,
   start: number,
   pageSize: number,
@@ -1530,11 +1533,11 @@ async function fetchLazyPeople(
     ? LAZY_PEOPLE.filter((item) => item.label.toLowerCase().includes(q))
     : LAZY_PEOPLE;
   const options = filtered.slice(start, start + pageSize);
-  return {
+  return Promise.resolve({
     options,
     hasMore: start + pageSize < filtered.length,
     totalCount: filtered.length,
-  };
+  });
 }
 
 function LazyAutocompleteDemo() {

@@ -13,11 +13,7 @@ const safeUrl = (value: string): boolean => {
 /** Small allow-list HTML sanitizer for PolyForm previews and text labels. */
 export const sanitizeHtml = (html: string): string => {
   if (typeof DOMParser === "undefined") {
-    return html
-      .replace(/<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/\s+(?:href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data):[\s\S]*?\1/gi, "")
-      .replace(/<(?!\/?(?:a|b|blockquote|br|code|del|div|em|h[1-6]|hr|i|img|li|ol|p|pre|s|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?:\s|>|\/))[^>]*>/gi, "");
+    return escapeText(html);
   }
 
   const documentNode = new DOMParser().parseFromString(html, "text/html");
@@ -51,7 +47,7 @@ export const sanitizeHtml = (html: string): string => {
     if (tag === "a" && attributes.some((attribute) => attribute.startsWith("target=")) && !attributes.some((attribute) => attribute.startsWith("rel="))) {
       attributes.push('rel="noopener noreferrer"');
     }
-    const openTag = `<${tag}${attributes.length ? ` ${attributes.join(" ")}` : ""}>`;
+    const openTag = "<" + tag + (attributes.length ? " " + attributes.join(" ") : "") + ">";
     return VOID_TAGS.has(tag) ? openTag : `${openTag}${contents}</${tag}>`;
   };
 

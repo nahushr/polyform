@@ -117,10 +117,10 @@ export const ROOT_PRODUCT_CATEGORY_OPTIONS: readonly ProductCategoryOption[] =
 export { ULTIMATE_COMPANY_PRODUCT_CATEGORY_LEAVES };
 
 /** Resolve immediate children for the PolyForm hierarchical category picker. */
-export async function getProductCategoriesByParentId(
+export function getProductCategoriesByParentId(
   parentId: number | null,
 ): Promise<ProductCategoryOption[]> {
-  return [...(taxonomy.childrenByParent.get(parentId) ?? [])];
+  return Promise.resolve([...(taxonomy.childrenByParent.get(parentId) ?? [])]);
 }
 
 /** Look up a local category by id, useful for editing and displaying saved paths. */

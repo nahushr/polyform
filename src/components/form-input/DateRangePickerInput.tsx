@@ -21,7 +21,11 @@ export interface DateRangePickerInputProps {
 }
 
 const atMidnight = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const sameDay = (a: Date | null, b: Date): boolean => Boolean(a && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate());
+const sameDay = (a: Date | null, b: Date): boolean => Boolean(
+  a?.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate(),
+);
 const addMonths = (date: Date, count: number): Date => new Date(date.getFullYear(), date.getMonth() + count, 1);
 const formatInput = (start: Date | null, end: Date | null, pattern: string): string => {
   if (!start) return "";
@@ -62,7 +66,11 @@ const DateRangePickerInput = ({
   }, [month]);
   const open = Boolean(anchorEl);
   const dateLabel = formatInput(start, end, format);
-  const summary = start ? `${formatDatePattern(start, format)}${end ? ` – ${formatDatePattern(end, format)}` : " – …"}` : "No dates selected";
+  let summary = "No dates selected";
+  if (start) {
+    summary = formatDatePattern(start, format);
+    summary += end ? ` – ${formatDatePattern(end, format)}` : " – …";
+  }
 
   const openPicker = (event: MouseEvent<HTMLDivElement>): void => {
     if (disabled) return;

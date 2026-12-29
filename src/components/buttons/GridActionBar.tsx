@@ -13,7 +13,7 @@ export function GridActionBar({
   children,
   className,
   surface = "default",
-}: GridActionBarProps) {
+}: Readonly<GridActionBarProps>) {
   const surfaceClass = surface === "dark" ? styles.darkActionBar : "";
   return (
     <div className={`${styles.actionBar} ${surfaceClass} ${className ?? ""}`.trim()}>

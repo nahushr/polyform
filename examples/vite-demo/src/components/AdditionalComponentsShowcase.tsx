@@ -125,10 +125,10 @@ const categoryTree: DemoCategory[] = [
   },
 ];
 
-const fetchDemoCategories = async (
+const fetchDemoCategories = (
   parentId: number | null,
 ): Promise<DemoCategory[]> =>
-  categoryTree.filter((category) => category.parentId === parentId);
+  Promise.resolve(categoryTree.filter((category) => category.parentId === parentId));
 
 const makePreviewImage = (title: string, color: string): string =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
@@ -291,11 +291,12 @@ export function AdditionalComponentsShowcase(): JSX.Element {
     setLocationStock(quantities);
   };
 
-  const handleCommentSubmit = async (
+  const handleCommentSubmit = (
     payload: ThreadCraftSubmitPayload,
   ): Promise<void> => {
     setLastComment(payload.text || "An attachment was submitted.");
     setCommentRating(0);
+    return Promise.resolve();
   };
 
   return (

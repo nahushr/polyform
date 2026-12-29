@@ -62,14 +62,14 @@ export const NumberStepperInput = forwardRef<HTMLDivElement, NumberStepperInputP
     const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
       const raw = e.target.value;
       setDraft(raw);
-      const parsed = parseInt(raw, 10);
+      const parsed = Number.parseInt(raw, 10);
       if (!Number.isNaN(parsed)) {
         onChange(clamp(parsed));
       }
     };
 
     const handleBlur = (): void => {
-      const parsed = parseInt(draft, 10);
+      const parsed = Number.parseInt(draft, 10);
       const safe = Number.isNaN(parsed) ? (min ?? 1) : clamp(parsed);
       setDraft(String(safe));
       onChange(safe);
@@ -87,10 +87,15 @@ export const NumberStepperInput = forwardRef<HTMLDivElement, NumberStepperInputP
 
     const isMinReached = min != null && value <= min;
     const isMaxReached = max != null && value >= max;
+    const controlClassName = [
+      styles["stepper-control"],
+      styles["stepper-control--" + size],
+      disabled ? styles["is-disabled"] : "",
+    ].filter(Boolean).join(" ");
 
     return (
       <div ref={ref} className={`${styles["stepper-root"]} ${className ?? ""}`.trim()}>
-        <div className={`${styles["stepper-control"]} ${styles[`stepper-control--${size}`]} ${disabled ? styles["is-disabled"] : ""}`}>
+        <div className={controlClassName}>
           <button
             type="button"
             className={styles["stepper-btn"]}

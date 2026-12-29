@@ -157,10 +157,11 @@ const EmojiPicker = ({
           : `${activeGroupData.name} · ${filteredEmojis.length}`}
       </div>
 
-      <div
-        role="group"
+      <fieldset
         aria-label={query.trim() ? "Emoji search results" : activeGroupData.name}
         style={{
+          border: 0,
+          margin: 0,
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(38px, 1fr))",
           gap: 4,
@@ -201,7 +202,7 @@ const EmojiPicker = ({
             No emojis found.
           </div>
         )}
-      </div>
+      </fieldset>
     </div>
   );
 };

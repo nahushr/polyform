@@ -1,5 +1,5 @@
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import AddressFormController, { type AddressFormData } from "../form/AddressFormController";
@@ -165,11 +165,11 @@ function BillingAddressFields({
   value,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value?: CreditCardBillingAddress;
   disabled: boolean;
   onChange: (address: CreditCardBillingAddress) => void;
-}): JSX.Element {
+}>): JSX.Element {
   const addressDefaults = useMemo(() => toAddressFormData(value), [value]);
   const { control, reset, setValue } = useForm<BillingAddressFormValues>({
     defaultValues: { address: addressDefaults },
@@ -230,8 +230,21 @@ const CreditCardPaymentForm = ({
   disabled = false,
   className,
 }: Readonly<CreditCardPaymentFormProps>): JSX.Element => {
+  const inputIdPrefix = useId();
+  const fieldIds = {
+    cardholder: `${inputIdPrefix}-cardholder`,
+    cardNumber: `${inputIdPrefix}-card-number`,
+    expiration: `${inputIdPrefix}-expiration`,
+    cvc: `${inputIdPrefix}-cvc`,
+    firstName: `${inputIdPrefix}-first-name`,
+    lastName: `${inputIdPrefix}-last-name`,
+  };
   const brand = detectBrand(value.cardNumber);
   const brandLabel = CARD_BRAND_LABELS[brand];
+  const brandMarkClassName = [
+    styles.cardBrandMark,
+    styles["cardBrandMark" + brand[0].toUpperCase() + brand.slice(1)],
+  ].join(" ");
   const update = (patch: Partial<CreditCardPaymentFormValue>): void => {
     onChange({ ...value, ...patch });
   };
@@ -277,9 +290,9 @@ const CreditCardPaymentForm = ({
           <div className={styles.cardPreviewHeader}>
             <span className={styles.cardChip} aria-hidden="true" />
             {brand === "mastercard" ? (
-              <span className={styles.mastercardMark} role="img" aria-label="Mastercard" />
+              <span className={styles.mastercardMark} aria-hidden="true" />
             ) : (
-              <span className={`${styles.cardBrandMark} ${styles[`cardBrandMark${brand[0].toUpperCase()}${brand.slice(1)}`]}`}>
+              <span className={brandMarkClassName}>
                 {brandLabel}
               </span>
             )}
@@ -311,10 +324,11 @@ const CreditCardPaymentForm = ({
       {/* Form fields */}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <label style={fieldLabelStyle}>
+          <label htmlFor={fieldIds.cardholder} style={fieldLabelStyle}>
             Name on card <span style={{ color: "#dc2626" }}>*</span>
           </label>
           <input
+            id={fieldIds.cardholder}
             type="text"
             disabled={disabled}
             value={value.cardholderName}
@@ -325,10 +339,11 @@ const CreditCardPaymentForm = ({
         </div>
 
         <div>
-          <label style={fieldLabelStyle}>
+          <label htmlFor={fieldIds.cardNumber} style={fieldLabelStyle}>
             Card number <span style={{ color: "#dc2626" }}>*</span>
           </label>
           <input
+            id={fieldIds.cardNumber}
             type="text"
             disabled={disabled}
             inputMode="numeric"
@@ -346,10 +361,11 @@ const CreditCardPaymentForm = ({
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
           <div>
-            <label style={fieldLabelStyle}>
+            <label htmlFor={fieldIds.expiration} style={fieldLabelStyle}>
               Expiration (MM/YY) <span style={{ color: "#dc2626" }}>*</span>
             </label>
             <input
+              id={fieldIds.expiration}
               type="text"
               disabled={disabled}
               value={value.expiration}
@@ -359,10 +375,11 @@ const CreditCardPaymentForm = ({
             />
           </div>
           <div>
-            <label style={fieldLabelStyle}>
+            <label htmlFor={fieldIds.cvc} style={fieldLabelStyle}>
               Security code (CVC) <span style={{ color: "#dc2626" }}>*</span>
             </label>
             <input
+              id={fieldIds.cvc}
               type="text"
               disabled={disabled}
               inputMode="numeric"
@@ -383,10 +400,11 @@ const CreditCardPaymentForm = ({
             {showBillingName && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
                 <div>
-                  <label style={fieldLabelStyle}>
+                  <label htmlFor={fieldIds.firstName} style={fieldLabelStyle}>
                     First name <span style={{ color: "#dc2626" }}>*</span>
                   </label>
                   <input
+                    id={fieldIds.firstName}
                     type="text"
                     disabled={disabled}
                     value={value.firstName ?? ""}
@@ -396,10 +414,11 @@ const CreditCardPaymentForm = ({
                   />
                 </div>
                 <div>
-                  <label style={fieldLabelStyle}>
+                  <label htmlFor={fieldIds.lastName} style={fieldLabelStyle}>
                     Last name <span style={{ color: "#dc2626" }}>*</span>
                   </label>
                   <input
+                    id={fieldIds.lastName}
                     type="text"
                     disabled={disabled}
                     value={value.lastName ?? ""}

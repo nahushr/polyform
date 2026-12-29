@@ -20,7 +20,7 @@ export function GridActionButton({
   startIcon,
   children,
   ...buttonProps
-}: GridActionButtonProps) {
+}: Readonly<GridActionButtonProps>) {
   const appearanceClasses: Record<GridActionAppearance, string> = {
     primary: styles.primaryAction,
     secondary: styles.secondaryAction,

@@ -44,6 +44,44 @@ const isFilterGroup = (rule: PolyFormFilterRule | PolyFormFilterGroup): rule is 
 
 const needsValue = (operator: string): boolean => operator !== "isEmpty" && operator !== "isNotEmpty";
 
+function safeValueText(value: unknown): string {
+  if (value == null) return "";
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
+    return String(value);
+  }
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(safeValueText).join(", ");
+  try {
+    return JSON.stringify(value) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function getQualifiedAlias(expression: string): string | undefined {
+  const separator = expression.indexOf(".");
+  if (separator <= 0) return undefined;
+  const alias = expression.slice(0, separator);
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(alias) ? alias : undefined;
+}
+
+function withoutOrderDirection(expression: string): string {
+  let result = expression.trimEnd();
+  const upper = result.toUpperCase();
+  for (const nullsSuffix of [" NULLS FIRST", " NULLS LAST"]) {
+    if (upper.endsWith(nullsSuffix)) {
+      result = result.slice(0, -nullsSuffix.length).trimEnd();
+      break;
+    }
+  }
+  const direction = result.toUpperCase();
+  if (direction.endsWith(" ASC") || direction.endsWith(" DESC")) {
+    const separator = result.lastIndexOf(" ");
+    result = result.slice(0, separator).trimEnd();
+  }
+  return result;
+}
+
 function toSqlLiteral(value: unknown, type?: PolyFormFilterDataType): string {
   if (value == null) return "NULL";
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
@@ -53,11 +91,19 @@ function toSqlLiteral(value: unknown, type?: PolyFormFilterDataType): string {
     return Number.isFinite(numericValue) ? String(numericValue) : "NULL";
   }
 
-  const textValue = value instanceof Date
-    ? type === "date"
-      ? value.toISOString().slice(0, 10)
-      : value.toISOString()
-    : String(value);
+  const textValue = (() => {
+    if (value instanceof Date) {
+        if (type === "date") {
+            return value.toISOString().slice(0, 10);
+        }
+        else {
+            return value.toISOString();
+        }
+    }
+    else {
+        return safeValueText(value);
+    }
+})();
   const escapedText = `'${textValue.replace(/'/g, "''")}'`;
   if (type === "date") return `DATE ${escapedText}`;
   if (type === "dateTime") return `TIMESTAMP ${escapedText}`;
@@ -98,9 +144,10 @@ function buildRuleSql(
   if (rule.operator === "isNotEmpty") {
     return `( ${column.expression} IS NOT NULL AND NULLIF(TRIM(${column.expression}::text), '') IS NOT NULL )`;
   }
-  if (rule.operator === "contains") return `${column.expression} ILIKE ${toSqlLiteral(`%${String(value)}%`)}`;
-  if (rule.operator === "startsWith") return `${column.expression} ILIKE ${toSqlLiteral(`${String(value)}%`)}`;
-  if (rule.operator === "endsWith") return `${column.expression} ILIKE ${toSqlLiteral(`%${String(value)}`)}`;
+  const valueText = safeValueText(value);
+  if (rule.operator === "contains") return `${column.expression} ILIKE ${toSqlLiteral("%" + valueText + "%")}`;
+  if (rule.operator === "startsWith") return `${column.expression} ILIKE ${toSqlLiteral(valueText + "%")}`;
+  if (rule.operator === "endsWith") return `${column.expression} ILIKE ${toSqlLiteral("%" + valueText)}`;
 
   if (["isAnyOf", "isOneOf", "isNotOneOf"].includes(rule.operator)) {
     const values = Array.isArray(value) ? value : [value];
@@ -111,7 +158,10 @@ function buildRuleSql(
   if (rule.operator === "containsOneOf") {
     const values = Array.isArray(value) ? value : [value];
     if (values.length === 0) return "FALSE";
-    return `(${values.map((entry) => `${column.expression} ILIKE ${toSqlLiteral(`%${String(entry)}%`)}`).join(" OR ")})`;
+    const expressions = values.map((entry) =>
+      column.expression + " ILIKE " + toSqlLiteral("%" + safeValueText(entry) + "%"),
+    );
+    return `(${expressions.join(" OR ")})`;
   }
 
   const sqlOperator = operators[rule.operator];
@@ -133,7 +183,8 @@ function buildGroupSql(
     return expression;
   }).filter(Boolean);
 
-  return rules.length > 0 ? `(${rules.join(` ${group.combinator.toUpperCase()} `)})` : "";
+  if (rules.length === 0) return "";
+  return "(" + rules.join(" " + group.combinator.toUpperCase() + " ") + ")";
 }
 
 function getJoinAliases(
@@ -186,7 +237,7 @@ export function buildFilterSql(
   selectedColumns.forEach((column) => usedAliases.add(column.tableAlias));
 
   for (const expression of options.orderBy ?? []) {
-    const alias = /^([A-Za-z_][A-Za-z0-9_]*)\./.exec(expression)?.[1];
+    const alias = getQualifiedAlias(expression);
     if (alias) usedAliases.add(alias);
   }
 
@@ -196,10 +247,10 @@ export function buildFilterSql(
     : [`${options.from.alias}.*`];
   const joins = (options.joins ?? []).filter((join) => joinAliases.has(join.alias));
   const orderBy = (options.orderBy ?? []).filter((expression) => {
-    const alias = /^([A-Za-z_][A-Za-z0-9_]*)\./.exec(expression)?.[1];
+    const alias = getQualifiedAlias(expression);
     if (alias && alias !== options.from.alias && !joinAliases.has(alias)) return false;
     if (options.distinct === false || selectExpressions.includes(`${options.from.alias}.*`)) return true;
-    const orderExpression = expression.replace(/\s+(?:ASC|DESC)(?:\s+NULLS\s+(?:FIRST|LAST))?\s*$/i, "");
+    const orderExpression = withoutOrderDirection(expression);
     return selectExpressions.includes(orderExpression);
   });
 

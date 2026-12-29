@@ -38,7 +38,19 @@ const LogoButtonGrid = ({
     className={className}
     style={{
       display: "grid",
-      gridTemplateColumns: `repeat(auto-fill, minmax(${columns === 2 ? 260 : columns === 4 ? 190 : 220}px, 1fr))`,
+      gridTemplateColumns: `repeat(auto-fill, minmax(${(() => {
+    if (columns === 2) {
+        return 260;
+    }
+    else {
+        if (columns === 4) {
+            return 190;
+        }
+        else {
+            return 220;
+        }
+    }
+})()}px, 1fr))`,
       gap: 10,
       width: "100%",
     }}

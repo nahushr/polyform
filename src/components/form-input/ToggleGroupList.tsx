@@ -23,10 +23,11 @@ const ToggleGroupList = ({
   disabled = false,
   className,
 }: Readonly<ToggleGroupListProps>): JSX.Element => (
-  <div
+  <fieldset
     className={[styles.root, className].filter(Boolean).join(" ")}
-    role="group"
+    aria-label="Toggle options"
   >
+    <legend className={styles.visuallyHidden}>Toggle options</legend>
     {items.map((item) => (
       <ToggleSwitch
         key={item.id}
@@ -36,7 +37,7 @@ const ToggleGroupList = ({
         onChange={(checked) => onChange({ ...values, [item.id]: checked })}
       />
     ))}
-  </div>
+  </fieldset>
 );
 
 export default ToggleGroupList;

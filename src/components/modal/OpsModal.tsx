@@ -171,11 +171,19 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       const { key } = event;
       if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
       event.preventDefault();
-      const nextIndex = key === "Home"
-        ? 0
-        : key === "End"
-          ? tabs.length - 1
-          : (selectedTabIndex + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+      const nextIndex = (() => {
+    if (key === "Home") {
+        return 0;
+    }
+    else {
+        if (key === "End") {
+            return tabs.length - 1;
+        }
+        else {
+            return (selectedTabIndex + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+        }
+    }
+})();
       const nextTab = tabs[nextIndex];
       if (!nextTab) return;
       selectTab(nextTab.id);
@@ -251,16 +259,15 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
         data-open={open ? "true" : "false"}
         data-hide-backdrop={hideBackdrop ? "true" : undefined}
         data-test-id={dataTestId ?? dataTestIdAttribute}
-        onClick={(event) => {
-          if (event.target === event.currentTarget && closeOnBackdropClick && onClose) {
-            onClose(event, "backdropClick");
-          }
-        }}
         onKeyDown={handleKeyDown}
       >
-        <div
+        <button
+          type="button"
           className={joinClasses("ops-modal__backdrop", "MuiBackdrop-root", backdropClassName)}
-          aria-hidden="true"
+          aria-label={closeButtonLabel}
+          tabIndex={-1}
+          disabled={!closeOnBackdropClick || !onClose}
+          onClick={(event) => onClose?.(event, "backdropClick")}
         />
         <div
           {...PaperProps}
@@ -341,21 +348,18 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
               })}
             </div>
           )}
-          {wrapContent || classNames.content != null || (tabs != null && tabs.length > 0) ? (
-            <OpsModalContent className={classNames.content}>
-              {selectedTab ? (
-                <div
-                  className={joinClasses("ops-modal__tab-panel", classNames.tabPanel)}
-                  id={panelId}
-                  role="tabpanel"
-                  aria-labelledby={`${tabsId}-tab-${selectedTabIndex}`}
-                  tabIndex={0}
-                >
+          {(() => {
+    if (wrapContent || classNames.content != null || (tabs != null && tabs.length > 0)) {
+        return (<OpsModalContent className={classNames.content}>
+              {selectedTab ? (<div className={joinClasses("ops-modal__tab-panel", classNames.tabPanel)} id={panelId} role="tabpanel" aria-labelledby={`${tabsId}-tab-${selectedTabIndex}`} tabIndex={0}>
                   {children}
-                </div>
-              ) : children}
-            </OpsModalContent>
-          ) : children}
+                </div>) : children}
+            </OpsModalContent>);
+    }
+    else {
+        return children;
+    }
+})()}
           {actions != null && (
             <OpsModalActions className={classNames.actions}>{actions}</OpsModalActions>
           )}

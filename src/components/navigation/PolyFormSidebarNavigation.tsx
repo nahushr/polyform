@@ -16,7 +16,7 @@ const themeVars = (theme?: NavigationTheme): CSSProperties => ({
   ...(theme?.surfaceColor ? { "--nav-surface": theme.surfaceColor } : {}),
 } as CSSProperties);
 
-function NavigationGlyph({ name }: { name: string }): JSX.Element {
+function NavigationGlyph({ name }: Readonly<{ name: string }>): JSX.Element {
   const common = {
     width: 18,
     height: 18,
@@ -82,7 +82,7 @@ function NavigationGlyph({ name }: { name: string }): JSX.Element {
   }
 }
 
-function EntryIcon({ entry }: { entry: NavigationEntry }): JSX.Element {
+function EntryIcon({ entry }: Readonly<{ entry: NavigationEntry }>): JSX.Element {
   if (entry.customIcon) return <span className={styles.entryIcon}>{entry.customIcon}</span>;
   return <span className={styles.entryIcon}><NavigationGlyph name={entry.icon ?? entry.label} /></span>;
 }
@@ -92,12 +92,12 @@ function EntryButton({
   active,
   collapsed,
   onNavigate,
-}: {
+}: Readonly<{
   entry: NavigationEntry;
   active: boolean;
   collapsed?: boolean;
   onNavigate?: (entry: NavigationEntry) => void;
-}): JSX.Element {
+}>): JSX.Element {
   return (
     <button
       type="button"

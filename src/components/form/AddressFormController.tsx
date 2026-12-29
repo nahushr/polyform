@@ -375,11 +375,19 @@ const AddressFormController = <TFieldValues extends FieldValues>({
         },
         options: cityOptions,
         sortOptions: true,
-        placeholder: !isCountrySelected
-          ? "Select country first"
-          : !stateValue
-            ? "Select state first"
-            : "Select city",
+        placeholder: (() => {
+    if (!isCountrySelected) {
+        return "Select country first";
+    }
+    else {
+        if (!stateValue) {
+            return "Select state first";
+        }
+        else {
+            return "Select city";
+        }
+    }
+})(),
       },
       {
         name: toAddressPath(name, "postalCode"),

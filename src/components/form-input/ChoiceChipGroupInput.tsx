@@ -53,19 +53,51 @@ const ChoiceChipGroupInput = ({
         const colorStyle = {
           "--choice-chip-background":
             option.backgroundColor ??
-            (color ? (selected ? color : `${color}14`) : "var(--app-input, #f1f3f6)"),
+            ((() => {
+    if (color) {
+        if (selected) {
+            return color;
+        }
+        else {
+            return `${color}14`;
+        }
+    }
+    else {
+        return "var(--app-input, #f1f3f6)";
+    }
+})()),
           "--choice-chip-foreground":
             option.textColor ??
-            (color ? (selected ? "#ffffff" : color) : "var(--app-text, #334155)"),
+            ((() => {
+    if (color) {
+        if (selected) {
+            return "#ffffff";
+        }
+        else {
+            return color;
+        }
+    }
+    else {
+        return "var(--app-text, #334155)";
+    }
+})()),
           "--choice-chip-swatch":
             option.swatchColor ??
             (selected && color ? "#ffffff" : color ?? option.textColor ?? "var(--app-text-muted, #64748b)"),
-          ...(selected && color
-            ? { backgroundColor: option.backgroundColor ?? color, color: option.textColor ?? "#ffffff", borderColor: option.swatchColor ?? color }
-            : color
-              ? { backgroundColor: option.backgroundColor ?? `${color}14`, color: option.textColor ?? color, borderColor: option.swatchColor ? `${option.swatchColor}55` : `${color}45` }
-              : {}),
-        } as CSSProperties;
+          ...((() => {
+    if (selected && color) {
+        return { backgroundColor: option.backgroundColor ?? color, color: option.textColor ?? "#ffffff", borderColor: option.swatchColor ?? color };
+    }
+    else {
+        if (color) {
+            return { backgroundColor: option.backgroundColor ?? `${color}14`, color: option.textColor ?? color, borderColor: option.swatchColor ? `${option.swatchColor}55` : `${color}45` };
+        }
+        else {
+            return {};
+        }
+    }
+})()),
+        } as unknown as CSSProperties;
 
         return (
           <AppBox

@@ -141,7 +141,9 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
 
   return (
     <div
-      role="alert"
+      role={isCloseOnClick ? "button" : "alert"}
+      tabIndex={isCloseOnClick ? 0 : undefined}
+      aria-live="polite"
       data-test-id={opts.dataTestId || `toast-item-${id}`}
       data-toast-type={type}
       className={`ops-toast-item tw-pointer-events-auto tw-relative tw-overflow-hidden tw-rounded-xl tw-shadow-xl tw-border tw-transition-all tw-duration-300 pointer-events-auto relative overflow-hidden rounded-xl shadow-xl border transition-all duration-300 ${currentTypeClass} ${opts.className ?? ""}`}
@@ -159,7 +161,12 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         pointerEvents: "auto",
         transition: "opacity 180ms ease, transform 180ms ease",
       }}
-      onClick={handleClick}
+      onClick={isCloseOnClick ? handleClick : undefined}
+      onKeyDown={(event) => {
+        if (!isCloseOnClick || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        handleClick();
+      }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

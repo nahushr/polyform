@@ -85,11 +85,19 @@ export function PolyFormNavigationBar({
     if (items.length === 0) return;
     event.preventDefault();
     const index = items.indexOf(document.activeElement as HTMLButtonElement);
-    const next = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? items.length - 1
-        : (index + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
+    const next = (() => {
+    if (event.key === "Home") {
+        return 0;
+    }
+    else {
+        if (event.key === "End") {
+            return items.length - 1;
+        }
+        else {
+            return (index + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
+        }
+    }
+})();
     items[next]?.focus();
   };
 
@@ -161,6 +169,7 @@ export function PolyFormNavigationBar({
               ref={menuRef}
               className={styles.topMenu}
               role="menu"
+              tabIndex={-1}
               aria-label={accountLabel}
               onKeyDown={handleMenuKeys}
             >

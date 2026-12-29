@@ -34,54 +34,83 @@ export interface PolyFormShowcaseShellProps {
   version?: string;
 }
 
-const TSX_TOKEN_RE =
-  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|<\/?[A-Z][A-Za-z0-9.]*|<\/?[a-z][a-z0-9-]*|\b(?:import|export|from|const|let|var|function|return|type|interface|as|new|async|await|true|false|null|undefined|default)\b|\b\d+(?:\.\d+)?\b|[a-zA-Z_$][a-zA-Z0-9_$]*(?=\s*=))/g;
-
 const KEYWORDS = new Set([
   "import", "export", "from", "const", "let", "var", "function", "return",
   "type", "interface", "as", "new", "async", "await", "true", "false",
   "null", "undefined", "default",
 ]);
 
+const isIdentifierStart = (character: string): boolean =>
+  /[A-Za-z_$]/.test(character);
+const isIdentifierPart = (character: string): boolean =>
+  /[A-Za-z0-9_$]/.test(character);
+const isDigit = (character: string): boolean => character >= "0" && character <= "9";
+
 function renderHighlightedTsx(code: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  let lastIndex = 0;
+  let plainStart = 0;
+  let index = 0;
   let key = 0;
-
-  for (const match of code.matchAll(TSX_TOKEN_RE)) {
-    const token = match[0];
-    const index = match.index ?? 0;
-    if (index > lastIndex) {
-      nodes.push(code.slice(lastIndex, index));
-    }
-
+  while (index < code.length) {
+    const current = code[index] ?? "";
+    let end = index;
     let cls = "";
-    if (token.startsWith("//") || token.startsWith("/*")) {
+    if (code.startsWith("//", index)) {
+      end = code.indexOf("\n", index);
+      if (end < 0) end = code.length;
       cls = "pf-tok-comment";
-    } else if (token.startsWith('"') || token.startsWith("'") || token.startsWith("`")) {
+    } else if (code.startsWith("/*", index)) {
+      const close = code.indexOf("*/", index + 2);
+      end = close < 0 ? code.length : close + 2;
+      cls = "pf-tok-comment";
+    } else if (current === "\"" || current === "'" || current === "`") {
+      const quote = current;
+      end = index + 1;
+      while (end < code.length) {
+        if (code[end] === "\\") {
+          end += 2;
+          continue;
+        }
+        if (code[end] === quote) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
       cls = "pf-tok-str";
-    } else if (token.startsWith("<")) {
-      const name = token.replace(/^<\/?/, "");
+    } else if (current === "<" && (code[index + 1] === "/" || isIdentifierStart(code[index + 1] ?? ""))) {
+      end = index + (code[index + 1] === "/" ? 2 : 1);
+      const nameStart = end;
+      while (end < code.length && /[A-Za-z0-9_.-]/.test(code[end] ?? "")) end += 1;
+      const name = code.slice(nameStart, end);
       cls = /^[A-Z]/.test(name) ? "pf-tok-comp" : "pf-tok-tag";
-    } else if (KEYWORDS.has(token)) {
-      cls = "pf-tok-kw";
-    } else if (/^\d/.test(token)) {
+    } else if (isDigit(current)) {
+      end = index + 1;
+      while (end < code.length && (isDigit(code[end] ?? "") || code[end] === ".")) end += 1;
       cls = "pf-tok-num";
-    } else {
-      cls = "pf-tok-prop";
+    } else if (isIdentifierStart(current)) {
+      end = index + 1;
+      while (end < code.length && isIdentifierPart(code[end] ?? "")) end += 1;
+      const token = code.slice(index, end);
+      if (KEYWORDS.has(token)) {
+        cls = "pf-tok-kw";
+      } else {
+        let next = end;
+        while (next < code.length && /\s/.test(code[next] ?? "")) next += 1;
+        if (code[next] === "=") cls = "pf-tok-prop";
+      }
     }
 
-    nodes.push(
-      <span key={key++} className={cls}>
-        {token}
-      </span>,
-    );
-    lastIndex = index + token.length;
+    if (!cls || end <= index) {
+      index += 1;
+      continue;
+    }
+    if (index > plainStart) nodes.push(code.slice(plainStart, index));
+    nodes.push(<span key={key++} className={cls}>{code.slice(index, end)}</span>);
+    index = end;
+    plainStart = end;
   }
-
-  if (lastIndex < code.length) {
-    nodes.push(code.slice(lastIndex));
-  }
+  if (plainStart < code.length) nodes.push(code.slice(plainStart));
   return nodes;
 }
 
@@ -137,22 +166,25 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
       </header>
 
       <div className="pf-card-body">
-        {tab === "code" && item.code ? (
-          <div className="pf-code-wrap">
+        {(() => {
+    if (tab === "code" && item.code) {
+        return (<div className="pf-code-wrap">
             <div className="pf-code-toolbar">
               <span>TSX · @simplishelf/polyform</span>
               <button type="button" className="pf-copy-btn" onClick={() => void handleCopy()}>
-                {copied ? <CheckRoundedIcon sx={{ fontSize: 14 }} /> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }} />}
+                {copied ? <CheckRoundedIcon sx={{ fontSize: 14 }}/> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }}/>}
                 {copied ? "Copied" : "Copy code"}
               </button>
             </div>
             <pre className="pf-code-pre">
               <code>{renderHighlightedTsx(item.code)}</code>
             </pre>
-          </div>
-        ) : (
-          item.render()
-        )}
+          </div>);
+    }
+    else {
+        return (item.render());
+    }
+})()}
       </div>
     </article>
   );
@@ -339,9 +371,14 @@ export function PolyFormShowcaseShell({
                 {query ? `Search results for "${searchQuery.trim()}"` : activeSection?.label}
               </h1>
               <p className="pf-section-desc">
-                {query
-                  ? `Showing ${visibleItems.length} matching component${visibleItems.length === 1 ? "" : "s"} across all sections.`
-                  : activeSection?.description}
+                {(() => {
+    if (query) {
+        return `Showing ${visibleItems.length} matching component${visibleItems.length === 1 ? "" : "s"} across all sections.`;
+    }
+    else {
+        return activeSection?.description;
+    }
+})()}
               </p>
             </div>
           </div>

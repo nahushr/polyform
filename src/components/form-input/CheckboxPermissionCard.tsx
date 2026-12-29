@@ -37,27 +37,27 @@ const CheckboxPermissionCard = ({
   };
 
   return (
-    <AppFormGroup
-      className={[styles.root, className].filter(Boolean).join(" ")}
-      role="group"
-    >
-      {items.map((item) => (
-        <AppFormControlLabel
-          key={item.id}
-          className={styles.option}
-          label={item.label}
-          disabled={disabled || item.disabled}
-          control={
-            <AppCheckbox
-              checked={selected.has(item.id)}
-              disabled={disabled || item.disabled}
-              color="success"
-              onChange={(event) => toggle(item.id, event.target.checked)}
-            />
-          }
-        />
-      ))}
-    </AppFormGroup>
+    <fieldset className={[styles.root, className].filter(Boolean).join(" ")}>
+      <legend className={styles.visuallyHidden}>Permissions</legend>
+      <AppFormGroup>
+        {items.map((item) => (
+          <AppFormControlLabel
+            key={item.id}
+            className={styles.option}
+            label={item.label}
+            disabled={disabled || item.disabled}
+            control={
+              <AppCheckbox
+                checked={selected.has(item.id)}
+                disabled={disabled || item.disabled}
+                color="success"
+                onChange={(event) => toggle(item.id, event.target.checked)}
+              />
+            }
+          />
+        ))}
+      </AppFormGroup>
+    </fieldset>
   );
 };
 

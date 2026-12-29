@@ -39,11 +39,19 @@ export function HorizontalTabsNavigation({
     }, []);
     if (enabledIndexes.length === 0) return;
     const currentPosition = enabledIndexes.indexOf(currentIndex);
-    const nextIndex = event.key === "Home"
-      ? enabledIndexes[0]
-      : event.key === "End"
-        ? enabledIndexes[enabledIndexes.length - 1]
-        : enabledIndexes[(Math.max(currentPosition, 0) + (event.key === "ArrowRight" ? 1 : enabledIndexes.length - 1)) % enabledIndexes.length];
+    const nextIndex = (() => {
+    if (event.key === "Home") {
+        return enabledIndexes[0];
+    }
+    else {
+        if (event.key === "End") {
+            return enabledIndexes[enabledIndexes.length - 1];
+        }
+        else {
+            return enabledIndexes[(Math.max(currentPosition, 0) + (event.key === "ArrowRight" ? 1 : enabledIndexes.length - 1)) % enabledIndexes.length];
+        }
+    }
+})();
     tabRefs.current[nextIndex]?.focus();
     onSelect(tabs[nextIndex].id);
   };

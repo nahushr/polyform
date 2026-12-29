@@ -12,7 +12,9 @@ export interface PolyFormIconEntry {
 const ALL_ICONS = iconsData as PolyFormIconEntry[];
 const ICON_CATEGORIES = [
   "All",
-  ...Array.from(new Set(ALL_ICONS.map((icon) => icon.category))).sort(),
+  ...Array.from(new Set(ALL_ICONS.map((icon) => icon.category))).sort((left, right) =>
+    left.localeCompare(right),
+  ),
 ];
 
 export interface IconPickerProps {
@@ -179,10 +181,11 @@ const IconPicker = ({
         {activeCategory} · {filteredIcons.length} {filteredIcons.length === 1 ? "icon" : "icons"}
       </div>
 
-      <div
-        role="group"
+      <fieldset
         aria-label="Icons"
         style={{
+          border: 0,
+          margin: 0,
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(44px, 1fr))",
           gap: 6,
@@ -226,7 +229,7 @@ const IconPicker = ({
             No icons found.
           </div>
         )}
-      </div>
+      </fieldset>
     </div>
   );
 };

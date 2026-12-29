@@ -195,13 +195,39 @@ const createId = (prefix: string): string => {
 };
 
 function getOperators(column: PolyFormFilterField | undefined, labels: AndOrFilterBuilderLabels): Array<{ value: string; label: string }> {
-  const values = column?.type === "list" ? LIST_OPERATORS
-    : column?.type === "number" ? NUMBER_OPERATORS
-      : column?.type === "boolean" ? ["is"]
-        : column?.type === "date" ? DATE_OPERATORS
-          : column?.type === "dateTime" ? DATE_OPERATORS
-            : column?.type === "time" ? TIME_OPERATORS
-              : TEXT_OPERATORS;
+  const values = (() => {
+    if (column?.type === "list") {
+        return LIST_OPERATORS;
+    }
+    else {
+        if (column?.type === "number") {
+            return NUMBER_OPERATORS;
+        }
+        else {
+            if (column?.type === "boolean") {
+                return ["is"];
+            }
+            else {
+                if (column?.type === "date") {
+                    return DATE_OPERATORS;
+                }
+                else {
+                    if (column?.type === "dateTime") {
+                        return DATE_OPERATORS;
+                    }
+                    else {
+                        if (column?.type === "time") {
+                            return TIME_OPERATORS;
+                        }
+                        else {
+                            return TEXT_OPERATORS;
+                        }
+                    }
+                }
+            }
+        }
+    }
+})();
   return values.map((value) => ({ value, label: labels.operators[value] ?? value }));
 }
 
@@ -212,6 +238,18 @@ function hasValue(value: unknown): boolean {
   if (typeof value === "number" || typeof value === "boolean") return true;
   if (value instanceof Date) return !Number.isNaN(value.getTime());
   return Array.isArray(value) && value.length > 0;
+}
+
+function safeFilterText(value: unknown): string {
+  if (value == null) return "";
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(safeFilterText).join("; ");
+  try {
+    return JSON.stringify(value) ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function localTimeValue(date: Date): string {
@@ -246,7 +284,7 @@ function valueToDraft(value: unknown, type?: PolyFormFilterDataType): unknown {
     return `${value.getUTCFullYear()}-${month}-${day}`;
   }
   if (Array.isArray(value)) return value.join(";");
-  return value == null ? "" : String(value);
+  return safeFilterText(value);
 }
 
 const makeEmptyCondition = (): FilterCondition => ({ id: createId("filter"), field: "", operator: "", value: "" });
@@ -592,11 +630,26 @@ const AndOrFilterBuilderInner = (
               const operatorPath = getPath(index, "operator");
               const valuePath = getPath(index, "value");
               const showValue = needsValue(condition.operator);
-              const valueType = column?.type === "dateTime" ? "datetime-local"
-                : column?.type === "date" || column?.type === "time" ? column.type
-                  : column?.type === "number" ? "number" : "text";
+              const valueType = (() => {
+    if (column?.type === "dateTime") {
+        return "datetime-local";
+    }
+    else {
+        if (column?.type === "date" || column?.type === "time") {
+            return column.type;
+        }
+        else {
+            if (column?.type === "number") {
+                return "number";
+            }
+            else {
+                return "text";
+            }
+        }
+    }
+})();
               const rawValue = condition.value;
-              let displayValue = rawValue == null ? "" : String(rawValue);
+              let displayValue = safeFilterText(rawValue);
               if (column?.type === "time" && rawValue instanceof Date) displayValue = localTimeValue(rawValue);
               if (Array.isArray(rawValue)) displayValue = rawValue.join(";");
 
@@ -653,57 +706,32 @@ const AndOrFilterBuilderInner = (
                         />
                       )}
                     />
-                    {showValue && column?.type === "boolean" ? (
-                      <Controller
-                        control={control}
-                        name={valuePath}
-                        render={({ field }) => (
-                          <SelectInput
-                            {...field}
-                            size="small"
-                            label={labels.value}
-                            options={[
-                              { value: "true", label: labels.booleanValues.true },
-                              { value: "false", label: labels.booleanValues.false },
-                            ]}
-                            placeholder={labels.chooseValue}
-                            disabled={!condition.field || !condition.operator}
-                            value={field.value ?? ""}
-                          />
-                        )}
-                      />
-                    ) : showValue ? (
-                      <Controller
-                        control={control}
-                        name={valuePath}
-                        render={({ field }) => (
-                          <TextFieldInput
-                            {...field}
-                            fullWidth
-                            size="small"
-                            label={labels.value}
-                            type={valueType}
-                            formatNumber={false}
-                            placeholder={MULTI_VALUE_OPERATORS.has(condition.operator) ? labels.separateValuesPlaceholder : labels.enterValue}
-                            disabled={!condition.field || !condition.operator}
-                            value={displayValue}
-                            inputProps={column?.type === "number" ? { step: "any" } : undefined}
-                            onChange={(event) => {
-                              const nextValue = event.target.value;
-                              if (column?.type === "time") {
-                                const [hours, minutes, seconds = "0"] = nextValue.split(":");
-                                const date = nextValue ? new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds)) : null;
-                                field.onChange(date && !Number.isNaN(date.getTime()) ? date : null);
-                              } else {
-                                field.onChange(nextValue);
-                              }
-                            }}
-                          />
-                        )}
-                      />
-                    ) : (
-                      <div className={styles.noValue}>{labels.noValueRequired}</div>
-                    )}
+                    {(() => {
+    if (showValue && column?.type === "boolean") {
+        return (<Controller control={control} name={valuePath} render={({ field }) => (<SelectInput {...field} size="small" label={labels.value} options={[
+                    { value: "true", label: labels.booleanValues.true },
+                    { value: "false", label: labels.booleanValues.false },
+                ]} placeholder={labels.chooseValue} disabled={!condition.field || !condition.operator} value={field.value ?? ""}/>)}/>);
+    }
+    else {
+        if (showValue) {
+            return (<Controller control={control} name={valuePath} render={({ field }) => (<TextFieldInput {...field} fullWidth size="small" label={labels.value} type={valueType} formatNumber={false} placeholder={MULTI_VALUE_OPERATORS.has(condition.operator) ? labels.separateValuesPlaceholder : labels.enterValue} disabled={!condition.field || !condition.operator} value={displayValue} inputProps={column?.type === "number" ? { step: "any" } : undefined} onChange={(event) => {
+                        const nextValue = event.target.value;
+                        if (column?.type === "time") {
+                            const [hours, minutes, seconds = "0"] = nextValue.split(":");
+                            const date = nextValue ? new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds)) : null;
+                            field.onChange(date && !Number.isNaN(date.getTime()) ? date : null);
+                        }
+                        else {
+                            field.onChange(nextValue);
+                        }
+                    }}/>)}/>);
+        }
+        else {
+            return (<div className={styles.noValue}>{labels.noValueRequired}</div>);
+        }
+    }
+})()}
                   </div>
                 </div>
               );
@@ -729,32 +757,50 @@ const AndOrFilterBuilderInner = (
           {group.combinator.toUpperCase()}
         </span>
       </header>
-      {group.rules.length > 0 ? (
-        <div className={styles.previewRules}>
+      {(() => {
+    if (group.rules.length > 0) {
+        return (<div className={styles.previewRules}>
           {group.rules.map((rule, index) => {
-            const key = String(rule.id ?? `${depth}-${index}`);
-            if (isQueryGroup(rule)) return <div key={key}>{renderLivePreviewGroup(rule, depth + 1)}</div>;
-            const column = filterableColumns.find((item) => item.field === rule.field);
-            const needsRuleValue = needsValue(rule.operator);
-            const displayValue = Array.isArray(rule.value)
-              ? rule.value.join(", ")
-              : typeof rule.value === "boolean"
-                ? rule.value ? "True" : "False"
-                : rule.value == null || rule.value === ""
-                  ? "—"
-                  : String(rule.value);
-            return (
-              <div className={styles.previewCondition} key={key}>
+                const key = String(rule.id ?? `${depth}-${index}`);
+                if (isQueryGroup(rule))
+                    return <div key={key}>{renderLivePreviewGroup(rule, depth + 1)}</div>;
+                const column = filterableColumns.find((item) => item.field === rule.field);
+                const needsRuleValue = needsValue(rule.operator);
+                const displayValue = (() => {
+                    if (Array.isArray(rule.value)) {
+                        return rule.value.join(", ");
+                    }
+                    else {
+                        if (typeof rule.value === "boolean") {
+                            if (rule.value) {
+                                return "True";
+                            }
+                            else {
+                                return "False";
+                            }
+                        }
+                        else {
+                            if (rule.value == null || rule.value === "") {
+                                return "—";
+                            }
+                            else {
+                                return safeFilterText(rule.value);
+                            }
+                        }
+                    }
+                })();
+                return (<div className={styles.previewCondition} key={key}>
                 <strong>{column?.headerName ?? rule.field}</strong>
                 <span>{labels.operators[rule.operator] ?? rule.operator}</span>
                 <b>{needsRuleValue ? displayValue : labels.noValueRequired}</b>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className={styles.previewEmpty}>Complete a condition to see it in this preview.</div>
-      )}
+              </div>);
+            })}
+        </div>);
+    }
+    else {
+        return (<div className={styles.previewEmpty}>Complete a condition to see it in this preview.</div>);
+    }
+})()}
     </div>
   );
 

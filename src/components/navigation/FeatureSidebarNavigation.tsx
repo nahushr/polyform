@@ -45,12 +45,12 @@ function SidebarEntry({
   active,
   reviewedLabel,
   onNavigate,
-}: {
+}: Readonly<{
   entry: FeatureSidebarEntry;
   active: boolean;
   reviewedLabel: string;
   onNavigate?: (entry: FeatureSidebarEntry) => void;
-}): JSX.Element {
+}>): JSX.Element {
   return (
     <button
       type="button"

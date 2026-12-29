@@ -38,7 +38,7 @@ type TypographyPreset = {
   typographyVariant: TypographyProps["variant"];
   component: ElementType;
   color: TypographyProps["color"];
-  fontWeight?: TypographyProps["fontWeight"];
+  fontWeight?: NonNullable<TypographyProps["fontWeight"]>;
 };
 
 const TYPOGRAPHY_PRESETS: Record<Exclude<PolyFormTextVariant, "requiredAsterisk">, TypographyPreset> = {

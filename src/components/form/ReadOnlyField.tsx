@@ -375,11 +375,19 @@ const renderAddress = (value: unknown): ReactNode => {
           {additional.map(([title, item]) => (
             <span key={title}>
               <small>{title}</small>
-              {title === "Phone"
-                ? <PhoneValue value={item} defaultCountry={normalizedCountryCode(country) ?? "US"} />
-                : title === "Email"
-                  ? <EmailValue value={item} />
-                  : asString(item)}
+              {(() => {
+    if (title === "Phone") {
+        return <PhoneValue value={item} defaultCountry={normalizedCountryCode(country) ?? "US"}/>;
+    }
+    else {
+        if (title === "Email") {
+            return <EmailValue value={item}/>;
+        }
+        else {
+            return asString(item);
+        }
+    }
+})()}
             </span>
           ))}
         </div>

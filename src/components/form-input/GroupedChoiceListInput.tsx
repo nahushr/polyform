@@ -29,7 +29,7 @@ export default function GroupedChoiceListInput({
   disabled = false,
   dataTestIdPrefix,
   className,
-}: GroupedChoiceListInputProps): JSX.Element {
+}: Readonly<GroupedChoiceListInputProps>): JSX.Element {
   return (
     <nav aria-label={ariaLabel} className={[styles.root, className].filter(Boolean).join(" ")}>
       {groups.map((group) => (

@@ -150,7 +150,19 @@ const HierarchyListbox = forwardRef<HTMLDivElement, HTMLAttributes<HTMLElement>>
               >
                 <ListItemText primary={option.name} />
                 <ListItemIcon className={styles["hierarchical-autocomplete__option-icon"]}>
-                  {selected ? <CheckCircleIcon color="primary" /> : !option.isLeaf ? <ArrowForwardIcon color="action" /> : null}
+                  {(() => {
+    if (selected) {
+        return <CheckCircleIcon color="primary"/>;
+    }
+    else {
+        if (!option.isLeaf) {
+            return <ArrowForwardIcon color="action"/>;
+        }
+        else {
+            return null;
+        }
+    }
+})()}
                 </ListItemIcon>
               </ListItemButton>
             </ListItem>

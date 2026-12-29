@@ -6,7 +6,9 @@
   background-color: #1976d2 !important;
   color: #ffffff !important;
   box-shadow: 0 4px 12px rgb(0 0 0 / 15%) !important;
-  transition: all 0.3s ease-in-out !important;
+  transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out,
+    border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out,
+    transform 0.3s ease-in-out, opacity 0.3s ease-in-out !important;
 
   &:hover {
     background-color: #1565c0 !important;

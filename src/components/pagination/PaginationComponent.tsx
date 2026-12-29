@@ -45,10 +45,13 @@ export const PaginationComponent = ({
   const pageCount = Math.max(1, Math.ceil(totalItems / safePageSize));
   const firstItem = totalItems === 0 ? 0 : (currentPage - 1) * safePageSize + 1;
   const lastItem = Math.min(currentPage * safePageSize, totalItems);
+  const rootClassName = [styles["pagination-component"], className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <AppBox
-      className={`${styles["pagination-component"]}${className ? ` ${className}` : ""}`}
+      className={rootClassName}
       data-test-id={dataTestId}
     >
       <AppBox className={styles["pagination-component__page-size-controls"]}>
@@ -61,7 +64,7 @@ export const PaginationComponent = ({
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
           inputProps={{ "aria-label": "Rows per page" }}
           className={styles["pagination-component__page-size-select"]}
-          renderValue={(selected) => String(selected)}
+          renderValue={String}
           MenuProps={{
             anchorOrigin: { vertical: "top", horizontal: "left" },
             transformOrigin: { vertical: "bottom", horizontal: "left" },
@@ -100,11 +103,19 @@ export const PaginationComponent = ({
           <AppPaginationItem
             {...item}
             data-test-id={
-              dataTestId
-                ? item.type === "page"
-                  ? `${dataTestId}-page-${item.page}`
-                  : `${dataTestId}-${item.type}`
-                : undefined
+              (() => {
+    if (dataTestId) {
+        if (item.type === "page") {
+            return `${dataTestId}-page-${item.page}`;
+        }
+        else {
+            return `${dataTestId}-${item.type}`;
+        }
+    }
+    else {
+        return undefined;
+    }
+})()
             }
           />
         )}

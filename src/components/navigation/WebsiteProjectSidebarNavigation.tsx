@@ -87,14 +87,24 @@ const buildProjectTree = (data: WebsiteProjectSidebarNavigationData): ProjectTre
   data.folders.forEach((folder) => addPath(folder, "folder"));
   data.files.forEach((file) => addPath(file.path, "file"));
   const sortEntries = (entries: Iterable<MutableProjectTreeEntry>): ProjectTreeEntry[] => [...entries]
-    .sort((left, right) => left.kind !== right.kind
-      ? (left.kind === "folder" ? -1 : 1)
-      : left.name.localeCompare(right.name, undefined, { numeric: true, sensitivity: "base" }))
+    .sort((left, right) => (() => {
+    if (left.kind !== right.kind) {
+        if (left.kind === "folder") {
+            return -1;
+        }
+        else {
+            return 1;
+        }
+    }
+    else {
+        return left.name.localeCompare(right.name, undefined, { numeric: true, sensitivity: "base" });
+    }
+})())
     .map((entry) => ({ path: entry.path, name: entry.name, kind: entry.kind, children: sortEntries(entry.children.values()) }));
   return sortEntries(root.values());
 };
 
-function FolderGlyph({ open }: { open: boolean }): JSX.Element {
+function FolderGlyph({ open }: Readonly<{ open: boolean }>): JSX.Element {
   return <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">{open
     ? <path d="M2.5 5.5a2 2 0 0 1 2-2h3l1.7 1.8h6.3a2 2 0 0 1 2 2v7.2a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2V5.5Z" />
     : <path d="M2.5 5.7a2 2 0 0 1 2-2h3l1.7 1.8h6.3a2 2 0 0 1 2 2v6.8a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2V5.7Z" />}
@@ -102,7 +112,7 @@ function FolderGlyph({ open }: { open: boolean }): JSX.Element {
   </svg>;
 }
 
-function FileGlyph({ name }: { name: string }): JSX.Element {
+function FileGlyph({ name }: Readonly<{ name: string }>): JSX.Element {
   const extension = name.includes(".") ? name.split(".").pop()?.slice(0, 3).toUpperCase() : "FILE";
   return <span className={styles.fileGlyph} aria-hidden="true">{extension}</span>;
 }
@@ -154,7 +164,14 @@ export function WebsiteProjectSidebarNavigation({
     const isFolder = entry.kind === "folder";
     const isExpanded = isFolder && expandedFolders.has(entry.path);
     const isSelected = isFolder ? entry.path === selectedFolderPath : entry.path === selectedPath;
-    const entryLabel = isFolder ? `${labels.folder ?? "Folder"} ${entry.path}, ${isExpanded ? "expanded" : "collapsed"}` : `${labels.file ?? "File"} ${entry.path}`;
+    const entryLabel = (() => {
+    if (isFolder) {
+        return `${labels.folder ?? "Folder"} ${entry.path}, ${isExpanded ? "expanded" : "collapsed"}`;
+    }
+    else {
+        return `${labels.file ?? "File"} ${entry.path}`;
+    }
+})();
     return (
       <div className={styles.treeNode} key={`${entry.kind}:${entry.path}`}>
         <button
@@ -170,13 +187,20 @@ export function WebsiteProjectSidebarNavigation({
           data-testid={`website-project-sidebar-${entry.kind}-${entry.path.replace(/\//g, "-")}`}
         >
           <span className={styles.treeIcon} aria-hidden="true">
-            {isFolder ? (isExpanded ? icons?.folderOpen : icons?.folder) ?? <FolderGlyph open={isExpanded} /> : icons?.file ?? <FileGlyph name={entry.name} />}
+            {(() => {
+    if (isFolder) {
+        return (isExpanded ? icons?.folderOpen : icons?.folder) ?? <FolderGlyph open={isExpanded}/>;
+    }
+    else {
+        return icons?.file ?? <FileGlyph name={entry.name}/>;
+    }
+})()}
           </span>
           <span className={styles.treeName}>{entry.name}</span>
           {isFolder && <span className={[styles.chevron, isExpanded ? styles.chevronOpen : ""].filter(Boolean).join(" ")} aria-hidden="true" />}
         </button>
         {isFolder && isExpanded && entry.children.length > 0 && (
-          <div className={styles.treeChildren} role="group" aria-label={`${entry.name} ${labels.files ?? "files"}`}>
+          <div className={styles.treeChildren}>
             {renderEntries(entry.children, depth + 1)}
           </div>
         )}
@@ -204,9 +228,19 @@ export function WebsiteProjectSidebarNavigation({
           )}
         </div>
       </header>
-      {children ? <div className={styles.customBody}>{children}</div> : entries.length > 0
-        ? <div className={styles.tree} role="tree" aria-label={labels.navigation}>{renderEntries(entries)}</div>
-        : <p className={styles.empty}>{labels.empty}</p>}
+      {(() => {
+    if (children) {
+        return <div className={styles.customBody}>{children}</div>;
+    }
+    else {
+        if (entries.length > 0) {
+            return <div className={styles.tree} role="tree" aria-label={labels.navigation}>{renderEntries(entries)}</div>;
+        }
+        else {
+            return <p className={styles.empty}>{labels.empty}</p>;
+        }
+    }
+})()}
       {footer && <footer className={styles.footer}>{footer}</footer>}
     </aside>
   );

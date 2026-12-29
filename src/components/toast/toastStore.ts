@@ -60,20 +60,18 @@ class ToastStore {
             visible: true,
           }
         : toast);
-      this.notify();
-      return id;
+    } else {
+      const newToast: ToastRecord = {
+        id,
+        content,
+        type: mergedOptions.type ?? "default",
+        createdAt: Date.now(),
+        options: mergedOptions,
+        visible: true,
+      };
+
+      this.toasts = [...this.toasts, newToast];
     }
-
-    const newToast: ToastRecord = {
-      id,
-      content,
-      type: mergedOptions.type ?? "default",
-      createdAt: Date.now(),
-      options: mergedOptions,
-      visible: true,
-    };
-
-    this.toasts = [...this.toasts, newToast];
     this.notify();
     return id;
   }
@@ -111,13 +109,14 @@ class ToastStore {
     toastId: string | number,
     options?: ToastOptions & { render?: ReactNode },
   ): void {
-    const existing = this.toasts.find((t) => t.id === toastId);
-    if (existing) {
+    if (this.toasts.some((toast) => toast.id === toastId)) {
       this.toasts = this.toasts.map((toast) => toast.id === toastId
         ? {
             ...toast,
-            content: options?.render !== undefined ? options.render : toast.content,
-            type: options?.type !== undefined ? options.type : toast.type,
+            content: options && Object.prototype.hasOwnProperty.call(options, "render")
+              ? options.render
+              : toast.content,
+            type: options?.type ?? toast.type,
             options: { ...toast.options, ...options },
             visible: true,
           }

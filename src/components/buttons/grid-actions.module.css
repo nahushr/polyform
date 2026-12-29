@@ -35,6 +35,12 @@
   outline-offset: 2px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .actionButton {
+    transition: none !important;
+  }
+}
+
 .primaryAction {
   border: 1px solid transparent !important;
   background: #06b6d4 !important;
@@ -54,14 +60,14 @@
 .utilityAction {
   border: 1px solid #e2e8f0 !important;
   background: #ffffff !important;
-  color: #0e7490 !important;
+  color: #075e54 !important;
 }
 
 .secondaryAction:hover,
 .utilityAction:hover {
   border-color: #a5f3fc !important;
   background: #ecfeff !important;
-  color: #0e7490 !important;
+  color: #075e54 !important;
 }
 
 .secondaryAction :global(.MuiButton-startIcon),
@@ -88,7 +94,7 @@
 }
 
 .onDarkAction :global(.MuiButton-startIcon) {
-  color: #cffafe;
+  color: #ecfeff;
 }
 
 .hostActions {

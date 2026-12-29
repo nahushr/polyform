@@ -169,13 +169,34 @@ const readText = (record: Record<string, unknown> | undefined, fields: readonly 
   return "";
 };
 
+const getValueText = (value: unknown): string => {
+  if (value == null) return "";
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value instanceof Date) return value.toLocaleString();
+  if (Array.isArray(value)) return value.map(getValueText).filter(Boolean).join(", ");
+  const record = asRecord(value);
+  if (!record) return "";
+  const label = readText(record, ["label", "name", "title", "value", "id"]);
+  if (label) return label;
+  try {
+    return JSON.stringify(value) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+const getStableRecordKey = (value: unknown, fallback: string): string =>
+  typeof value === "string" || typeof value === "number" ? String(value) : fallback;
+
 const resolveTone = (value?: string, fallback: GridChipTone = "cyan"): GridChipTone =>
   value && toneSet.has(value) ? value as GridChipTone : fallback;
 
 function contrastText(color: string): string {
-  const match = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color.trim());
-  if (!match) return "#fff";
-  const source = match[1];
+  const normalized = color.trim();
+  if (!normalized.startsWith("#")) return "#fff";
+  const source = normalized.slice(1);
+  if (source.length !== 3 && source.length !== 6) return "#fff";
+  if ([...source].some((character) => !"0123456789abcdefABCDEF".includes(character))) return "#fff";
   const hex = source.length === 3 ? [...source].map((part) => `${part}${part}`).join("") : source;
   const channels = [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
   const luminance = channels.reduce((total, channel, index) => total + (channel <= 0.03928
@@ -185,20 +206,49 @@ function contrastText(color: string): string {
 }
 
 function chipInlineStyle(color: string | undefined, variant: GridChipVariant, style?: React.CSSProperties): React.CSSProperties {
-  const resolvedColor = color
-    ? toneSet.has(color) ? TONE_COLORS[color as GridChipTone] : color
-    : TONE_COLORS.cyan;
+  const resolvedColor = (() => {
+    if (color) {
+        if (toneSet.has(color)) {
+            return TONE_COLORS[color as GridChipTone];
+        }
+        else {
+            return color;
+        }
+    }
+    else {
+        return TONE_COLORS.cyan;
+    }
+})();
   const directColor = color && !toneSet.has(color);
   return {
     "--grid-chip-solid-bg": resolvedColor,
     "--grid-chip-solid-text": contrastText(resolvedColor),
-    ...(directColor ? {
-      color: resolvedColor,
-      borderColor: variant === "outlined" ? resolvedColor : `color-mix(in srgb, ${resolvedColor} 30%, white)`,
-      backgroundColor: variant === "solid" ? resolvedColor : variant === "outlined" ? "transparent" : `color-mix(in srgb, ${resolvedColor} 10%, white)`,
-    } : {}),
+    ...((() => {
+    if (directColor) {
+        return {
+            color: resolvedColor,
+            borderColor: variant === "outlined" ? resolvedColor : `color-mix(in srgb, ${resolvedColor} 30%, white)`,
+            backgroundColor: (() => {
+                if (variant === "solid") {
+                    return resolvedColor;
+                }
+                else {
+                    if (variant === "outlined") {
+                        return "transparent";
+                    }
+                    else {
+                        return `color-mix(in srgb, ${resolvedColor} 10%, white)`;
+                    }
+                }
+            })(),
+        };
+    }
+    else {
+        return {};
+    }
+})()),
     ...style,
-  } as React.CSSProperties;
+  } as unknown as React.CSSProperties;
 }
 
 function recordLabel(item: unknown, labelField?: string): string {
@@ -239,7 +289,7 @@ function AddressPopoverChip({
     ? addressVariantValue
     : variant;
   const addressData: GridShippingAddressData = {
-    id: String(address.addressId ?? address.id ?? index),
+    id: getStableRecordKey(address.addressId ?? address.id, String(index)),
     type,
     nickname,
     primary: address.isPrimary === true || address.primary === true,
@@ -375,11 +425,19 @@ export function OpsChip({
     const chipColor = props.color ?? color ?? chipTone;
     const chipVariant = props.variant ?? variant;
     const toneClass = TONE_CLASSES[resolveTone(chipColor, chipTone)];
-    const variantClass = chipVariant === "outlined"
-      ? styles.gridChipOutlined
-      : chipVariant === "solid"
-        ? styles.gridChipSolid
-        : "";
+    const variantClass = (() => {
+    if (chipVariant === "outlined") {
+        return styles.gridChipOutlined;
+    }
+    else {
+        if (chipVariant === "solid") {
+            return styles.gridChipSolid;
+        }
+        else {
+            return "";
+        }
+    }
+})();
     const sizeClass = (props.size ?? size) === "medium" ? styles.gridChipMedium : "";
     const itemTestId = props.testId ?? testId;
     const content = (
@@ -426,7 +484,7 @@ export function OpsChip({
   if (kind === "status") {
     const record = asRecord(value);
     const raw = record?.status ?? record?.value ?? value;
-    const key = raw == null ? "" : String(raw);
+    const key = getValueText(raw);
     const statusLabel = labels?.[key] || readText(record, ["label"]) || key || fallbackLabel || "";
     if (!String(statusLabel).trim()) return emptyText ? <ChipText kind="secondary" component="span">{emptyText}</ChipText> : <></>;
     const selectedColor = colors?.[key] ?? (readText(record, ["color"]) || color || fallbackColor || tone);
@@ -436,7 +494,14 @@ export function OpsChip({
       color: selectedColor,
       leadingIcon: selectedIcon,
       testId: testId === "super-data-grid-chip" ? "grid-status-badge" : testId,
-      style: fontColor ? { color: toneSet.has(fontColor) ? TONE_COLORS[fontColor as GridChipTone] : fontColor } : undefined,
+      style: (() => {
+    if (fontColor) {
+        return { color: toneSet.has(fontColor) ? TONE_COLORS[fontColor as GridChipTone] : fontColor };
+    }
+    else {
+        return undefined;
+    }
+})(),
     });
   }
 
@@ -445,17 +510,35 @@ export function OpsChip({
     const numeric = typeof value === "number" ? value : Number(record?.count ?? record?.value ?? value);
     const count = Number.isFinite(numeric) ? numeric : 0;
     const noun = countLabel?.trim();
-    const countText = count <= 0 && zeroLabel ? zeroLabel : noun ? `${noun} ${count.toLocaleString()}` : count.toLocaleString();
-    const chipContent = count <= 0 && zeroLabel
-      ? countText
-      : noun
-        ? (
-        <span className={styles.gridChipCount}>
+    const countText = (() => {
+    if (count <= 0 && zeroLabel) {
+        return zeroLabel;
+    }
+    else {
+        if (noun) {
+            return `${noun} ${count.toLocaleString()}`;
+        }
+        else {
+            return count.toLocaleString();
+        }
+    }
+})();
+    const chipContent = (() => {
+    if (count <= 0 && zeroLabel) {
+        return countText;
+    }
+    else {
+        if (noun) {
+            return (<span className={styles.gridChipCount}>
           <ChipText kind="inherit" component="span" data-test-id={`${testId}-count-label`} data-testid={`${testId}-count-label`}>{noun}</ChipText>
           <ChipText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${testId}-count-value`} data-testid={`${testId}-count-value`}>{count.toLocaleString()}</ChipText>
-        </span>
-        )
-        : countText;
+        </span>);
+        }
+        else {
+            return countText;
+        }
+    }
+})();
     return renderLabelChip(chipContent, {
       leadingIcon,
       disabled: disabled || count <= 0,
@@ -480,7 +563,7 @@ export function OpsChip({
           const itemTitle = readText(record, [titleField ?? "title", "description"]);
           const itemIcon = record?.icon ?? record?.leadingIcon;
           return (
-            <React.Fragment key={String(record?.id ?? `${itemLabel}-${index}`)}>
+            <React.Fragment key={getStableRecordKey(record?.id, `${itemLabel}-${index}`)}>
               {renderLabelChip(itemLabel, {
                 color: itemColor,
                 tone: itemTone,
@@ -519,26 +602,20 @@ export function OpsChip({
         </React.Fragment>
       );
     });
-    const name = ariaLabel ?? segments.map((segment) => `${String(segment.value)} ${segment.label}`).join(", ");
+    const name = ariaLabel ?? segments.map((segment) => `${getValueText(segment.value)} ${segment.label}`).join(", ");
     const sharedClass = `${styles.gridSplitChip} ${className ?? ""}`.trim();
-    return onClick ? (
-      <button
-        type="button"
-        className={sharedClass}
-        onClick={onClick}
-        onMouseDown={onMouseDown}
-        disabled={disabled}
-        aria-label={name}
-        data-test-id={testId === "super-data-grid-chip" ? "grid-split-count-chip" : testId}
-        style={style}
-      >
+    return (() => {
+    if (onClick) {
+        return (<button type="button" className={sharedClass} onClick={onClick} onMouseDown={onMouseDown} disabled={disabled} aria-label={name} data-test-id={testId === "super-data-grid-chip" ? "grid-split-count-chip" : testId} style={style}>
         {content}
-      </button>
-    ) : (
-      <span className={`${sharedClass} ${styles.gridSplitChipStatic}`} aria-label={name} data-test-id={testId} style={style}>
+      </button>);
+    }
+    else {
+        return (<span className={`${sharedClass} ${styles.gridSplitChipStatic}`} aria-label={name} data-test-id={testId} style={style}>
         {content}
-      </span>
-    );
+      </span>);
+    }
+})();
   }
 
   if (kind === "account-status") {
@@ -546,15 +623,39 @@ export function OpsChip({
     const isDeleted = account.isDeleted === true;
     const isConfirmed = account.emailConfirmed === true;
     const isLocked = account.locked === true;
-    const accountLabel = isDeleted ? accountStatusLabels?.inactive : isConfirmed ? accountStatusLabels?.active : accountStatusLabels?.pending;
+    const accountLabel = (() => {
+    if (isDeleted) {
+        return accountStatusLabels?.inactive;
+    }
+    else {
+        if (isConfirmed) {
+            return accountStatusLabels?.active;
+        }
+        else {
+            return accountStatusLabels?.pending;
+        }
+    }
+})();
     const lockedLabel = isLocked ? accountStatusLabels?.locked : accountStatusLabels?.unlocked;
-    const lastLogin = formattedLastLogin || (account.lastLoginAt ? String(account.lastLoginAt) : "");
+    const lastLogin = formattedLastLogin || getValueText(account.lastLoginAt);
     const loginTitle = applyTemplate(accountStatusLabels?.lastLoginTitleTemplate, { value: lastLogin });
     return (
       <span className={`${styles.gridUserStatus} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-user-status-chips" : testId}>
         <span className={styles.gridBadgeList}>
           {accountLabel && renderLabelChip(accountLabel, {
-            color: colors?.[accountLabel] ?? color ?? (isDeleted ? "slate" : isConfirmed ? "green" : "amber"),
+            color: colors?.[accountLabel] ?? color ?? ((() => {
+    if (isDeleted) {
+        return "slate";
+    }
+    else {
+        if (isConfirmed) {
+            return "green";
+        }
+        else {
+            return "amber";
+        }
+    }
+})()),
             testId: `${testId}-account`,
           })}
           {lockedLabel && renderLabelChip(lockedLabel, {
@@ -581,7 +682,7 @@ export function OpsChip({
       <span className={`${styles.gridAddressChips} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}>
         {records.map(({ address, index }) => (
           <AddressPopoverChip
-            key={String(address.addressId ?? address.id ?? index)}
+            key={getStableRecordKey(address.addressId ?? address.id, String(index))}
             address={address}
             index={index}
             testId={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}
@@ -594,7 +695,7 @@ export function OpsChip({
     );
   }
 
-  const singleLabel = label ?? (value == null ? "" : String(value));
+  const singleLabel = label ?? getValueText(value);
   return renderLabelChip(singleLabel);
 }
 

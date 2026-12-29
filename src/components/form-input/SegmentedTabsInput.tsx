@@ -28,7 +28,7 @@ export default function SegmentedTabsInput<Value extends string>({
   idPrefix,
   dataTestIdPrefix,
   className,
-}: SegmentedTabsInputProps<Value>): JSX.Element | null {
+}: Readonly<SegmentedTabsInputProps<Value>>): JSX.Element | null {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   if (options.length === 0) return null;

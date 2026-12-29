@@ -50,6 +50,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .openButton,
+  .paletteColor {
+    transition: none;
+  }
+}
+
 .popover {
   width: min(20rem, calc(100vw - 2rem));
   overflow: hidden;

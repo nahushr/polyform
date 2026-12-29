@@ -45,13 +45,24 @@ export function RawJsonDataViewer({
     };
   }, [loadData]);
 
-  const totalCount = Array.isArray(rawData)
-    ? rawData.length
-    : rawData && typeof rawData === "object"
-      ? Object.keys(rawData).length
-      : rawData
-        ? 1
-        : 0;
+  const totalCount = (() => {
+    if (Array.isArray(rawData)) {
+        return rawData.length;
+    }
+    else {
+        if (rawData && typeof rawData === "object") {
+            return Object.keys(rawData).length;
+        }
+        else {
+            if (rawData) {
+                return 1;
+            }
+            else {
+                return 0;
+            }
+        }
+    }
+})();
 
   const formattedJson = useMemo(() => {
     if (!rawData) return "";
@@ -162,7 +173,19 @@ export function RawJsonDataViewer({
           <span>{fileName}</span>
           <span>
             {countLabel ?? `${totalCount.toLocaleString()} entries`}
-            {downloadUrl ? " · sample preview (download for full 34.3 MB file)" : isTruncated ? " · preview truncated" : ""}
+            {(() => {
+    if (downloadUrl) {
+        return " · sample preview (download for full 34.3 MB file)";
+    }
+    else {
+        if (isTruncated) {
+            return " · preview truncated";
+        }
+        else {
+            return "";
+        }
+    }
+})()}
           </span>
         </div>
         <pre

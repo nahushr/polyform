@@ -157,7 +157,7 @@
   border: 1px dashed #087d70;
   border-radius: 0.45rem;
   background: #f2f9f5;
-  color: #087d70;
+  color: #075e54;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
@@ -372,6 +372,15 @@
   &:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fileEditButton,
+  .fileSaveButton,
+  .fileCancelButton,
+  .fileDeleteButton {
+    transition: none;
   }
 }
 

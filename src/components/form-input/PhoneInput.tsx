@@ -131,14 +131,21 @@ export const formatNationalPhoneDigits = (countryCode: CountryCode, digits: stri
   }
 
   if (countryCode === "FR" && digits.length > 1) {
-    return `(${digits[0]}) ${digits.slice(1, 3)}-${digits.slice(3, 5)}-${digits.slice(5, 7)}-${digits.slice(7)}`.replace(/-+$/g, "");
+    const formatted = `(${digits[0]}) ${digits.slice(1, 3)}-${digits.slice(3, 5)}-${digits.slice(5, 7)}-${digits.slice(7)}`;
+    let lastVisibleCharacter = formatted.length;
+    while (formatted[lastVisibleCharacter - 1] === "-") lastVisibleCharacter -= 1;
+    return formatted.slice(0, lastVisibleCharacter);
   }
 
   if (countryCode === "IN" && digits.length > 5) {
     return `${digits.slice(0, 5)} ${digits.slice(5)}`;
   }
 
-  return digits.replace(/(\d{3})(?=\d)/g, "$1 ");
+  const groups: string[] = [];
+  for (let offset = 0; offset < digits.length; offset += 3) {
+    groups.push(digits.slice(offset, offset + 3));
+  }
+  return groups.join(" ");
 };
 
 export interface PhoneInputProps extends Omit<

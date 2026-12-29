@@ -17,7 +17,7 @@ const formatHtml = (source: string): string => {
   return source.replace(/>\s*</g, ">\n<").split("\n").map((line) => {
     const trimmed = line.trim();
     if (!trimmed) return "";
-    if (/^<\//.test(trimmed)) depth = Math.max(0, depth - 1);
+    if (trimmed.startsWith("</")) depth = Math.max(0, depth - 1);
     const output = `${"  ".repeat(depth)}${trimmed}`;
     if (/^<[a-z][^>]*[^/]?>$/i.test(trimmed) && !/^<(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/i.test(trimmed)) depth += 1;
     return output;
@@ -25,7 +25,7 @@ const formatHtml = (source: string): string => {
 };
 
 /** Local formatter for formats with a stable, unambiguous representation. */
-export const formatCodeSource = async (source: string, language: CodeLanguage): Promise<string> => {
+export const formatCodeSource = (source: string, language: CodeLanguage): string => {
   if (!source.trim()) return source;
   if (language === "json") {
     try { return `${JSON.stringify(JSON.parse(source), null, 2)}\n`; } catch { return source; }
@@ -67,8 +67,10 @@ const keywordSets: Partial<Record<CodeLanguage, Set<string>>> = {
 
 const tokenize = (source: string, language: CodeLanguage): CodeToken[] => {
   if (!source) return [{ text: "" }];
-  const commentPattern = language === "python" || language === "yaml" ? "#[^\\n]*" : "(?:\\/\\/|--)[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
-  const matcher = new RegExp(`${commentPattern}|(?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_$][\\w$]*\\b|===|!==|=>|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!&|^-]`, "g");
+  const commentPattern = language === "python" || language === "yaml"
+    ? String.raw`#[^\n]*`
+    : String.raw`(?:\/\/|--)[^\n]*|\/\*[\s\S]*?\*\/`;
+  const matcher = new RegExp(String.raw`${commentPattern}|(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b|===|!==|=>|==|!=|<=|>=|&&|\|\||[+*/%=<>!&|^-]`, "g");
   const result: CodeToken[] = [];
   let lastIndex = 0;
   for (const match of source.matchAll(matcher)) {
@@ -113,13 +115,12 @@ const CodeEditorInput = ({
     const shouldFormat = formatOnLoad || (formatHtmlOnLoad && language === "html");
     setDisplayValue(value);
     if (shouldFormat && (language === "html" || language === "xml" || language === "json")) {
-      void formatCodeSource(value, language).then((formatted) => {
-        setDisplayValue(formatted);
-        if (formatted !== value) {
-          lastEditorValueRef.current = formatted;
-          onChange(formatted);
-        }
-      });
+      const formatted = formatCodeSource(value, language);
+      setDisplayValue(formatted);
+      if (formatted !== value) {
+        lastEditorValueRef.current = formatted;
+        onChange(formatted);
+      }
     }
   }, [formatHtmlOnLoad, formatOnLoad, language, onChange, value]);
 
@@ -133,8 +134,8 @@ const CodeEditorInput = ({
     highlightRef.current.scrollTop = textareaRef.current.scrollTop;
     highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
   };
-  const handleFormat = async (): Promise<void> => {
-    const formatted = await formatCodeSource(displayValue, language);
+  const handleFormat = (): void => {
+    const formatted = formatCodeSource(displayValue, language);
     if (formatted !== displayValue) handleChange(formatted);
   };
   const highlight: ReactNode = tokens.map((token, index) => token.kind

@@ -11,7 +11,7 @@ export default function FormCurrencyNumberInput<TFieldValues extends FieldValues
   control,
   currencyFieldName,
   ...props
-}: FormCurrencyNumberInputProps<TFieldValues>): JSX.Element {
+}: Readonly<FormCurrencyNumberInputProps<TFieldValues>>): JSX.Element {
   const currency = useWatch({ control, name: currencyFieldName });
   return <CurrencyNumberInput {...props} currency={typeof currency === "string" ? currency : "USD"} />;
 }

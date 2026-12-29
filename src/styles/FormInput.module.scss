@@ -53,9 +53,9 @@
 }
 
 .rich-text-editor-component {
-  display: block;
+  display: block !important;
   min-height: 15rem;
-  height: auto;
+  height: auto !important;
   padding: 1rem;
   overflow: auto;
   color: #173e2c;
@@ -123,15 +123,12 @@
 
 .autocomplete-input__selected-color {
   display: inline-block;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
   border: 1px solid rgb(15 23 42 / 24%);
   border-radius: 3px;
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / 68%);
-}
-
-.autocomplete-input__selected-color {
-  width: 20px;
-  height: 20px;
 }
 
 .color-swatch {
@@ -189,25 +186,6 @@
   }
 }
 
-/* Local contentEditable surface replaces the previous rich-text vendor editor. */
-.rich-text-editor-component {
-  display: block !important;
-  min-height: 15rem;
-  height: auto !important;
-  padding: 1rem;
-  overflow: auto;
-  color: #173e2c;
-  line-height: 1.6;
-  outline: 0;
-  white-space: pre-wrap;
-
-  &:focus { box-shadow: inset 0 0 0 2px rgba(8, 125, 112, 0.15); }
-  &:empty::before { content: attr(data-placeholder); color: #88968e; pointer-events: none; }
-  img { max-width: 100%; height: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid #d5e5d9; padding: 0.4rem; }
-}
-
 .choice-chip-group__option--selected {
   border-color: currentColor;
   box-shadow: 0 0 0 2px rgb(14 116 144 / 18%);
@@ -260,7 +238,7 @@
 
   :global(.MuiListItemIcon-root) {
     min-width: 40px;
-    color: #087d70;
+    color: #06665c;
   }
 
   :global(.MuiListItemText-primary) {
@@ -389,7 +367,9 @@
       background-color: var(--app-input, #f1f3f6) !important;
       border-radius: 8px;
       border: 1px solid var(--app-divider, #e2e8f0);
-      transition: all 0.2s ease-in-out;
+      transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out,
+        border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out,
+        transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
       display: flex;
       align-items: center;
       min-height: 48px;
@@ -1035,6 +1015,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .image-upload__avatar--active {
+    transition: none;
+  }
+}
+
 .image-slots-upload__add-button {
   text-transform: none;
 }
@@ -1050,7 +1036,9 @@
   border-radius: 8px;
   background-color: #fafafa;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out,
+    transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1146,7 +1134,9 @@
   &__upload-icon {
     font-size: 48px;
     color: #bdbdbd;
-    transition: all 0.2s ease-in-out;
+    transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out,
+      border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out,
+      transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
 
     &--drag-over {
       color: #087d70;
@@ -1308,11 +1298,23 @@ html[data-app-theme="dark"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.rich-text-editor-mode-switch__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .rich-text-editor-mode-switch__button {
@@ -1480,7 +1482,7 @@ html[data-app-theme="dark"] {
   :global(.cm-gutters) {
     border-right: 1px solid #e2e8f0;
     background: #f1f5f9;
-    color: #94a3b8;
+    color: #64748b;
   }
 
   :global(.cm-activeLine),
@@ -2103,7 +2105,8 @@ html[data-app-theme="dark"] {
       color: #405b4d !important;
       padding: 6px !important;
       border-radius: 8px !important;
-      transition: all 140ms ease !important;
+      transition: color 140ms ease, background-color 140ms ease,
+        border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease !important;
 
       &:hover {
         color: #087d70 !important;
@@ -2131,7 +2134,8 @@ html[data-app-theme="dark"] {
     height: 36px !important;
     margin: 0 2px !important;
     border-radius: 8px !important;
-    transition: all 140ms ease !important;
+    transition: color 140ms ease, background-color 140ms ease,
+      border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease !important;
 
     &:hover {
       background-color: #eaf5f2 !important;
@@ -2176,7 +2180,8 @@ html[data-app-theme="dark"] {
     font-weight: 500 !important;
     color: #192b31 !important;
     border-radius: 8px !important;
-    transition: all 140ms ease !important;
+    transition: color 140ms ease, background-color 140ms ease,
+      border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease !important;
 
     &:hover {
       background-color: #eaf5f2 !important;
@@ -2240,23 +2245,4 @@ html[data-app-theme="dark"] {
       }
     }
   }
-}
-
-/* Local contentEditable surface replaces the previous rich-text vendor editor. */
-.rich-text-editor-component {
-  display: block !important;
-  min-height: 15rem;
-  height: auto !important;
-  padding: 1rem;
-  overflow: auto;
-  color: #173e2c;
-  line-height: 1.6;
-  outline: 0;
-  white-space: pre-wrap;
-
-  &:focus { box-shadow: inset 0 0 0 2px rgba(8, 125, 112, 0.15); }
-  &:empty::before { content: attr(data-placeholder); color: #88968e; pointer-events: none; }
-  img { max-width: 100%; height: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid #d5e5d9; padding: 0.4rem; }
 }

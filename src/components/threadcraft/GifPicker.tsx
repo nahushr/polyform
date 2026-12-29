@@ -110,32 +110,32 @@ const GifPicker = ({ onSearchGifs, onSelect, disabled = false, className }: GifP
             />
           </div>
 
-          {error ? (
-            <p className={styles.status} role="alert">{error}</p>
-          ) : loading ? (
-            <p className={styles.status} aria-live="polite">Loading GIFs…</p>
-          ) : items.length === 0 ? (
-            <p className={styles.status}>No GIFs found.</p>
-          ) : (
-            <div className={styles.grid}>
-              {items.map((gif) => (
-                <button
-                  aria-label={`Insert GIF ${gif.title}`}
-                  className={styles.gifButton}
-                  key={gif.id}
-                  title={gif.title}
-                  type="button"
-                  onClick={() => {
-                    onSelect(gif);
-                    setOpen(false);
-                    triggerRef.current?.focus();
-                  }}
-                >
-                  <img src={gif.previewUrl || gif.url} alt={gif.title} loading="lazy" />
-                </button>
-              ))}
-            </div>
-          )}
+          {(() => {
+    if (error) {
+        return (<p className={styles.status} role="alert">{error}</p>);
+    }
+    else {
+        if (loading) {
+            return (<p className={styles.status} aria-live="polite">Loading GIFs…</p>);
+        }
+        else {
+            if (items.length === 0) {
+                return (<p className={styles.status}>No GIFs found.</p>);
+            }
+            else {
+                return (<div className={styles.grid}>
+              {items.map((gif) => (<button aria-label={`Insert GIF ${gif.title}`} className={styles.gifButton} key={gif.id} title={gif.title} type="button" onClick={() => {
+                            onSelect(gif);
+                            setOpen(false);
+                            triggerRef.current?.focus();
+                        }}>
+                  <img src={gif.previewUrl || gif.url} alt={gif.title} loading="lazy"/>
+                </button>))}
+            </div>);
+            }
+        }
+    }
+})()}
         </dialog>
       )}
     </div>

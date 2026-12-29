@@ -26,15 +26,16 @@ const markdownToHtml = (source: string): string => {
   let listType: "ul" | "ol" | null = null;
   const closeList = (): void => { if (listType) result.push(`</${listType}>`); listType = null; };
   for (const line of lines) {
-    const heading = line.match(/^(#{1,6})\s+(.+)$/);
-    const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
-    const numbered = line.match(/^\s*\d+\.\s+(.+)$/);
+    const heading = /^(#{1,6})\s+/.exec(line);
+    const bullet = /^\s*[-*+]\s+/.exec(line);
+    const numbered = /^\s*\d+\.\s+/.exec(line);
     if (!line.trim()) { closeList(); continue; }
-    if (heading) { closeList(); const depth = heading[1]?.length ?? 1; result.push(`<h${depth}>${inlineMarkdown(heading[2] ?? "")}</h${depth}>`); continue; }
+    if (heading) { closeList(); const depth = heading[1]?.length ?? 1; result.push(`<h${depth}>${inlineMarkdown(line.slice(heading[0].length))}</h${depth}>`); continue; }
     if (bullet || numbered) {
       const nextType = bullet ? "ul" : "ol";
       if (listType !== nextType) { closeList(); result.push(`<${nextType}>`); listType = nextType; }
-      result.push(`<li>${inlineMarkdown((bullet?.[1] ?? numbered?.[1]) ?? "")}</li>`);
+      const prefixLength = bullet?.[0].length ?? numbered?.[0].length ?? 0;
+      result.push(`<li>${inlineMarkdown(line.slice(prefixLength))}</li>`);
       continue;
     }
     closeList();
@@ -45,16 +46,43 @@ const markdownToHtml = (source: string): string => {
   return result.join("");
 };
 
-const inlineMarkdown = (value: string): string => escapeHtml(value)
+function linkMarkdown(source: string): string {
+  let result = "";
+  let cursor = 0;
+  while (cursor < source.length) {
+    const labelStart = source.indexOf("[", cursor);
+    if (labelStart < 0) return result + source.slice(cursor);
+    const linkStart = source.indexOf("](", labelStart + 1);
+    const linkEnd = linkStart < 0 ? -1 : source.indexOf(")", linkStart + 2);
+    if (linkStart < 0 || linkEnd < 0) {
+      result += source.slice(cursor, labelStart + 1);
+      cursor = labelStart + 1;
+      continue;
+    }
+    const label = source.slice(labelStart + 1, linkStart);
+    const url = source.slice(linkStart + 2, linkEnd);
+    const validUrl = (url.startsWith("https://") || url.startsWith("http://")) && !/\s/.test(url);
+    if (!label || !validUrl) {
+      result += source.slice(cursor, labelStart + 1);
+      cursor = labelStart + 1;
+      continue;
+    }
+    result += source.slice(cursor, labelStart);
+    result += `<a href="${url}">${label}</a>`;
+    cursor = linkEnd + 1;
+  }
+  return result;
+}
+
+const inlineMarkdown = (value: string): string => linkMarkdown(escapeHtml(value)
   .replace(/`([^`]+)`/g, "<code>$1</code>")
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
   .replace(/__([^_]+)__/g, "<strong>$1</strong>")
   .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-  .replace(/_([^_]+)_/g, "<em>$1</em>")
-  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+  .replace(/_([^_]+)_/g, "<em>$1</em>"));
 
 const htmlToMarkdown = (html: string): string => {
-  if (typeof DOMParser === "undefined") return html.replace(/<[^>]*>/g, "").trim();
+  if (typeof DOMParser === "undefined") return html.trim();
   const doc = new DOMParser().parseFromString(html, "text/html");
   const block = (node: Node): string => {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
@@ -182,11 +210,12 @@ const RichTextEditorComponent = ({
         <div className={styles["rich-text-editor-modebar"]}>
           <div className={styles["rich-text-editor-modebar__controls"]}>
             <span className={styles["rich-text-editor-modebar__label"]}>EDITING MODE</span>
-            <div className={styles["rich-text-editor-mode-switch"]} role="group" aria-label={`${label ?? "Rich text editor"} editing mode`}>
+            <fieldset className={styles["rich-text-editor-mode-switch"]} aria-label={`${label ?? "Rich text editor"} editing mode`}>
+              <legend className={styles["rich-text-editor-mode-switch__legend"]}>Editing mode</legend>
               {([["visual", "Visual editor"], ["html", "HTML source"], ["markdown", "Markdown"]] as const).map(([nextMode, title]) => (
                 <button key={nextMode} type="button" className={`${styles["rich-text-editor-mode-switch__button"]} ${mode === nextMode ? styles["rich-text-editor-mode-switch__button--active"] : ""}`} aria-pressed={mode === nextMode} disabled={disabled} onClick={() => setModeValue(nextMode)}>{title}</button>
               ))}
-            </div>
+            </fieldset>
           </div>
           <AppButton type="button" variant="outlined" size="small" disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={() => void handleFormatHtml()} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format HTML"}</AppButton>
         </div>

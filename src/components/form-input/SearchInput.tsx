@@ -75,30 +75,23 @@ const SearchInput = ({
         ),
         endAdornment: (
           <AppInputAdornment position="end" className={styles.actionAdornment}>
-            {value && onClear ? (
-              <IconButton
-                className={styles.searchButton}
-                aria-label="Clear search"
-                title="Clear search"
-                onClick={onClear}
-                disabled={disabled}
-                size="small"
-              >
+            {(() => {
+    if (value && onClear) {
+        return (<IconButton className={styles.searchButton} aria-label="Clear search" title="Clear search" onClick={onClear} disabled={disabled} size="small">
                 ✕
-              </IconButton>
-            ) : onSearch ? (
-              <IconButton
-                className={styles.searchButton}
-                aria-label={searchButtonLabel}
-                title={searchButtonLabel}
-                data-test-id={`${testId}-submit`}
-                onClick={onSearch}
-                disabled={searchDisabled}
-                size="small"
-              >
-                <SearchIcon fontSize="small" aria-hidden="true" />
-              </IconButton>
-            ) : null}
+              </IconButton>);
+    }
+    else {
+        if (onSearch) {
+            return (<IconButton className={styles.searchButton} aria-label={searchButtonLabel} title={searchButtonLabel} data-test-id={`${testId}-submit`} onClick={onSearch} disabled={searchDisabled} size="small">
+                <SearchIcon fontSize="small" aria-hidden="true"/>
+              </IconButton>);
+        }
+        else {
+            return null;
+        }
+    }
+})()}
           </AppInputAdornment>
         ),
       }}
