@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Data-agnostic, config-driven React components and local datasets built with TypeScript, React Hook Form, and MUI.
+  Data-agnostic, config-driven React components and local datasets built on TypeScript, React Hook Form, and MUI.
 </p>
 
 <p align="center">
@@ -16,9 +16,22 @@
 
 ## Live Catalog & Docs
 
-Browse every component, live preview, React code snippet, and dataset at:
+Explore every component, live preview, React snippet, and bundled dataset at:
 
 ### → [https://polyform.surge.sh](https://polyform.surge.sh)
+
+## Why PolyForm?
+
+We built PolyForm to stop rewriting the same complex form controls, editors, filter builders, modals, and data lists across every React app.
+
+**Why not just raw MUI?**
+
+- **Ready-to-ship patterns, not bare primitives:** MUI gives you building blocks (`TextField`, `Select`, `Dialog`). PolyForm wraps them into cohesive, standardized controls alongside real-world composites—rich text/code editors, AND/OR filter builders, saved views, file upload cards, payment widgets, and navigation shells.
+- **Data-agnostic by design:** Zero hardcoded business logic or mock data inside components. Pass your own data via props and drop them into any backend or state layer.
+- **Zero extra data dependencies:** Countries, states, cities, zip codes, timezones, currencies, phone codes, icons, emojis, and categories ship as self-contained local JSON datasets.
+- **Consistent styling & RHF support:** Scoped SCSS Modules and React Hook Form compatibility keep spacing, height, and validation uniform without fighting global MUI overrides.
+
+**How developers benefit:** Build production forms and admin UIs in minutes instead of days, with exact copy-paste React code matching every live preview on [polyform.surge.sh](https://polyform.surge.sh).
 
 ## Install
 
@@ -43,15 +56,6 @@ export function Example() {
     />
   );
 }
-```
-
-## Local Development
-
-```bash
-npm ci
-npm run dev:example   # http://localhost:7001
-npm run build         # library + types
-npm test              # vitest
 ```
 
 ## License
