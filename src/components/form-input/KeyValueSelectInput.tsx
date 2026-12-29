@@ -19,6 +19,7 @@ export interface KeyValueSelectOption {
 }
 
 export interface KeyValueSelectInputProps {
+  className?: string;
   label?: string;
   value: KeyValueEntry[] | undefined;
   onChange: (value: KeyValueEntry[]) => void;
@@ -43,6 +44,7 @@ const normalizeOptions = (
   }));
 
 const KeyValueSelectInput = ({
+  className,
   label,
   value = [],
   onChange,
@@ -100,7 +102,7 @@ const KeyValueSelectInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       {label && (
         <AppTypography component="div" variant="body2" className={styles.label}>
           {label}{required ? " *" : ""}

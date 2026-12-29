@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 import ImageSlotsUpload from "./ImageSlotsUpload";
 
-interface ImageUploadInputProps {
+export interface ImageUploadInputProps {
+  className?: string;
   value: string;
   onChange: (base64: string) => void;
   disabled?: boolean;
@@ -20,6 +21,7 @@ interface ImageUploadInputProps {
  */
 const ImageUploadInput = ({
   value,
+  className,
   onChange,
   disabled = false,
   label = "Upload Photo",
@@ -42,6 +44,7 @@ const ImageUploadInput = ({
       maxSizeMB={maxSizeMB}
       accept={accept}
       uploadAction={uploadAction}
+      className={className}
     />
   );
 };

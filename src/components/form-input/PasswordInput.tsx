@@ -38,6 +38,7 @@ const PasswordInput = forwardRef<HTMLDivElement, PasswordInputProps>(
 
       showPasswordToggle = true,
       autocomplete = "current-password",
+      className,
       InputLabelProps,
       inputProps,
       ...props
@@ -63,7 +64,7 @@ const PasswordInput = forwardRef<HTMLDivElement, PasswordInputProps>(
         variant={variant}
         margin={margin}
         fullWidth={fullWidth}
-        className={styles["filled-input"]}
+        className={[styles["filled-input"], className].filter(Boolean).join(" ")}
         InputLabelProps={{
           shrink: true,
           ...InputLabelProps,

@@ -49,6 +49,7 @@ export type { IconPickerProps, PolyFormIconEntry } from "./IconPicker";
 export { default as EmailInput } from "./EmailInput";
 export { default as FileDropZone } from "./FileDropZone";
 export { default as ImageUploadInput } from "./ImageUploadInput";
+export type { ImageUploadInputProps } from "./ImageUploadInput";
 export { default as ImageSlotsUpload } from "./ImageSlotsUpload";
 export { default as LogoUploadInput } from "./LogoUploadInput";
 export type { LogoUploadInputProps } from "./LogoUploadInput";
@@ -82,12 +83,16 @@ export { default as FileUploadCards } from "./FileUploadCards";
 export type { FileUploadCardsProps, UploadedFileCardItem } from "./FileUploadCards";
 export { default as ToggleSwitch } from "./ToggleSwitch";
 export type { ToggleSwitchProps } from "./ToggleSwitch";
-export { default as ToggleGroupList } from "./ToggleGroupList";
-export type { ToggleGroupItem, ToggleGroupListProps } from "./ToggleGroupList";
-export { default as CheckboxPermissionCard } from "./CheckboxPermissionCard";
-export type { CheckboxPermissionCardProps, CheckboxPermissionItem } from "./CheckboxPermissionCard";
+export { default as ToggleGroupList, default as GroupedToggleSwitch } from "./ToggleGroupList";
+export type { ToggleGroupItem, ToggleGroupListProps, ToggleGroupListProps as GroupedToggleSwitchProps } from "./ToggleGroupList";
+export { default as GroupedCheckboxList } from "./CheckboxPermissionCard";
+export type { CheckboxPermissionCardProps as GroupedCheckboxListProps, CheckboxPermissionItem as GroupedCheckboxItem } from "./CheckboxPermissionCard";
 export { default as CreditCardPaymentForm } from "./CreditCardPaymentForm";
-export type { CreditCardPaymentFormProps, CreditCardPaymentFormValue } from "./CreditCardPaymentForm";
+export type {
+  CreditCardBillingAddress,
+  CreditCardPaymentFormProps,
+  CreditCardPaymentFormValue,
+} from "./CreditCardPaymentForm";
 export { default as NumberStepperInput } from "./NumberStepperInput";
 export type { NumberStepperInputProps } from "./NumberStepperInput";
 export { default as TextFieldInput } from "./TextFieldInput";

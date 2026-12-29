@@ -16,6 +16,7 @@ import { TextFieldInput } from "../form-input";
 export interface TextFieldConfig<
   TFieldValues extends FieldValues = FieldValues,
 > {
+  className?: string;
   name: Path<TFieldValues>;
   label: string;
   type?: string;
@@ -32,6 +33,7 @@ export interface TextFieldConfig<
 export interface FormFieldControllerProps<
   TFieldValues extends FieldValues = FieldValues,
 > {
+  className?: string;
   name: Path<TFieldValues>;
   control: Control<TFieldValues>;
   errors: FieldErrors<TFieldValues>;
@@ -53,6 +55,7 @@ export interface FormFieldControllerProps<
 export const FormFieldController = <
   TFieldValues extends FieldValues = FieldValues,
 >({
+  className,
   name,
   control,
   errors,
@@ -70,7 +73,7 @@ export const FormFieldController = <
     typeof errorField?.message === "string" ? errorField.message : undefined;
 
   return (
-    <AppGrid item xs={gridSize.xs} sm={gridSize.sm}>
+    <AppGrid item xs={gridSize.xs} sm={gridSize.sm} className={className}>
       <Controller
         name={name}
         control={control}

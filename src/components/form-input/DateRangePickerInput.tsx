@@ -44,6 +44,7 @@ export interface DateRangeValue {
 }
 
 export interface DateRangePickerInputProps {
+  className?: string;
   value: DateRangeValue | null | undefined;
   onChange: (value: DateRangeValue) => void;
   label?: string;
@@ -128,6 +129,7 @@ const formatRangeSummary = (
 const DateRangePickerInput = ({
   value,
   onChange,
+  className,
   label = "Date range",
   minDate,
   maxDate,
@@ -194,7 +196,7 @@ const DateRangePickerInput = ({
 
   return (
     <AppLocalizationProvider dateAdapter={AppAdapterDateFns}>
-      <AppBox className={styles.root}>
+      <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
         <TextFieldInput
           label={label}
           value={displayValue}

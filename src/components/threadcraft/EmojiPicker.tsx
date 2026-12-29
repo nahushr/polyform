@@ -26,11 +26,12 @@ const CATEGORIES = [
 const INITIAL_RECENTS = ["😀", "😂", "❤️", "🎉", "👍", "🤔", "🚀", "✨"];
 
 interface EmojiPickerProps {
+  className?: string;
   onSelect: (emoji: string) => void;
   disabled?: boolean;
 }
 
-const EmojiPicker = ({ onSelect, disabled = false }: EmojiPickerProps): JSX.Element => {
+const EmojiPicker = ({ onSelect, disabled = false, className }: EmojiPickerProps): JSX.Element => {
   const menuId = useId();
   const searchId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -140,7 +141,7 @@ const EmojiPicker = ({ onSelect, disabled = false }: EmojiPickerProps): JSX.Elem
   const showEmptyResults = Boolean(catalog && results.length === 0);
 
   return (
-    <div className={styles.picker} ref={rootRef}>
+    <div className={[styles.picker, className].filter(Boolean).join(" ")} ref={rootRef}>
       <button
         aria-controls={menuId}
         aria-expanded={open}

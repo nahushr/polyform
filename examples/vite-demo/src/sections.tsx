@@ -1,35 +1,39 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
-import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FormatSizeOutlinedIcon from "@mui/icons-material/FormatSizeOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import InterestsOutlinedIcon from "@mui/icons-material/InterestsOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
-import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 import SmartButtonOutlinedIcon from "@mui/icons-material/SmartButtonOutlined";
 import SentimentSatisfiedAltOutlinedIcon from "@mui/icons-material/SentimentSatisfiedAltOutlined";
 import TextFieldsOutlinedIcon from "@mui/icons-material/TextFieldsOutlined";
+import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import {
+  AndOrFilterBuilder,
+  buildFilterSql,
   AddressFormController,
-  ApplePayButton,
   AutocompleteInput,
-  BlueButton,
-  BodyText,
   CheckboxGroupInput,
   CheckboxInput,
   ChoiceChipGroupInput,
   CodeEditorInput,
   ColorPickerInput,
+  CreditCardPaymentForm,
   CurrencyInput,
   CurrencyNumberInput,
   DatePickerInput,
@@ -37,67 +41,65 @@ import {
   DateTimePickerInput,
   EmojiPickerInput,
   EmojiTextInput,
-  FieldLabel,
-  FloatingTestDataFab,
-  GooglePayButton,
-  GridActionBar,
-  GridActionButton,
+  FileUploadCards,
+  GroupedCheckboxList,
   GroupedChoiceListInput,
-  Header,
-  IconButton,
+  GroupedToggleSwitch,
   IconPicker,
   ImageSlotsUpload,
   KeyValueInput,
   KeyValueSelectInput,
-  KlarnaButton,
   LazyAutocompleteInput,
-  LinkButton,
+  LogoButtonGrid,
   LogoUploadInput,
   MultiSelectInput,
   MultipleFileUploadInput,
   MultipleImageUploadInput,
+  NavTabButtons,
   NotesField,
   NumberStepperInput,
+  OpsChip,
+  OpsModal,
   PaginationComponent,
   PasswordInput,
-  PayPalButton,
-  PaymentWalletGroup,
   PhoneInput,
-  PolyFormActionButton,
-  PolyFormActionRow,
   PolyFormButton,
-  PolyFormCardGrid,
-  PolyFormCheckboxOption,
-  PolyFormContentCard,
-  PolyFormGridFrame,
-  PolyFormLayout,
-  PolyFormPressable,
-  PolyFormTestFillButton,
-  PrimaryFont,
+  PolyFormText,
+  POLYFORM_FONT_FAMILIES,
   RadioGroupInput,
   RadioInput,
   RatingInput,
-  RazorpayButton,
-  RedButton,
-  RequiredAsterisk,
   RichTextEditor,
+  SavedViewsNavigation,
+  SearchBarField,
   SearchInput,
-  SecondaryFont,
   SegmentedTabsInput,
   SelectInput,
   SliderInput,
-  Subheader,
   TextFieldInput,
   TimePickerInput,
+  ToastContainer,
+  toast,
   type AddressableFormValues,
+  type CreditCardPaymentFormValue,
   type DateRangeValue,
   type DateTimeValue,
+  type FilterSqlColumn,
+  type FilterSqlJoin,
+  type FilterSqlSource,
   type KeyValueEntry,
   type LazyFetchResult,
+  type LogoButtonItem,
+  type NavTabItem,
+  type PolyFormFilterField,
+  type PolyFormFilterModel,
+  type PolyFormSavedView,
+  type UploadedFileCardItem,
 } from "@simplishelf/polyform";
 import type { ShowcaseSection } from "./components/PolyFormShowcaseShell";
-import { AdditionalComponentsShowcase } from "./components/AdditionalComponentsShowcase";
+import { ButtonsShowcase } from "./components/ButtonsShowcase";
 import { RawJsonDataViewer } from "./components/RawJsonDataViewer";
+import savedViewsDemoStyles from "./components/SavedViewsDemo.module.scss";
 
 const loadEmojiData = (): Promise<unknown> =>
   import("../../../src/data/emoji-data.json").then((mod) => mod.default);
@@ -150,6 +152,58 @@ const loadShippingCarriersData = (): Promise<unknown> =>
 const loadIconsData = (): Promise<unknown> =>
   import("../../../src/data/icons.json").then((mod) => mod.default);
 
+const loadCreditCardsData = (): Promise<unknown> =>
+  import("../../../src/data/credit-cards.json").then((mod) => mod.default);
+
+const loadFontFamiliesData = (): Promise<unknown> =>
+  import("../../../src/data/font-families.json").then((mod) => mod.default);
+
+function OpsChipDemo(): JSX.Element {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+      <OpsChip kind="status" value="processing" labels={{ processing: "Processing" }} tone="teal" />
+      <OpsChip kind="count" value={18} countLabel="Products" tone="green" />
+      <OpsChip
+        kind="list"
+        items={[{ id: "verified", label: "Verified", tone: "green" }, { id: "priority", label: "Priority", tone: "amber" }, { id: "web", label: "Website", tone: "blue" }]}
+        maxItems={3}
+      />
+    </div>
+  );
+}
+
+function OpsModalDemo(): JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <PolyFormButton onClick={() => setOpen(true)}>
+        Open details modal
+      </PolyFormButton>
+      <OpsModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Shipment details"
+        subtitle="Order ORD-2048 · carrier pickup scheduled"
+        closeButtonLabel="Close shipment details"
+        wrapContent
+        actions={<PolyFormButton onClick={() => setOpen(false)}>Done</PolyFormButton>}
+      >
+        <p style={{ margin: 0 }}>Your shipment is packed and ready for pickup at the Northstar warehouse.</p>
+      </OpsModal>
+    </>
+  );
+}
+
+function PolyFormToastDemo(): JSX.Element {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+      <PolyFormButton onClick={() => toast.success("Changes saved successfully.")}>Success</PolyFormButton>
+      <PolyFormButton variant="outlined" onClick={() => toast.info("A new shipment update is available.")}>Info</PolyFormButton>
+      <ToastContainer closeButtonAriaLabel="Close notification" position="bottom-right" />
+    </div>
+  );
+}
+
 function MultiSelectDemo() {
   const [value, setValue] = useState<Array<string | number>>([
     "stripe",
@@ -193,6 +247,69 @@ function SelectDemo() {
         onChange={(event) => setStatus(String(event.target.value))}
       />
     </div>
+  );
+}
+
+function IntroductionOverview(): JSX.Element {
+  return (
+    <div className="pf-intro-overview">
+      <p className="pf-intro-lede">
+        PolyForm is a reusable React and TypeScript library for forms and the
+        controls around them. Describe a form with data, connect it to your
+        state, and let the package render consistent controls across your app.
+      </p>
+      <div className="pf-intro-pillars">
+        <article className="pf-intro-pillar">
+          <span className="pf-intro-eyebrow">What it is</span>
+          <h3>A shared form toolkit</h3>
+          <p>
+            Use <code>PolyForm</code> for config-driven forms, or import controls
+            such as text fields, selectors, uploads, date pickers, buttons, and
+            editors on their own.
+          </p>
+        </article>
+        <article className="pf-intro-pillar">
+          <span className="pf-intro-eyebrow">What it aims to solve</span>
+          <h3>Repeated form work</h3>
+          <p>
+            Keep teams from rebuilding the same controls, validation wiring,
+            responsive layouts, and view presentations in every project.
+          </p>
+        </article>
+        <article className="pf-intro-pillar">
+          <span className="pf-intro-eyebrow">How it helps</span>
+          <h3>One consistent building block</h3>
+          <p>
+            Move common form behavior into reusable components while each app
+            keeps ownership of its data, API calls, validation rules, and submit
+            handling.
+          </p>
+        </article>
+      </div>
+    </div>
+  );
+}
+
+function IntroductionSteps(): JSX.Element {
+  return (
+    <ol className="pf-intro-steps">
+      <li>
+        <span className="pf-intro-step-number">1</span>
+        <div><strong>Install PolyForm</strong><p>Add the package and its React peer dependencies to your project.</p></div>
+      </li>
+      <li>
+        <span className="pf-intro-step-number">2</span>
+        <div><strong>Import the stylesheet</strong><p>Load <code>@simplishelf/polyform/style.css</code> once in your app entry.</p></div>
+      </li>
+      <li>
+        <span className="pf-intro-step-number">3</span>
+        <div><strong>Describe and connect your form</strong><p>Pass cards and fields to <code>PolyForm</code>, then connect your form state.</p></div>
+      </li>
+      <li>
+        <span className="pf-intro-step-number">4</span>
+        <div><strong>Use standalone controls when useful</strong><p>Import one component directly when you only need a specific control.</p></div>
+      </li>
+    </ol>
   );
 }
 
@@ -463,6 +580,143 @@ function IconPickerDemo() {
   );
 }
 
+const logoButtonGridItems: readonly LogoButtonItem[] = [
+  { id: "stripe", title: "Stripe", subtitle: "Payment Gateway", logo: "S", logoBg: "#635bff", connected: true },
+  { id: "razorpay", title: "Razorpay", subtitle: "Payment Gateway", logo: "R", logoBg: "#0c2451", connected: true },
+  { id: "paypal", title: "PayPal", subtitle: "Payment Gateway", logo: "P", logoBg: "#003087", connected: false },
+  { id: "brevo", title: "Brevo", subtitle: "Transactional Email", logo: "B", logoBg: "#0b3d2e", connected: true },
+  { id: "shippo", title: "Shippo", subtitle: "Shipping Rates", logo: "Sp", logoBg: "#155e4b", connected: true },
+  { id: "groq", title: "Groq Cloud", subtitle: "AI API Provider", logo: "G", logoBg: "#c2410c", connected: true },
+];
+
+function LogoButtonGridDemo() {
+  const [selected, setSelected] = useState("stripe");
+  return (
+    <LogoButtonGrid
+      selectedId={selected}
+      onSelect={setSelected}
+      items={logoButtonGridItems}
+    />
+  );
+}
+
+const navTabItems: readonly NavTabItem[] = [
+  { id: "integrations", label: "Integrations", icon: <AppsOutlinedIcon fontSize="small" />, badge: "6/18" },
+  { id: "company", label: "Company profile", icon: <BusinessOutlinedIcon fontSize="small" /> },
+  { id: "addresses", label: "Addresses", icon: <PublicOutlinedIcon fontSize="small" />, badge: 2 },
+  { id: "features", label: "Features", icon: <TuneOutlinedIcon fontSize="small" />, badge: "5/7" },
+  { id: "tickets", label: "Support tickets", icon: <SupportAgentOutlinedIcon fontSize="small" /> },
+  { id: "billing", label: "Billing", icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+  { id: "security", label: "Security", icon: <SecurityOutlinedIcon fontSize="small" /> },
+];
+
+function NavTabButtonsDemo() {
+  const [active, setActive] = useState("integrations");
+  return (
+    <NavTabButtons
+      activeId={active}
+      onChange={setActive}
+      ariaLabel="Workspace settings"
+      items={navTabItems}
+    />
+  );
+}
+
+function SearchBarFieldDemo() {
+  const [query, setQuery] = useState("");
+  return (
+    <SearchBarField
+      value={query}
+      onChange={setQuery}
+      onSearch={(next) => console.log("Search:", next)}
+    />
+  );
+}
+
+function FileUploadCardsDemo() {
+  const [files, setFiles] = useState<UploadedFileCardItem[]>([
+    { id: "1", name: "shipment-100101-waybill.jpg", extension: "JPG", sizeLabel: "420 KB" },
+    { id: "2", name: "shipment-100101-inspection.pdf", extension: "PDF", sizeLabel: "1.1 MB" },
+  ]);
+  return (
+    <FileUploadCards
+      title="Other evidence"
+      files={files}
+      maxFiles={10}
+      maxSizeLabel="2.38 MB each"
+      onAddFiles={(incoming) =>
+        setFiles((prev) => [
+          ...prev,
+          ...incoming.map((f, idx) => ({
+            id: `${Date.now()}-${idx}`,
+            name: f.name,
+            extension: f.name.split(".").pop()?.toUpperCase() ?? "FILE",
+            sizeLabel: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+          })),
+        ])
+      }
+      onDelete={(id) => setFiles((prev) => prev.filter((item) => item.id !== id))}
+    />
+  );
+}
+
+function ToggleSwitchDemo() {
+  const [values, setValues] = useState<Record<string, boolean>>({
+    email: true,
+    sms: false,
+  });
+  return (
+    <GroupedToggleSwitch
+      values={values}
+      onChange={setValues}
+      items={[
+        { id: "email", label: "Email" },
+        { id: "sms", label: "SMS" },
+      ]}
+    />
+  );
+}
+
+function CheckboxPermissionCardDemo() {
+  const [selected, setSelected] = useState<string[]>(["orders"]);
+  return (
+    <GroupedCheckboxList
+      selectedIds={selected}
+      onChange={setSelected}
+      items={[
+        { id: "orders", label: "Orders" },
+        { id: "inventory", label: "Inventory" },
+        { id: "customers", label: "Customers" },
+      ]}
+    />
+  );
+}
+
+function CreditCardPaymentFormDemo() {
+  const [card, setCard] = useState<CreditCardPaymentFormValue>({
+    cardholderName: "Alex Vance",
+    cardNumber: "4111 1111 1111 1111",
+    expiration: "12/28",
+    cvc: "123",
+    firstName: "Alex",
+    lastName: "Vance",
+    billingAddress: {
+      streetAddress: "123 Market Street",
+      streetAddress2: "Suite 400",
+      city: "San Francisco",
+      state: "California",
+      postalCode: "94105",
+      country: "United States",
+    },
+  });
+  return (
+    <CreditCardPaymentForm
+      value={card}
+      onChange={setCard}
+    />
+  );
+}
+
 function LogoUploadDemo() {
   const [logoUrl, setLogoUrl] = useState("");
   return (
@@ -550,42 +804,296 @@ function CodeEditorDemo() {
   );
 }
 
-function PolyFormContentCardDemo() {
-  const [checked, setChecked] = useState(true);
-  return (
-    <PolyFormContentCard
-      title="Sync settings"
-      subtitle="Framed layout container with checkbox option and action row."
-    >
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <PolyFormCheckboxOption
-          checked={checked}
-          onChange={setChecked}
-          label="Enable automatic inventory sync"
-        />
-        <PolyFormActionRow>
-          <PolyFormActionButton type="button" appearance="secondary" onClick={() => setChecked(false)}>
-            Reset
-          </PolyFormActionButton>
-          <PolyFormActionButton type="button" onClick={() => setChecked(true)}>
-            Apply changes
-          </PolyFormActionButton>
-        </PolyFormActionRow>
-      </div>
-    </PolyFormContentCard>
-  );
-}
-
 function PaginationDemo() {
   const [page, setPage] = useState(2);
+  const [pageSize, setPageSize] = useState(25);
   return (
     <PaginationComponent
       totalItems={142}
-      pageSize={12}
+      pageSize={pageSize}
       currentPage={page}
       itemLabel="products"
       onPageChange={(_e, nextPage) => setPage(nextPage)}
+      onPageSizeChange={(nextPageSize) => {
+        setPageSize(nextPageSize);
+        setPage(1);
+      }}
     />
+  );
+}
+
+const FILTER_FIELDS: readonly PolyFormFilterField[] = [
+  { field: "order.status", headerName: "Order status", type: "string" },
+  { field: "order.total", headerName: "Order total", type: "number" },
+  { field: "order.createdAt", headerName: "Order date", type: "date" },
+  { field: "order.paymentMethod", headerName: "Payment method", type: "list" },
+  { field: "user.name", headerName: "Customer name", type: "string" },
+  { field: "user.email", headerName: "Customer email", type: "string" },
+  { field: "user.country", headerName: "Customer country", type: "string" },
+  { field: "user.isVerified", headerName: "Verified customer", type: "boolean" },
+  { field: "user.customerSince", headerName: "Customer since", type: "date" },
+  { field: "product.title", headerName: "Product title", type: "string" },
+  { field: "product.category", headerName: "Product category", type: "list" },
+  { field: "product.price", headerName: "Product price", type: "number" },
+  { field: "product.stock", headerName: "Available stock", type: "number" },
+  { field: "shipping.city", headerName: "Shipping city", type: "string" },
+  { field: "shipping.country", headerName: "Shipping country", type: "string" },
+  { field: "shipping.carrier", headerName: "Shipping carrier", type: "string" },
+  { field: "shipping.status", headerName: "Shipping status", type: "string" },
+];
+
+const INITIAL_FILTER_MODEL: PolyFormFilterModel = {
+  items: [
+    { id: "filter-verified", field: "user.isVerified", operator: "is", value: true },
+    { id: "filter-order-status", field: "order.status", operator: "equals", value: "processing" },
+    { id: "filter-product-title", field: "product.title", operator: "contains", value: "wireless" },
+    { id: "filter-product-category", field: "product.category", operator: "isOneOf", value: ["electronics", "accessories"] },
+    { id: "filter-product-price", field: "product.price", operator: ">=", value: 100 },
+    { id: "filter-product-stock", field: "product.stock", operator: ">", value: 0 },
+    { id: "filter-user-country", field: "user.country", operator: "equals", value: "United States" },
+    { id: "filter-shipping-city", field: "shipping.city", operator: "equals", value: "San Francisco" },
+    { id: "filter-order-date", field: "order.createdAt", operator: "after", value: "2025-12-01" },
+    { id: "filter-user-email", field: "user.email", operator: "endsWith", value: "@northstar.example" },
+    { id: "filter-shipping-carrier", field: "shipping.carrier", operator: "equals", value: "FedEx" },
+  ],
+  logicOperator: "and",
+  filterQuery: {
+    id: "orders-root",
+    combinator: "and",
+    rules: [
+      { id: "filter-verified", field: "user.isVerified", operator: "is", value: true },
+      { id: "filter-order-status", field: "order.status", operator: "equals", value: "processing" },
+      {
+        id: "product-group",
+        combinator: "or",
+        rules: [
+          { id: "filter-product-title", field: "product.title", operator: "contains", value: "wireless" },
+          { id: "filter-product-category", field: "product.category", operator: "isOneOf", value: ["electronics", "accessories"] },
+          {
+            id: "product-price-stock-group",
+            combinator: "and",
+            rules: [
+              { id: "filter-product-price", field: "product.price", operator: ">=", value: 100 },
+              { id: "filter-product-stock", field: "product.stock", operator: ">", value: 0 },
+            ],
+          },
+        ],
+      },
+      {
+        id: "location-group",
+        combinator: "or",
+        rules: [
+          { id: "filter-user-country", field: "user.country", operator: "equals", value: "United States" },
+          { id: "filter-shipping-city", field: "shipping.city", operator: "equals", value: "San Francisco" },
+        ],
+      },
+      { id: "filter-order-date", field: "order.createdAt", operator: "after", value: "2025-12-01" },
+      { id: "filter-user-email", field: "user.email", operator: "endsWith", value: "@northstar.example" },
+      { id: "filter-shipping-carrier", field: "shipping.carrier", operator: "equals", value: "FedEx" },
+    ],
+  },
+};
+
+const FILTER_SQL_COLUMNS: readonly FilterSqlColumn[] = [
+  { field: "order.id", expression: "o.id", tableAlias: "o", type: "number" },
+  { field: "order.status", expression: "o.status", tableAlias: "o", type: "string" },
+  { field: "order.total", expression: "o.total_amount", tableAlias: "o", type: "number" },
+  { field: "order.createdAt", expression: "o.created_at", tableAlias: "o", type: "date" },
+  { field: "order.paymentMethod", expression: "o.payment_method", tableAlias: "o", type: "list" },
+  { field: "user.id", expression: "u.id", tableAlias: "u", type: "number" },
+  { field: "user.name", expression: "u.full_name", tableAlias: "u", type: "string" },
+  { field: "user.email", expression: "u.email", tableAlias: "u", type: "string" },
+  { field: "user.country", expression: "u.country", tableAlias: "u", type: "string" },
+  { field: "user.isVerified", expression: "u.is_verified", tableAlias: "u", type: "boolean" },
+  { field: "user.customerSince", expression: "u.created_at", tableAlias: "u", type: "date" },
+  { field: "product.id", expression: "p.id", tableAlias: "p", type: "number" },
+  { field: "product.title", expression: "p.title", tableAlias: "p", type: "string" },
+  { field: "product.category", expression: "p.category", tableAlias: "p", type: "list" },
+  { field: "product.price", expression: "p.unit_price", tableAlias: "p", type: "number" },
+  { field: "product.stock", expression: "p.stock_quantity", tableAlias: "p", type: "number" },
+  { field: "shipping.id", expression: "s.id", tableAlias: "s", type: "number" },
+  { field: "shipping.city", expression: "s.city", tableAlias: "s", type: "string" },
+  { field: "shipping.country", expression: "s.country", tableAlias: "s", type: "string" },
+  { field: "shipping.carrier", expression: "s.carrier", tableAlias: "s", type: "string" },
+  { field: "shipping.status", expression: "s.status", tableAlias: "s", type: "string" },
+];
+
+const FILTER_OUTPUT_COLUMNS = [
+  { value: "user.id", label: "User ID" },
+  { value: "user.name", label: "Name" },
+  { value: "user.email", label: "Email" },
+  { value: "user.country", label: "Country" },
+  { value: "user.isVerified", label: "Verified" },
+  { value: "user.customerSince", label: "Customer since" },
+  { value: "order.id", label: "Order ID" },
+  { value: "order.status", label: "Order status" },
+  { value: "order.total", label: "Order total" },
+  { value: "product.title", label: "Product title" },
+  { value: "product.category", label: "Product category" },
+  { value: "product.price", label: "Product price" },
+  { value: "shipping.city", label: "Shipping city" },
+  { value: "shipping.carrier", label: "Shipping carrier" },
+];
+
+const FILTER_SQL_BASES = [
+  { value: "orders", label: "Orders", from: { table: "orders", alias: "o" }, orderBy: ["o.created_at DESC"] },
+  { value: "users", label: "Users", from: { table: "users", alias: "u" }, orderBy: ["u.created_at DESC"] },
+  { value: "products", label: "Products", from: { table: "products", alias: "p" }, orderBy: ["p.title ASC"] },
+  { value: "shipping", label: "Shipping addresses", from: { table: "shipping_addresses", alias: "s" }, orderBy: ["s.city ASC"] },
+] as const satisfies readonly { value: string; label: string; from: FilterSqlSource; orderBy: readonly string[] }[];
+
+type FilterSqlBaseId = (typeof FILTER_SQL_BASES)[number]["value"];
+
+const FILTER_SQL_JOINS: Readonly<Record<FilterSqlBaseId, readonly FilterSqlJoin[]>> = {
+  orders: [
+    { alias: "u", table: "users", on: "u.id = o.user_id" },
+    { alias: "oi", table: "order_items", on: "oi.order_id = o.id" },
+    { alias: "p", table: "products", on: "p.id = oi.product_id", requires: ["oi"] },
+    { alias: "s", table: "shipping_addresses", on: "s.id = o.shipping_address_id", type: "LEFT JOIN" },
+  ],
+  users: [
+    { alias: "o", table: "orders", on: "o.user_id = u.id" },
+    { alias: "oi", table: "order_items", on: "oi.order_id = o.id", requires: ["o"] },
+    { alias: "p", table: "products", on: "p.id = oi.product_id", requires: ["oi"] },
+    { alias: "s", table: "shipping_addresses", on: "s.id = o.shipping_address_id", type: "LEFT JOIN", requires: ["o"] },
+  ],
+  products: [
+    { alias: "oi", table: "order_items", on: "oi.product_id = p.id" },
+    { alias: "o", table: "orders", on: "o.id = oi.order_id", requires: ["oi"] },
+    { alias: "u", table: "users", on: "u.id = o.user_id", requires: ["o"] },
+    { alias: "s", table: "shipping_addresses", on: "s.id = o.shipping_address_id", type: "LEFT JOIN", requires: ["o"] },
+  ],
+  shipping: [
+    { alias: "o", table: "orders", on: "o.shipping_address_id = s.id" },
+    { alias: "u", table: "users", on: "u.id = o.user_id", requires: ["o"] },
+    { alias: "oi", table: "order_items", on: "oi.order_id = o.id", requires: ["o"] },
+    { alias: "p", table: "products", on: "p.id = oi.product_id", requires: ["oi"] },
+  ],
+};
+
+function AndOrFilterBuilderDemo() {
+  const [model, setModel] = useState<PolyFormFilterModel>(INITIAL_FILTER_MODEL);
+  const [baseId, setBaseId] = useState<FilterSqlBaseId>("users");
+  const [selectedFields, setSelectedFields] = useState<Array<string | number>>([
+    "user.name",
+    "user.email",
+    "user.country",
+  ]);
+  const base = FILTER_SQL_BASES.find((table) => table.value === baseId) ?? FILTER_SQL_BASES[1];
+  const sqlPreview = buildFilterSql(model, {
+    from: base.from,
+    columns: FILTER_SQL_COLUMNS,
+    selectedFields: selectedFields.map(String),
+    joins: FILTER_SQL_JOINS[baseId],
+    orderBy: base.orderBy,
+  });
+  return (
+    <div className="pf-filter-builder-demo">
+      <AndOrFilterBuilder
+        title="Match across orders, products, customers, and shipping"
+        columns={FILTER_FIELDS}
+        initialModel={INITIAL_FILTER_MODEL}
+        onChange={setModel}
+        showLivePreview
+        livePreviewTitle="Live filter preview"
+        addConditionLabel="Add condition"
+        emptyMessage="Add a condition to start building this filter."
+      />
+      <section className="pf-filter-sql-card" aria-live="polite" aria-label="Equivalent SQL query">
+        <header className="pf-filter-sql-header">
+          <div>
+            <span className="pf-filter-preview-eyebrow">Equivalent SQL</span>
+            <h3>Generated query</h3>
+            <p>Current filter values are rendered directly in the query.</p>
+          </div>
+          <span className="pf-filter-sql-dialect">PostgreSQL · inline values</span>
+        </header>
+        <div className="pf-filter-sql-controls">
+          <SelectInput
+            label="FROM table"
+            value={baseId}
+            options={FILTER_SQL_BASES.map(({ value, label }) => ({ value, label }))}
+            onChange={(event) => setBaseId(event.target.value as FilterSqlBaseId)}
+          />
+          <CheckboxGroupInput
+            label="SELECT columns"
+            row
+            options={FILTER_OUTPUT_COLUMNS}
+            value={selectedFields}
+            onChange={setSelectedFields}
+          />
+          <p className="pf-filter-sql-hint">
+            Only joins needed by the selected columns and complete filter conditions are included. Clear all conditions and keep Users selected to see a users-only query.
+          </p>
+        </div>
+        <pre className="pf-filter-sql-code">{sqlPreview}</pre>
+        <details className="pf-filter-json-details">
+          <summary>View filter model JSON</summary>
+          <pre>{JSON.stringify(model.filterQuery ?? model, null, 2)}</pre>
+        </details>
+      </section>
+    </div>
+  );
+}
+
+function SavedViewsNavigationDemo() {
+  const columns: PolyFormFilterField[] = [
+    { field: "status", headerName: "Status", type: "string" },
+    { field: "total", headerName: "Order total", type: "number" },
+    { field: "customer.verified", headerName: "Customer verified", type: "boolean" },
+  ];
+  const [views, setViews] = useState<PolyFormSavedView[]>([
+    {
+      id: "priority-orders",
+      name: "Priority orders",
+      notes: "Orders that need a quick follow up.",
+      filterModel: {
+        items: [{ field: "status", operator: "equals", value: "Processing" }],
+        logicOperator: "and",
+      },
+    },
+    {
+      id: "large-orders",
+      name: "Large orders",
+      filterModel: {
+        items: [{ field: "total", operator: ">=", value: 250 }],
+        logicOperator: "and",
+      },
+    },
+  ]);
+  const [selectedViewId, setSelectedViewId] = useState<string | null>("priority-orders");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingView, setEditingView] = useState<PolyFormSavedView | null>(null);
+
+  return (
+    <div className={savedViewsDemoStyles.container}>
+      <SavedViewsNavigation
+        columns={columns}
+        views={views}
+        selectedViewId={selectedViewId}
+        dialogOpen={dialogOpen}
+        initialView={editingView}
+        onDialogOpenChange={setDialogOpen}
+        onAdd={() => { setEditingView(null); setDialogOpen(true); }}
+        onEdit={(view) => { setEditingView(view); setDialogOpen(true); }}
+        onSelect={(view) => setSelectedViewId(view?.id ?? null)}
+        onSave={(draft, original) => {
+          if (original) {
+            setViews((current) => current.map((view) => view.id === original.id ? { ...original, ...draft } : view));
+            setEditingView(null);
+            return;
+          }
+          const created = { id: `view-${Date.now()}`, ...draft };
+          setViews((current) => [...current, created]);
+          setSelectedViewId(created.id);
+          setEditingView(null);
+        }}
+        onDelete={(view) => {
+          setViews((current) => current.filter((item) => item.id !== view.id));
+          if (selectedViewId === view.id) setSelectedViewId(null);
+        }}
+      />
+    </div>
   );
 }
 
@@ -771,26 +1279,13 @@ function RadioGroupDemo() {
 }
 
 function CheckboxInputDemo() {
-  const [marketing, setMarketing] = useState(true);
-  const [terms, setTerms] = useState(false);
+  const [active, setActive] = useState(true);
   return (
-    <div style={{ display: "grid", gap: 8, maxWidth: 420 }}>
+    <div>
       <CheckboxInput
-        label="Send order status notifications"
-        checked={marketing}
-        onChange={setMarketing}
-        helperText="Customers receive SMS and email updates."
-      />
-      <CheckboxInput
-        label="Require signature on delivery"
-        checked={terms}
-        onChange={setTerms}
-      />
-      <CheckboxInput
-        label="Archived channel (disabled)"
-        checked={false}
-        onChange={() => undefined}
-        disabled
+        label="Active"
+        checked={active}
+        onChange={setActive}
       />
     </div>
   );
@@ -1041,36 +1536,71 @@ function AddressFormDemo() {
   );
 }
 
-function FloatingTestDataFabDemo() {
-  const [showFab, setShowFab] = useState(false);
-  const [loading, setLoading] = useState(false);
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-      <PolyFormTestFillButton
-        onAfterFill={() => "Sample callback executed."}
-      />
-      <PolyFormActionButton
-        type="button"
-        appearance="secondary"
-        onClick={() => setShowFab((prev) => !prev)}
-      >
-        {showFab ? "Hide FloatingTestDataFab" : "Preview FloatingTestDataFab"}
-      </PolyFormActionButton>
-      {showFab && (
-        <FloatingTestDataFab
-          loading={loading}
-          onClick={() => {
-            setLoading(true);
-            setTimeout(() => setLoading(false), 800);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
 export function buildPolyFormSections(): ShowcaseSection[] {
   return [
+    {
+      id: "introduction",
+      group: "Getting Started",
+      label: "Introduction",
+      description: "What PolyForm is, what it is designed to solve, and how to start using its form renderer and standalone components.",
+      icon: <InfoOutlinedIcon sx={{ fontSize: 18 }} />,
+      items: [
+        {
+          id: "polyform-introduction-overview",
+          name: "What PolyForm is and why it exists",
+          description: "A reusable React and TypeScript toolkit for consistent, config-driven forms and standalone controls.",
+          tags: ["Introduction", "React", "TypeScript", "Reusable Forms"],
+          render: () => <IntroductionOverview />,
+        },
+        {
+          id: "polyform-introduction-usage",
+          name: "How to use PolyForm",
+          description: "Install the package, import its stylesheet, define cards and fields, then connect your own form state.",
+          tags: ["Getting Started", "PolyForm", "Field Config", "Standalone Components"],
+          code: `import { useForm } from "react-hook-form";
+import {
+  FieldType,
+  PolyForm,
+  type FormCardConfig,
+} from "@simplishelf/polyform";
+
+type ContactValues = {
+  company: string;
+  email: string;
+};
+
+const cards: Array<FormCardConfig<ContactValues>> = [
+  {
+    header: "Contact details",
+    subtitle: "Fields are described as data.",
+    sections: [
+      {
+        fields: [
+          { name: "company", label: "Company", required: true },
+          { name: "email", label: "Email", type: FieldType.Email },
+        ],
+      },
+    ],
+  },
+];
+
+export function ContactForm() {
+  const form = useForm<ContactValues>({
+    defaultValues: { company: "", email: "" },
+  });
+
+  return (
+    <PolyForm
+      cards={cards}
+      control={form.control}
+      errors={form.formState.errors}
+    />
+  );
+}`,
+          render: () => <IntroductionSteps />,
+        },
+      ],
+    },
     {
       id: "text-basic",
       group: "Form Controls",
@@ -1404,19 +1934,18 @@ export function PlanRadioGroup() {
         {
           id: "checkbox-input",
           name: "CheckboxInput",
-          description: "Single checkbox with label, helper text, error, and disabled states.",
+          description: "A single controlled checkbox with a label.",
           tags: ["Checkbox", "Boolean"],
           code: `import { useState } from "react";
 import { CheckboxInput } from "@simplishelf/polyform";
 
-export function OrderNotificationsCheckbox() {
-  const [checked, setChecked] = useState(true);
+export function SimpleCheckbox() {
+  const [active, setActive] = useState(true);
   return (
     <CheckboxInput
-      label="Send order status notifications"
-      checked={checked}
-      onChange={setChecked}
-      helperText="Customers receive SMS and email updates."
+      label="Active"
+      checked={active}
+      onChange={setActive}
     />
   );
 }`,
@@ -1448,6 +1977,57 @@ export function ChannelsCheckboxGroup() {
   );
 }`,
           render: () => <CheckboxGroupDemo />,
+        },
+        {
+          id: "toggle-switch",
+          name: "GroupedToggleSwitch",
+          description: "A simple list of independent toggle switches.",
+          tags: ["Toggle", "Array"],
+          code: `import { useState } from "react";
+import { GroupedToggleSwitch } from "@simplishelf/polyform";
+
+export function ToggleList() {
+  const [values, setValues] = useState<Record<string, boolean>>({
+    email: true,
+    sms: false,
+  });
+
+  return (
+    <GroupedToggleSwitch
+      values={values}
+      onChange={setValues}
+      items={[
+        { id: "email", label: "Email" },
+        { id: "sms", label: "SMS" },
+      ]}
+    />
+  );
+}`,
+          render: () => <ToggleSwitchDemo />,
+        },
+        {
+          id: "grouped-checkbox-list",
+          name: "GroupedCheckboxList",
+          description: "A simple list of independent checkboxes.",
+          tags: ["Checkboxes", "Array"],
+          code: `import { useState } from "react";
+import { GroupedCheckboxList } from "@simplishelf/polyform";
+
+export function CheckboxList() {
+  const [selectedIds, setSelectedIds] = useState<string[]>(["orders"]);
+
+  return (
+    <GroupedCheckboxList
+      selectedIds={selectedIds}
+      onChange={setSelectedIds}
+      items={[
+        { id: "orders", label: "Orders" },
+        { id: "inventory", label: "Inventory" },
+      ]}
+    />
+  );
+}`,
+          render: () => <CheckboxPermissionCardDemo />,
         },
       ],
     },
@@ -1637,6 +2217,20 @@ export function SearchExamples() {
   );
 }`,
           render: () => <SearchDemo />,
+        },
+        {
+          id: "search-bar-field",
+          name: "SearchBarField",
+          description: "Full-width catalog search bar with leading icon and solid emerald Search button.",
+          tags: ["Search", "Bar", "CTA"],
+          code: `import { useState } from "react";
+import { SearchBarField } from "@simplishelf/polyform";
+
+export function CatalogSearch() {
+  const [query, setQuery] = useState("");
+  return <SearchBarField value={query} onChange={setQuery} onSearch={(q) => console.log(q)} />;
+}`,
+          render: () => <SearchBarFieldDemo />,
         },
         {
           id: "color-picker-input",
@@ -1885,6 +2479,26 @@ export function DocumentsUploader() {
 }`,
           render: () => <MultipleFileUploadDemo />,
         },
+        {
+          id: "file-upload-cards",
+          name: "FileUploadCards",
+          description: "Uploaded file cards with type icon, extension pill, Download button, Delete button, and Browse Files dropzone.",
+          tags: ["Files", "Download", "Delete"],
+          code: `import { useState } from "react";
+import { FileUploadCards, type UploadedFileCardItem } from "@simplishelf/polyform";
+
+export function EvidenceUploader() {
+  const [files, setFiles] = useState<UploadedFileCardItem[]>([]);
+  return (
+    <FileUploadCards
+      title="Other evidence"
+      files={files}
+      onDelete={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+    />
+  );
+}`,
+          render: () => <FileUploadCardsDemo />,
+        },
       ],
     },
     {
@@ -1963,282 +2577,137 @@ export function ShippingAddressForm() {
       ],
     },
     {
-      id: "buttons",
+      id: "table-components",
       group: "UI & Commerce",
-      label: "Buttons & Wallets",
-      description: "Standardized buttons, action bars, and payment wallet buttons.",
-      icon: <SmartButtonOutlinedIcon sx={{ fontSize: 18 }} />,
+      label: "Table Components",
+      description: "Reusable controls for filtering and navigating tabular data.",
+      icon: <TableChartOutlinedIcon sx={{ fontSize: 18 }} />,
       items: [
         {
-          id: "polyform-buttons",
-          name: "PolyFormButton, BlueButton, RedButton & LinkButton",
-          description: "Core action buttons and pressable surface.",
-          tags: ["Buttons", "Actions"],
-          code: `import { BlueButton, LinkButton, PolyFormButton, RedButton } from "@simplishelf/polyform";
-
-export function CoreButtons() {
-  return (
-    <>
-      <PolyFormButton>Save</PolyFormButton>
-      <BlueButton>Confirm</BlueButton>
-      <RedButton>Delete</RedButton>
-      <LinkButton>View details</LinkButton>
-    </>
-  );
-}`,
-          render: () => (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-              <PolyFormButton>PolyFormButton</PolyFormButton>
-              <BlueButton>BlueButton</BlueButton>
-              <RedButton>RedButton</RedButton>
-              <LinkButton>LinkButton</LinkButton>
-              <PolyFormPressable onPress={() => undefined} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #d5e5d9", background: "#fff", cursor: "pointer" }}>
-                PolyFormPressable
-              </PolyFormPressable>
-            </div>
-          ),
-        },
-        {
-          id: "icon-button",
-          name: "IconButton",
-          description: "Stable PolyForm wrapper around MUI IconButton for compact toolbar and row actions.",
-          tags: ["Icon", "Action"],
-          code: `import { IconButton } from "@simplishelf/polyform";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-
-export function RowActions() {
-  return (
-    <IconButton aria-label="Edit item" onClick={() => undefined}>
-      <EditOutlinedIcon fontSize="small" />
-    </IconButton>
-  );
-}`,
-          render: () => (
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <IconButton aria-label="Edit" color="primary">
-                <EditOutlinedIcon fontSize="small" />
-              </IconButton>
-              <IconButton aria-label="Share">
-                <ShareOutlinedIcon fontSize="small" />
-              </IconButton>
-              <IconButton aria-label="Delete" color="error">
-                <DeleteOutlineOutlinedIcon fontSize="small" />
-              </IconButton>
-            </div>
-          ),
-        },
-        {
-          id: "test-fill-buttons",
-          name: "PolyFormTestFillButton & FloatingTestDataFab",
-          description: "Inline and floating action buttons for populating registered forms with sample data.",
-          tags: ["Test Data", "FAB"],
-          code: `import { FloatingTestDataFab, PolyFormTestFillButton } from "@simplishelf/polyform";
-
-export function TestDataControls() {
-  return (
-    <>
-      <PolyFormTestFillButton onAfterFill={() => "Sample data applied."} />
-      <FloatingTestDataFab loading={false} onClick={() => undefined} />
-    </>
-  );
-}`,
-          render: () => <FloatingTestDataFabDemo />,
-        },
-        {
-          id: "grid-action-bar",
-          name: "GridActionBar & GridActionButton",
-          description: "Toolbar action bar for data grids and tables.",
-          tags: ["Toolbar", "Grid"],
-          code: `import { GridActionBar, GridActionButton } from "@simplishelf/polyform";
-
-export function TableActions() {
-  return (
-    <GridActionBar>
-      <GridActionButton>Export CSV</GridActionButton>
-      <GridActionButton appearance="secondary">Refresh</GridActionButton>
-    </GridActionBar>
-  );
-}`,
-          render: () => (
-            <GridActionBar>
-              <GridActionButton>Export CSV</GridActionButton>
-              <GridActionButton appearance="secondary">Refresh</GridActionButton>
-            </GridActionBar>
-          ),
-        },
-        {
-          id: "payment-wallet-group",
-          name: "PaymentWalletGroup",
-          description: "Branded Apple Pay, Google Pay, PayPal, Klarna, and Razorpay express buttons.",
-          tags: ["Wallets", "Checkout"],
-          code: `import {
-  ApplePayButton,
-  GooglePayButton,
-  KlarnaButton,
-  PayPalButton,
-  PaymentWalletGroup,
-  RazorpayButton,
-} from "@simplishelf/polyform";
-
-export function WalletButtons() {
-  return (
-    <PaymentWalletGroup>
-      <ApplePayButton onClick={() => undefined} />
-      <GooglePayButton onClick={() => undefined} />
-      <PayPalButton onClick={() => undefined} />
-      <KlarnaButton onClick={() => undefined} />
-      <RazorpayButton onClick={() => undefined} />
-    </PaymentWalletGroup>
-  );
-}`,
-          render: () => (
-            <PaymentWalletGroup>
-              <ApplePayButton onClick={() => undefined} />
-              <GooglePayButton onClick={() => undefined} />
-              <PayPalButton onClick={() => undefined} />
-              <KlarnaButton onClick={() => undefined} />
-              <RazorpayButton onClick={() => undefined} />
-            </PaymentWalletGroup>
-          ),
-        },
-      ],
-    },
-    {
-      id: "typography",
-      group: "UI & Commerce",
-      label: "Typography & Fonts",
-      description: "Consistent heading, subheading, body, label, required asterisk, and font primitives.",
-      icon: <FormatSizeOutlinedIcon sx={{ fontSize: 18 }} />,
-      items: [
-        {
-          id: "typography-scale",
-          name: "Header, Subheader, BodyText, FieldLabel & RequiredAsterisk",
-          description: "Core PolyForm typographic hierarchy and required-field indicator.",
-          tags: ["Typography", "Labels"],
-          code: `import {
-  BodyText,
-  FieldLabel,
-  Header,
-  PrimaryFont,
-  RequiredAsterisk,
-  SecondaryFont,
-  Subheader,
-} from "@simplishelf/polyform";
-
-export function TypeScale() {
-  return (
-    <>
-      <Header label="Section Header" />
-      <Subheader label="Supporting subheader" />
-      <BodyText>Readable body copy across forms and cards.</BodyText>
-      <FieldLabel>Storefront name <RequiredAsterisk /></FieldLabel>
-      <PrimaryFont>PrimaryFont sample text</PrimaryFont>
-      <SecondaryFont>SecondaryFont muted helper text</SecondaryFont>
-    </>
-  );
-}`,
-          render: () => (
-            <div style={{ display: "grid", gap: 10 }}>
-              <Header label="Section Header" />
-              <Subheader label="Supporting subheader" />
-              <BodyText>Readable body copy used across forms, drawers, and operational cards.</BodyText>
-              <FieldLabel>
-                Storefront name <RequiredAsterisk />
-              </FieldLabel>
-              <PrimaryFont>PrimaryFont sample text</PrimaryFont>
-              <SecondaryFont>SecondaryFont muted helper text</SecondaryFont>
-            </div>
-          ),
-        },
-      ],
-    },
-    {
-      id: "layout",
-      group: "UI & Commerce",
-      label: "Layout & Pagination",
-      description: "Framed layout cards, card grids, grid frames, and pagination controls.",
-      icon: <DashboardOutlinedIcon sx={{ fontSize: 18 }} />,
-      items: [
-        {
-          id: "polyform-card-grid",
-          name: "PolyFormLayout, PolyFormCardGrid & PolyFormGridFrame",
-          description: "Multi-column card layout shell and embedded data-grid sizing wrapper.",
-          tags: ["Grid", "Layout", "Frame"],
-          code: `import { PolyFormCardGrid, PolyFormContentCard, PolyFormGridFrame, PolyFormLayout } from "@simplishelf/polyform";
-
-export function FormLayoutShell() {
-  return (
-    <PolyFormLayout>
-      <PolyFormCardGrid columns={2}>
-        <PolyFormContentCard title="Column 1">Content A</PolyFormContentCard>
-        <PolyFormContentCard title="Column 2">Content B</PolyFormContentCard>
-      </PolyFormCardGrid>
-      <PolyFormGridFrame>Embedded data grid container</PolyFormGridFrame>
-    </PolyFormLayout>
-  );
-}`,
-          render: () => (
-            <PolyFormLayout>
-              <PolyFormCardGrid columns={2}>
-                <PolyFormContentCard title="Primary details" subtitle="Responsive 2-column grid item.">
-                  <BodyText>Card content A</BodyText>
-                </PolyFormContentCard>
-                <PolyFormContentCard title="Secondary details" subtitle="Consistent spacing and borders.">
-                  <BodyText>Card content B</BodyText>
-                </PolyFormContentCard>
-              </PolyFormCardGrid>
-              <PolyFormGridFrame>
-                <div style={{ padding: 16, border: "1px dashed #c8d9ce", borderRadius: 10, background: "#f7fbf8", color: "#557063", fontSize: 13 }}>
-                  PolyFormGridFrame — sizing wrapper for embedded tables and data grids.
-                </div>
-              </PolyFormGridFrame>
-            </PolyFormLayout>
-          ),
-        },
-        {
-          id: "polyform-content-card",
-          name: "PolyFormContentCard",
-          description: "Reusable framed card with PolyFormCheckboxOption and PolyFormActionRow.",
-          tags: ["Card", "Layout"],
+          id: "and-or-filter-builder",
+          name: "AndOrFilterBuilder",
+          description: "Build nested filters and preview SQL that updates its projection, WHERE clause, and required joins as the conditions change.",
+          tags: ["Tables", "Filtering", "AND", "OR", "Nested Groups", "SQL"],
           code: `import { useState } from "react";
 import {
-  PolyFormActionButton,
-  PolyFormActionRow,
-  PolyFormCheckboxOption,
-  PolyFormContentCard,
+  AndOrFilterBuilder,
+  buildFilterSql,
+  type PolyFormFilterField,
+  type PolyFormFilterModel,
 } from "@simplishelf/polyform";
 
-export function SyncSettingsCard() {
-  const [checked, setChecked] = useState(true);
+const columns: PolyFormFilterField[] = [
+  { field: "user.email", headerName: "Email", type: "string" },
+  { field: "product.title", headerName: "Product title", type: "string" },
+];
+const sqlColumns = [
+  { field: "user.email", expression: "u.email", tableAlias: "u", type: "string" },
+  { field: "product.title", expression: "p.title", tableAlias: "p", type: "string" },
+];
+const joins = [
+  { alias: "o", table: "orders", on: "o.user_id = u.id" },
+  { alias: "oi", table: "order_items", on: "oi.order_id = o.id", requires: ["o"] },
+  { alias: "p", table: "products", on: "p.id = oi.product_id", requires: ["oi"] },
+];
+
+export function OrderFilters() {
+  const [filter, setFilter] = useState<PolyFormFilterModel>({
+    items: [],
+    logicOperator: "and",
+  });
+
   return (
-    <PolyFormContentCard title="Sync settings" subtitle="Configure automatic updates.">
-      <PolyFormCheckboxOption checked={checked} onChange={setChecked} label="Enable inventory sync" />
-      <PolyFormActionRow>
-        <PolyFormActionButton type="button" appearance="secondary">Reset</PolyFormActionButton>
-        <PolyFormActionButton type="button">Apply</PolyFormActionButton>
-      </PolyFormActionRow>
-    </PolyFormContentCard>
+    <>
+      <AndOrFilterBuilder columns={columns} onChange={setFilter} showLivePreview />
+      <pre>{buildFilterSql(filter, {
+        from: { table: "users", alias: "u" },
+        columns: sqlColumns,
+        selectedFields: ["user.email"],
+        joins,
+        orderBy: ["u.email ASC"],
+      })}</pre>
+    </>
   );
 }`,
-          render: () => <PolyFormContentCardDemo />,
+          render: () => <AndOrFilterBuilderDemo />,
+        },
+        {
+          id: "saved-views-navigation",
+          name: "SavedViewsNavigation",
+          description: "A complete saved-view sidebar with all-data selection, add and edit dialogs, nested AND/OR filters, and delete actions.",
+          tags: ["Tables", "Views", "Navigation", "CRUD", "Filtering"],
+          code: `import { useState } from "react";
+import {
+  SavedViewsNavigation,
+  type PolyFormFilterField,
+  type PolyFormSavedView,
+} from "@simplishelf/polyform/tables";
+
+const columns: PolyFormFilterField[] = [
+  { field: "status", headerName: "Status", type: "string" },
+  { field: "total", headerName: "Order total", type: "number" },
+  { field: "customer.verified", headerName: "Customer verified", type: "boolean" },
+];
+
+export function SavedViews() {
+  const [views, setViews] = useState<PolyFormSavedView[]>([]);
+  const [selectedViewId, setSelectedViewId] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingView, setEditingView] = useState<PolyFormSavedView | null>(null);
+
+  return (
+    <SavedViewsNavigation
+      columns={columns}
+      views={views}
+      selectedViewId={selectedViewId}
+      dialogOpen={dialogOpen}
+      initialView={editingView}
+      onDialogOpenChange={setDialogOpen}
+      onAdd={() => { setEditingView(null); setDialogOpen(true); }}
+      onEdit={(view) => { setEditingView(view); setDialogOpen(true); }}
+      onSelect={(view) => setSelectedViewId(view?.id ?? null)}
+      onSave={(draft, original) => {
+        if (original) {
+          setViews((current) => current.map((view) => view.id === original.id ? { ...original, ...draft } : view));
+          setEditingView(null);
+          return;
+        }
+        const created = { id: crypto.randomUUID(), ...draft };
+        setViews((current) => [...current, created]);
+        setSelectedViewId(created.id);
+        setEditingView(null);
+      }}
+      onDelete={(view) => {
+        setViews((current) => current.filter((item) => item.id !== view.id));
+        if (selectedViewId === view.id) setSelectedViewId(null);
+      }}
+    />
+  );
+}`,
+          render: () => <SavedViewsNavigationDemo />,
         },
         {
           id: "pagination-component",
           name: "PaginationComponent",
-          description: "Item count and page navigation bar.",
-          tags: ["Pagination", "Navigation"],
+          description: "Rows-per-page selector, visible item range, and outlined page navigation styled like the grid footer.",
+          tags: ["Tables", "Pagination", "Navigation"],
           code: `import { useState } from "react";
 import { PaginationComponent } from "@simplishelf/polyform";
 
 export function ProductPagination() {
   const [page, setPage] = useState(2);
+  const [pageSize, setPageSize] = useState(25);
   return (
     <PaginationComponent
       totalItems={142}
-      pageSize={12}
+      pageSize={pageSize}
       currentPage={page}
       itemLabel="products"
-      onPageChange={(_e, nextPage) => setPage(nextPage)}
+      onPageChange={(_event, nextPage) => setPage(nextPage)}
+      onPageSizeChange={(nextPageSize) => {
+        setPageSize(nextPageSize);
+        setPage(1);
+      }}
     />
   );
 }`,
@@ -2247,25 +2716,287 @@ export function ProductPagination() {
       ],
     },
     {
-      id: "more",
+      id: "buttons",
       group: "UI & Commerce",
-      label: "Product & Hierarchy Sandbox",
-      description: "Product sections, package attachments, pickup location inventory, and async hierarchical autocomplete.",
+      label: "Buttons & Wallets",
+      description: "Standardized buttons, action bars, and payment wallet buttons.",
+      icon: <SmartButtonOutlinedIcon sx={{ fontSize: 18 }} />,
+      items: [
+        {
+          id: "button-showcase",
+          name: "Buttons, Actions & Wallets",
+          description: "Filled, outlined, text, icon-only, grid toolbar, payment wallet, and test fill button examples in one place.",
+          tags: ["Buttons", "Variants", "Icons", "Toolbar", "Wallets", "Test Data"],
+          code: `import {
+  ApplePayButton,
+  BlueButton,
+  GooglePayButton,
+  GridActionBar,
+  GridActionButton,
+  IconButton,
+  KlarnaButton,
+  LinkButton,
+  PayPalButton,
+  PaymentWalletGroup,
+  PolyFormButton,
+  PolyFormPressable,
+  PolyFormTestFillButton,
+  RedButton,
+  RazorpayButton,
+} from "@simplishelf/polyform";
+import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+
+export function ButtonExamples() {
+  return (
+    <>
+      <PolyFormButton startIcon={<SaveOutlinedIcon />}>Save</PolyFormButton>
+      <BlueButton variant="outlined" color="inherit">Neutral border</BlueButton>
+      <BlueButton variant="outlined" color="success">Green border</BlueButton>
+      <RedButton variant="outlined">Danger border</RedButton>
+      <LinkButton variant="text">View details</LinkButton>
+      <IconButton aria-label="Add" sx={{ border: "1px solid currentColor" }}>
+        <AddOutlinedIcon />
+      </IconButton>
+      <GridActionBar>
+        <GridActionButton appearance="secondary">Export CSV</GridActionButton>
+        <GridActionButton appearance="utility">Refresh</GridActionButton>
+        <GridActionButton appearance="primary">Add item</GridActionButton>
+      </GridActionBar>
+      <PaymentWalletGroup>
+        <ApplePayButton onClick={() => undefined} />
+        <GooglePayButton onClick={() => undefined} />
+        <PayPalButton onClick={() => undefined} />
+        <KlarnaButton onClick={() => undefined} />
+        <RazorpayButton onClick={() => undefined} />
+      </PaymentWalletGroup>
+      <PolyFormPressable onPress={() => undefined}>Pressable</PolyFormPressable>
+      {/* Place test fill inside a form with a mounted PolyForm. */}
+      <PolyFormTestFillButton />
+    </>
+  );
+}`,
+          render: () => <ButtonsShowcase />,
+        },
+        {
+          id: "logo-button-grid",
+          name: "LogoButtonGrid",
+          description: "Grid of selectable provider cards. Titles, subtitles, logos, colors, and connection state are all supplied through item props.",
+          tags: ["Logos", "Cards", "Integrations"],
+          code: `import { useState } from "react";
+import { LogoButtonGrid, type LogoButtonItem } from "@simplishelf/polyform";
+
+const items: readonly LogoButtonItem[] = [
+  { id: "stripe", title: "Stripe", subtitle: "Payment Gateway", logo: "S", logoBg: "#635bff", connected: true },
+  { id: "razorpay", title: "Razorpay", subtitle: "Payment Gateway", logo: "R", logoBg: "#0c2451", connected: true },
+  { id: "paypal", title: "PayPal", subtitle: "Payment Gateway", logo: "P", logoBg: "#003087", connected: false },
+  { id: "brevo", title: "Brevo", subtitle: "Transactional Email", logo: "B", logoBg: "#0b3d2e", connected: true },
+  { id: "shippo", title: "Shippo", subtitle: "Shipping Rates", logo: "Sp", logoBg: "#155e4b", connected: true },
+  { id: "groq", title: "Groq Cloud", subtitle: "AI API Provider", logo: "G", logoBg: "#c2410c", connected: true },
+];
+
+export function ProviderPicker() {
+  const [selected, setSelected] = useState("stripe");
+  return (
+    <LogoButtonGrid
+      items={items}
+      selectedId={selected}
+      onSelect={setSelected}
+    />
+  );
+}`,
+          render: () => <LogoButtonGridDemo />,
+        },
+        {
+          id: "nav-tab-buttons",
+          name: "NavTabButtons",
+          description: "Full-width tabs with evenly spaced items, optional icons and badges, and horizontal scrolling when the row overflows.",
+          tags: ["Tabs", "Navigation", "Icons", "Scrollable"],
+          code: `import { useState } from "react";
+import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import { NavTabButtons, type NavTabItem } from "@simplishelf/polyform";
+
+const items: readonly NavTabItem[] = [
+  { id: "integrations", label: "Integrations", icon: <AppsOutlinedIcon fontSize="small" />, badge: "6/18" },
+  { id: "company", label: "Company profile", icon: <BusinessOutlinedIcon fontSize="small" /> },
+  { id: "addresses", label: "Addresses", icon: <PublicOutlinedIcon fontSize="small" />, badge: 2 },
+  { id: "features", label: "Features", icon: <TuneOutlinedIcon fontSize="small" />, badge: "5/7" },
+  { id: "tickets", label: "Support tickets", icon: <SupportAgentOutlinedIcon fontSize="small" /> },
+  { id: "billing", label: "Billing", icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+  { id: "security", label: "Security", icon: <SecurityOutlinedIcon fontSize="small" /> },
+];
+
+export function SettingsTabs() {
+  const [active, setActive] = useState("integrations");
+  return (
+    <NavTabButtons
+      ariaLabel="Workspace settings"
+      activeId={active}
+      onChange={setActive}
+      items={items}
+    />
+  );
+}`,
+          render: () => <NavTabButtonsDemo />,
+        },
+        {
+          id: "credit-card-payment-form",
+          name: "CreditCardPaymentForm",
+          description: "Live card preview adapts to Visa, Mastercard, Amex, Discover, JCB, Diners Club, UnionPay, and Maestro. CVC and complete billing address fields are included.",
+          tags: ["Payments", "Card Form", "Live Preview"],
+          code: `import { useState } from "react";
+import { CreditCardPaymentForm } from "@simplishelf/polyform";
+
+export function PaymentMethodForm() {
+  const [card, setCard] = useState({
+    cardholderName: "Alex Vance",
+    cardNumber: "4111 1111 1111 1111",
+    expiration: "12/28",
+    cvc: "123",
+    firstName: "Alex",
+    lastName: "Vance",
+    billingAddress: {
+      streetAddress: "123 Market Street",
+      streetAddress2: "Suite 400",
+      city: "San Francisco",
+      state: "California",
+      postalCode: "94105",
+      country: "United States",
+    },
+  });
+  return <CreditCardPaymentForm value={card} onChange={setCard} />;
+}`,
+          render: () => <CreditCardPaymentFormDemo />,
+        },
+      ],
+    },
+    {
+      id: "shared-ui-primitives",
+      group: "UI & Commerce",
+      label: "Chips, Modals & Toasts",
+      description: "Reusable status chips, accessible modal surfaces, and application-wide toast feedback.",
       icon: <AppsOutlinedIcon sx={{ fontSize: 18 }} />,
       items: [
         {
-          id: "additional-showcase",
-          name: "AdditionalComponentsShowcase",
-          description: "Full sandbox with ProductBasicInfoSection, ProductVariantsSection, PackageAttachments, PickupLocationQuantityManager, and HierarchicalAutocompleteInput.",
-          tags: ["Products", "Inventory", "Hierarchy"],
-          code: `import {
-  HierarchicalAutocompleteInput,
-  PackageAttachments,
-  PickupLocationQuantityManager,
-  ProductBasicInfoSection,
-  ProductVariantsSection,
-} from "@simplishelf/polyform";`,
-          render: () => <AdditionalComponentsShowcase />,
+          id: "ops-chip",
+          name: "OpsChip",
+          description: "One configurable chip for labels, statuses, counts, lists, paired values, account states, and address previews.",
+          tags: ["Chip", "Status", "Count", "List", "Address"],
+          code: `import { OpsChip } from "@simplishelf/polyform";
+
+export function InventoryBadges() {
+  return (
+    <>
+      <OpsChip kind="status" value="processing" tone="teal" />
+      <OpsChip kind="count" value={18} countLabel="Products" tone="green" />
+      <OpsChip kind="list" items={["Verified", "Priority", "Website"]} maxItems={2} />
+    </>
+  );
+}`,
+          render: () => <OpsChipDemo />,
+        },
+        {
+          id: "ops-modal",
+          name: "OpsModal",
+          description: "Accessible modal with a focus trap, escape and backdrop handling, optional tabs, and caller-owned actions.",
+          tags: ["Modal", "Dialog", "Accessible"],
+          code: `import { useState } from "react";
+import { OpsModal } from "@simplishelf/polyform";
+
+export function DetailsDialog() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Open details</button>
+      <OpsModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Shipment details"
+        closeButtonLabel="Close details"
+        wrapContent
+      >
+        <p>Your shipment is ready for pickup.</p>
+      </OpsModal>
+    </>
+  );
+}`,
+          render: () => <OpsModalDemo />,
+        },
+        {
+          id: "polyform-toast",
+          name: "ToastContainer & toast",
+          description: "Queue success, error, info, warning, and persistent notifications from anywhere in the app.",
+          tags: ["Toast", "Feedback", "Notifications"],
+          code: `import { PolyFormButton, ToastContainer, toast } from "@simplishelf/polyform";
+
+export function SaveFeedback() {
+  return (
+    <>
+      <PolyFormButton onClick={() => toast.success("Changes saved.")}>Save</PolyFormButton>
+      <ToastContainer closeButtonAriaLabel="Close notification" />
+    </>
+  );
+}`,
+          render: () => <PolyFormToastDemo />,
+        },
+      ],
+    },
+    {
+      id: "typography",
+      group: "UI & Commerce",
+      label: "Typography & Fonts",
+      description: "One typography component for headings, copy, field labels, required markers, and configurable font families.",
+      icon: <FormatSizeOutlinedIcon sx={{ fontSize: 18 }} />,
+      items: [
+        {
+          id: "typography-scale",
+          name: "PolyFormText",
+          description: "A single text primitive with semantic styles, field labels, required markers, and named or custom font stacks.",
+          tags: ["Typography", "Fonts", "Labels"],
+          code: `import { POLYFORM_FONT_FAMILIES, PolyFormText } from "@simplishelf/polyform";
+
+const fontFamilies = Object.keys(POLYFORM_FONT_FAMILIES);
+
+export function TypeScale() {
+  return (
+    <>
+      <PolyFormText variant="header">Section Header</PolyFormText>
+      <PolyFormText variant="subheader" fontFamily="playfairDisplay">Supporting subheader</PolyFormText>
+      <PolyFormText variant="body" fontFamily="inter">Readable body copy across forms and cards.</PolyFormText>
+      <PolyFormText variant="fieldLabel" required>Storefront name</PolyFormText>
+      <PolyFormText variant="primary" fontFamily="montserrat">Emphasized text</PolyFormText>
+      <PolyFormText variant="secondary" fontFamily="monospace">Muted helper text</PolyFormText>
+      {fontFamilies.map((fontFamily) => (
+        <PolyFormText key={fontFamily} fontFamily={fontFamily}>{fontFamily}</PolyFormText>
+      ))}
+    </>
+  );
+}`,
+          render: () => (
+            <div style={{ display: "grid", gap: 10 }}>
+              <PolyFormText variant="header">Section Header</PolyFormText>
+              <PolyFormText variant="subheader" fontFamily="playfairDisplay">Supporting subheader</PolyFormText>
+              <PolyFormText variant="body" fontFamily="inter">
+                Readable body copy used across forms, drawers, and operational cards.
+              </PolyFormText>
+              <PolyFormText variant="fieldLabel" required>Storefront name</PolyFormText>
+              <PolyFormText variant="primary" fontFamily="montserrat">Emphasized text</PolyFormText>
+              <PolyFormText variant="secondary" fontFamily="monospace">Muted helper text</PolyFormText>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8 }}>
+                {Object.keys(POLYFORM_FONT_FAMILIES).map((fontFamily) => (
+                  <PolyFormText key={fontFamily} fontFamily={fontFamily}>
+                    {fontFamily}
+                  </PolyFormText>
+                ))}
+              </div>
+            </div>
+          ),
         },
       ],
     },
@@ -2304,6 +3035,34 @@ console.log(emojis.length, smileys.length, rockets);`,
             <RawJsonDataViewer
               fileName="emoji-data.json"
               loadData={loadEmojiData}
+            />
+          ),
+        },
+      ],
+    },
+    {
+      id: "data-fonts",
+      group: "Data",
+      label: "Fonts",
+      description: "Complete PolyForm font-family JSON with named stacks and categories used by PolyFormText.",
+      icon: <FormatSizeOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
+      items: [
+        {
+          id: "raw-font-families-json",
+          name: "font-families.json",
+          description: "All font presets available to PolyFormText, including display labels, CSS font stacks, and family categories.",
+          tags: ["JSON", "13 Font Families", "Typography"],
+          code: `import fontFamilies from "@simplishelf/polyform/data/font-families.json";
+
+console.log(fontFamilies.system.stack);
+console.log(fontFamilies.georgia.category);
+console.log(Object.keys(fontFamilies));`,
+          render: () => (
+            <RawJsonDataViewer
+              fileName="font-families.json"
+              loadData={loadFontFamiliesData}
+              countLabel="13 Font Families"
             />
           ),
         },
@@ -2506,23 +3265,6 @@ console.log(pets.id, catSupplies.id, Object.keys(catSupplies.children));`,
           ),
         },
         {
-          id: "raw-payment-platforms-json",
-          name: "Payment Platforms & Accepted Methods",
-          description: "Stripe, Razorpay, PayPal, and Google Pay with all 73 accepted payment methods.",
-          tags: ["JSON", "4 Platforms", "73 Methods"],
-          code: `import paymentPlatforms from "@simplishelf/polyform/src/data/payment-platforms.json";
-
-const stripe = paymentPlatforms.find((p) => p.id === "STRIPE");
-console.log(stripe?.name, stripe?.methods.length);`,
-          render: () => (
-            <RawJsonDataViewer
-              fileName="payment-platforms.json"
-              loadData={loadPaymentPlatformsData}
-              countLabel="4 platforms · 73 methods"
-            />
-          ),
-        },
-        {
           id: "raw-package-types-json",
           name: "Package Types",
           description: "Standard shipping package types used by AddEditPackage and fulfillment workflows.",
@@ -2622,6 +3364,50 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
               fileName="icons.json"
               loadData={loadIconsData}
               countLabel="260 inline SVG icons · 10 categories"
+            />
+          ),
+        },
+      ],
+    },
+    {
+      id: "data-payments",
+      group: "Data",
+      label: "Payments",
+      description: "Payment platforms, accepted payment methods, and global credit/debit card network metadata.",
+      icon: <CreditCardOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
+      items: [
+        {
+          id: "raw-payment-platforms-json",
+          name: "Payment Platforms & Accepted Methods",
+          description: "Stripe, Razorpay, PayPal, and Google Pay with all 73 accepted payment methods.",
+          tags: ["JSON", "4 Platforms", "73 Methods"],
+          code: `import paymentPlatforms from "@simplishelf/polyform/src/data/payment-platforms.json";
+
+const stripe = paymentPlatforms.find((p) => p.id === "STRIPE");
+console.log(stripe?.name, stripe?.methods.length);`,
+          render: () => (
+            <RawJsonDataViewer
+              fileName="payment-platforms.json"
+              loadData={loadPaymentPlatformsData}
+              countLabel="4 platforms · 73 methods"
+            />
+          ),
+        },
+        {
+          id: "raw-credit-cards-json",
+          name: "Credit Card Networks",
+          description: "Global card network metadata (Visa, Mastercard, Amex, Discover, JCB, Diners Club, UnionPay, RuPay, Maestro, Elo, Verve) with BIN prefixes, card lengths, and CVC rules.",
+          tags: ["JSON", "11 Card Networks", "Payments"],
+          code: `import creditCards from "@simplishelf/polyform/src/data/credit-cards.json";
+
+const amex = creditCards.find((c) => c.id === "amex");
+console.log(amex?.cvcLength, amex?.cardLengths, amex?.binPrefixes);`,
+          render: () => (
+            <RawJsonDataViewer
+              fileName="credit-cards.json"
+              loadData={loadCreditCardsData}
+              countLabel="11 card networks"
             />
           ),
         },

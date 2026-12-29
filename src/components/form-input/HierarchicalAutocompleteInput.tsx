@@ -26,11 +26,12 @@ import {
   CheckCircle as CheckCircleIcon,
 } from "../material-ui-component-wrappers/icons";
 
-import { SecondaryFont } from "../fonts";
+import { PolyFormText } from "../fonts";
 import { useLatestRequest } from "../../hooks/useLatestRequest";
 import styles from "../../styles/FormInput.module.scss";
 
 export interface HierarchicalAutocompleteInputProps<T> {
+  className?: string;
   value: number;
   onChange: (value: number) => void;
   fetchOptions: (parentId: number | null) => Promise<T[]>;
@@ -127,13 +128,13 @@ const HierarchyListbox = forwardRef<HTMLDivElement, HTMLAttributes<HTMLElement>>
         {state.loading && (
           <Box className={styles["hierarchical-autocomplete__loading"]} aria-busy="true" role="status">
             <CircularProgress size={24} />
-            <SecondaryFont>Loading options…</SecondaryFont>
+            <PolyFormText variant="secondary">Loading options…</PolyFormText>
           </Box>
         )}
 
         {!state.loading && state.options.length === 0 && (
           <Box className={styles["hierarchical-autocomplete__empty"]}>
-            <SecondaryFont>No options found</SecondaryFont>
+            <PolyFormText variant="secondary">No options found</PolyFormText>
           </Box>
         )}
 
@@ -163,6 +164,7 @@ const HierarchyListbox = forwardRef<HTMLDivElement, HTMLAttributes<HTMLElement>>
 HierarchyListbox.displayName = "HierarchyListbox";
 
 const HierarchicalAutocompleteInput = <T,>({
+  className,
   value,
   onChange,
   fetchOptions,
@@ -268,6 +270,7 @@ const HierarchicalAutocompleteInput = <T,>({
   return (
     <HierarchyListboxContext.Provider value={listboxState}>
       <Autocomplete
+        className={className}
         open={open}
         onOpen={handleOpen}
         onClose={() => setOpen(false)}
@@ -293,7 +296,7 @@ const HierarchicalAutocompleteInput = <T,>({
             error={error}
             helperText={helperText}
             placeholder={placeholder}
-            className={styles["outlined-input"]}
+            className={`${styles["outlined-input"]} ${className ?? ""}`.trim()}
             InputLabelProps={{ shrink: true }}
             InputProps={params.InputProps}
           />

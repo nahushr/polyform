@@ -1,3 +1,4 @@
+import type { SliderProps } from "@mui/material/Slider";
 import {
   AppBox,
   AppFormHelperText,
@@ -13,6 +14,7 @@ export interface SliderMark {
 }
 
 export interface SliderInputProps {
+  className?: string;
   label: string;
   value: number | number[] | undefined;
   onChange: (value: number | number[]) => void;
@@ -22,6 +24,7 @@ export interface SliderInputProps {
   step?: number | null;
   marks?: boolean | SliderMark[];
   valueLabelDisplay?: "auto" | "on" | "off";
+  color?: SliderProps["color"];
   unit?: string;
   disabled?: boolean;
   required?: boolean;
@@ -41,6 +44,7 @@ const getSliderValue = (
 };
 
 const SliderInput = ({
+  className,
   label,
   value,
   onChange,
@@ -50,6 +54,7 @@ const SliderInput = ({
   step = 1,
   marks = false,
   valueLabelDisplay = "auto",
+  color = "success",
   unit = "",
   disabled = false,
   required = false,
@@ -67,7 +72,7 @@ const SliderInput = ({
     : formatValue(sliderValue);
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppBox className={styles.heading}>
         <AppTypography component="div" variant="body2" className={styles.label}>
           {label}{required ? " *" : ""}
@@ -87,6 +92,7 @@ const SliderInput = ({
         marks={marks}
         valueLabelDisplay={valueLabelDisplay}
         valueLabelFormat={formatValue}
+        color={color}
         disabled={disabled}
         className={error ? styles.error : undefined}
       />

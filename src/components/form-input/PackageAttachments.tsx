@@ -5,6 +5,7 @@ import ImageSlotsUpload, {
 export const PACKAGE_ATTACHMENT_LIMIT = 5;
 
 export interface PackageAttachmentsProps {
+  className?: string;
   /** Fixed package attachment slots. Empty slots may be omitted or represented by an empty string. */
   values?: Array<string | undefined>;
   /** Called with all five slots whenever an image is added or removed. */
@@ -19,6 +20,7 @@ const packageSlots: ImageUploadSlot[] = Array.from(
 );
 
 export const PackageAttachments = ({
+  className,
   values = [],
   onChange,
   disabled = false,
@@ -32,6 +34,7 @@ export const PackageAttachments = ({
       disabled={disabled}
       showHeader={showHeader}
       headerLabel="Package Images"
+      className={className}
     />
   );
 };

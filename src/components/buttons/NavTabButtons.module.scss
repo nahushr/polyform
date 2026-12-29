@@ -1,0 +1,129 @@
+.root {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e0e9e2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8faf8, #f0f5f1);
+}
+
+.tabs {
+  width: 100%;
+  min-width: 0;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.tabs :global(.MuiTabs-scroller) {
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+
+.tabs :global(.MuiTabs-scroller::-webkit-scrollbar) {
+  display: none;
+}
+
+.tabs :global(.MuiTabs-flexContainer) {
+  display: flex;
+  width: 100%;
+  min-width: 100%;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.tabs :global(.MuiTabs-indicator) {
+  display: none;
+}
+
+.tabs :global(.MuiTabs-scrollButtons) {
+  width: 32px;
+  flex: 0 0 32px;
+  color: #547260;
+}
+
+.tab {
+  box-sizing: border-box;
+  min-width: 12rem !important;
+  max-width: none !important;
+  min-height: 3.5rem !important;
+  flex: 1 0 12rem;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 6px 0;
+  padding: 0.45rem 0.75rem !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  color: #53685b !important;
+  font: inherit;
+  text-align: left;
+  text-transform: none !important;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tab:hover {
+  border-color: #d9e6dc !important;
+  background: rgb(255 255 255 / 72%) !important;
+  color: #315d43 !important;
+}
+
+.tab:focus-visible {
+  outline: 3px solid rgb(24 129 91 / 26%);
+  outline-offset: 2px;
+}
+
+.tab:global(.Mui-selected) {
+  border-color: #acd0b6 !important;
+  background: #ffffff !important;
+  color: #145c3d !important;
+  box-shadow: 0 3px 10px rgb(30 82 50 / 10%), inset 0 0 0 1px rgb(255 255 255 / 80%);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.tab :global(.MuiTab-iconWrapper) {
+  margin: 0 8px 0 0;
+  color: inherit;
+}
+
+.label {
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.labelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef4f0;
+  color: #4b6358;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tab:global(.Mui-selected) .badge {
+  background: #087d70;
+  color: #ffffff;
+}

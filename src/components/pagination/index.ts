@@ -1,3 +1,3 @@
-export { default as PaginationComponent } from "./PaginationComponent";
+export { default as PaginationComponent, PAGE_SIZE_OPTIONS } from "./PaginationComponent";
 export type { PaginationComponentProps } from "./PaginationComponent";
 

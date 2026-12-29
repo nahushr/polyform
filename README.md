@@ -13,17 +13,23 @@
   <a href="https://polyform.surge.sh"><img alt="Live demo on polyform.surge.sh" src="https://img.shields.io/badge/demo-polyform.surge.sh-087d70?style=flat-square" /></a>
 </p>
 
+<p align="center">
+  <a href="https://stackblitz.com/fork/github/nahushr/polyform?file=examples%2Fvite-demo%2Fsrc%2FApp.tsx&amp;startScript=dev%3Aexample"><img alt="Open the latest PolyForm example in StackBlitz" src="https://developer.stackblitz.com/img/open_in_stackblitz.svg" /></a>
+</p>
+
 ## Demo
 
-| Online                                              | Local                                                                      |
-| --------------------------------------------------- | -------------------------------------------------------------------------- |
-| [https://polyform.surge.sh](https://polyform.surge.sh) | `npm ci` → `npm run dev:example` → [localhost:7001](http://localhost:7001) |
+| Online                                                | Local                                                                      |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| [Live demo](https://polyform.surge.sh) · [StackBlitz](https://stackblitz.com/fork/github/nahushr/polyform?file=examples%2Fvite-demo%2Fsrc%2FApp.tsx&startScript=dev%3Aexample) | `npm ci` → `npm run dev:example` → [localhost:7001](http://localhost:7001) |
 
 | Example               | Fixture                                                                                                                                    | Features                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Complete form         | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Every built-in field type, grouped into separate cards from one field array                     |
 | Submit and inspect    | [`examples/vite-demo/src/App.tsx`](examples/vite-demo/src/App.tsx)                                                                         | Submit displays the current React Hook Form values as formatted JSON; submit again to see edits |
 | Additional components | [`examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx`](examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx) | Standalone controls, product sections, website editor, messaging, buttons, and pagination       |
+| Shared UI             | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                   | OpsChip variants, modal behavior, and PolyForm toast notifications                              |
+| Table components      | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                   | Nested filter builder, SQL preview, saved-view navigation with add/edit/delete, and pagination  |
 
 ## Install and import
 
@@ -43,7 +49,50 @@ Import the package stylesheet once in your app entry:
 import "@simplishelf/polyform/style.css";
 ```
 
-Mount a `ToastContainer` from `react-toastify` in your app if you use the included file or image upload controls; those controls use it to show upload validation and status messages.
+### Tailwind CSS
+
+PolyForm does not require Tailwind as a dependency. Tailwind utility classes can
+be passed to the root of every component with `className`; `PolyForm` also has
+`classNames` slots for its cards, headings, dividers, sections, field grid
+items, and read-only view. Card and section configs accept their own class
+names as well. Each field config's `className` targets its grid item in both
+edit and view modes. Import PolyForm's stylesheet before your Tailwind
+stylesheet so your app utilities can take precedence.
+
+```tsx
+// main.tsx: keep the app's Tailwind stylesheet after PolyForm's defaults.
+import "@simplishelf/polyform/style.css";
+import "./index.css";
+
+<PolyForm
+  cards={cards}
+  control={control}
+  errors={errors}
+  className="space-y-6"
+  classNames={{
+    card: "rounded-2xl border border-emerald-200 shadow-sm",
+    cardHeader: "px-6 py-5",
+    cardTitle: "text-xl font-semibold text-emerald-950",
+    cardSubtitle: "mt-1 text-sm text-slate-600",
+    fieldGridItem: "min-w-0",
+  }}
+/>
+
+<TextFieldInput
+  label="Company name"
+  value={company}
+  onChange={(event) => setCompany(event.target.value)}
+  className="w-full [&_.MuiOutlinedInput-root]:rounded-xl"
+/>
+```
+
+For Tailwind v4, define the app stylesheet with `@import "tailwindcss";`.
+For Tailwind v3, use the usual `@tailwind base;`, `@tailwind components;`, and
+`@tailwind utilities;` directives and scan your app's source files. Use Tailwind's
+important modifier on a utility when it needs to override a more specific MUI
+or inline style.
+
+Mount a `ToastContainer` from `react-toastify` if you use the included file or image upload controls; those controls use it for upload validation and status messages. PolyForm also exports its own `ToastContainer` and `toast` API for application notifications.
 
 ## One configuration for multiple cards
 
@@ -238,11 +287,60 @@ These controls are exported from the package root for screens that need a focuse
 | `PickupLocationQuantityManager`                                        | Controlled stock quantities for product or package locations; supply `renderGrid` to connect your location grid. |
 | `WebsiteProjectEditor`                                                 | Borderless emerald-themed multi-file project editor with file explorer, syntax-highlighted code editor, and live preview (no outer card border or redundant header). |
 | `ProductBasicInfoSection`, `ProductVariantsSection`                    | Focused product cards that accept the same field sections and React Hook Form state as `PolyForm`.               |
+| `AndOrFilterBuilder`                                                   | Nested AND/OR condition editor that emits a `PolyFormFilterModel`.                                               |
+| `SavedViewsNavigation`                                                 | Saved-view sidebar with selection, all-data view, filter-aware add/edit dialog, and delete callbacks.             |
+| `buildFilterSql`                                                       | Build SQL from a filter model with caller-defined base table, projections, and required join paths.               |
 | `PaginationComponent`                                                  | Item count and page navigation.                                                                                  |
 | `FileDropZone`, `CurrencyNumberInput`, `ColorSwatch`                   | Standalone file, currency amount, and color display controls.                                                    |
 | `PolyFormContentCard`, `PolyFormCardGrid`, `PolyFormActionRow`, `PolyFormActionButton`, `PolyFormCheckboxOption` | Composable card, layout, action, and checkbox building blocks. |
 
 The Vite demo includes interactive samples of these components, including async hierarchical options, controlled product sections, package images, pickup inventory, and a live website project editor.
+
+### Table filters and SQL
+
+`AndOrFilterBuilder` emits a filter model. `buildFilterSql(model, options)` can turn that model into a PostgreSQL-style query using your table and field mappings. It includes only joins needed by the selected columns and complete filter conditions. With no complete conditions, it omits `WHERE`; with a users base table and user-only projection, it emits no joins.
+
+```tsx
+import { buildFilterSql } from "@simplishelf/polyform";
+
+const sql = buildFilterSql(filterModel, {
+  from: { table: "users", alias: "u" },
+  columns: [
+    { field: "user.email", expression: "u.email", tableAlias: "u", type: "string" },
+    { field: "product.title", expression: "p.title", tableAlias: "p", type: "string" },
+  ],
+  selectedFields: ["user.email"],
+  joins: [
+    { alias: "o", table: "orders", on: "o.user_id = u.id" },
+    { alias: "oi", table: "order_items", on: "oi.order_id = o.id", requires: ["o"] },
+    { alias: "p", table: "products", on: "p.id = oi.product_id", requires: ["oi"] },
+  ],
+});
+```
+
+`SavedViewsNavigation` is exported from the focused table entry point:
+
+```tsx
+import { SavedViewsNavigation } from "@simplishelf/polyform/tables";
+```
+
+It accepts caller-owned view data and filterable columns. `onSave` receives the
+view name, notes, and filter model for both add and edit; `onDelete` and
+`onSelect` let the host persist changes and apply the chosen view.
+
+### Shared UI primitives
+
+`OpsChip`, `OpsModal`, and the PolyForm toast API are available from the package root or the focused `@simplishelf/polyform/primitives` entry. `OpsChip` supports labels, status, count, list, dual-value, account-status, and address-preview layouts. `OpsModal` provides keyboard and focus handling, optional tabs, content sections, and caller-owned actions.
+
+```tsx
+import { OpsChip, OpsModal, ToastContainer, toast } from "@simplishelf/polyform";
+
+<OpsChip kind="status" value="processing" tone="teal" />
+<button onClick={() => toast.success("Changes saved.")}>Save</button>
+<ToastContainer closeButtonAriaLabel="Close notification" />
+```
+
+Use `OpsModal` with `open`, `onClose`, and a required accessible `closeButtonLabel`. The Vite example has interactive samples for all three primitives under “Chips, Modals & Toasts.”
 
 ### Comment and chat components
 

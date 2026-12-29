@@ -8,6 +8,7 @@ import type {
 import styles from "./ChatProviderControls.module.scss";
 
 interface ChatProviderControlsProps {
+  className?: string;
   providers: ThreadCraftChatProviderOption[];
   showApiKeyInput: boolean;
   selectedProvider?: string;
@@ -22,6 +23,7 @@ const getModelsKey = (models: ThreadCraftChatModel[]): string =>
   models.map((model) => model.id).join("\u0000");
 
 const ChatProviderControls = ({
+  className,
   providers,
   showApiKeyInput,
   selectedProvider,
@@ -162,7 +164,7 @@ const ChatProviderControls = ({
   };
 
   return (
-    <section aria-label="Chat provider settings" className={styles.controls}>
+    <section aria-label="Chat provider settings" className={[styles.controls, className].filter(Boolean).join(" ")}>
       <div className={styles.selectionRow}>
         <label className={styles.field}>
           <span id={providerLabelId}>Provider</span>

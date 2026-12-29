@@ -13,10 +13,11 @@ import {
   AppTooltip,
 } from "../material-ui-component-wrappers";
 
-import { BodyText, SecondaryFont } from "../fonts";
+import { PolyFormText } from "../fonts";
 import styles from "../../styles/FormInput.module.scss";
 
 export interface FileDropZoneProps {
+  className?: string;
   /** Callback when a file is selected/dropped */
   onFileSelect: (file: File) => void;
   /** Callback when file is cleared */
@@ -53,6 +54,7 @@ export interface FileDropZoneProps {
  * />
  */
 const FileDropZone = ({
+  className,
   onFileSelect,
   onFileClear,
   accept = ".csv,.xlsx,.xls",
@@ -204,7 +206,7 @@ const FileDropZone = ({
 
   return (
     <AppBox
-      className={`${styles["file-drop-zone"]} ${isDragOver ? styles["file-drop-zone--drag-over"] : ""} ${currentFile ? styles["file-drop-zone--has-file"] : ""} ${disabled || isLoading ? styles["file-drop-zone--disabled"] : ""}`}
+      className={`${styles["file-drop-zone"]} ${className ?? ""} ${isDragOver ? styles["file-drop-zone--drag-over"] : ""} ${currentFile ? styles["file-drop-zone--has-file"] : ""} ${disabled || isLoading ? styles["file-drop-zone--disabled"] : ""}`.trim()}
       onClick={handleUploadAreaClick}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -227,12 +229,12 @@ const FileDropZone = ({
             <AppBox className={styles["file-drop-zone__file-info"]}>
               <FileIcon className={styles["file-drop-zone__file-icon"]} />
               <AppBox className={styles["file-drop-zone__file-details"]}>
-                <BodyText className={styles["file-drop-zone__file-name"]}>
+                <PolyFormText variant="body" className={styles["file-drop-zone__file-name"]}>
                   {currentFile.name}
-                </BodyText>
-                <SecondaryFont className={styles["file-drop-zone__file-size"]}>
+                </PolyFormText>
+                <PolyFormText variant="secondary" className={styles["file-drop-zone__file-size"]}>
                   {formatFileSize(currentFile.size)}
-                </SecondaryFont>
+                </PolyFormText>
               </AppBox>
               {onFileClear && (
                 <AppTooltip title="Remove file">
@@ -256,14 +258,14 @@ const FileDropZone = ({
               className={`${styles["file-drop-zone__upload-icon"]} ${isDragOver ? styles["file-drop-zone__upload-icon--drag-over"] : ""}`}
             />
             <AppBox>
-              <BodyText className={styles["file-drop-zone__upload-text"]}>
+              <PolyFormText variant="body" className={styles["file-drop-zone__upload-text"]}>
                 {isDragOver
                   ? "Drop file here"
                   : "Click to upload or drag & drop"}
-              </BodyText>
-              <SecondaryFont className={styles["file-drop-zone__upload-hint"]}>
+              </PolyFormText>
+              <PolyFormText variant="secondary" className={styles["file-drop-zone__upload-hint"]}>
                 {accept.replace(/\./g, "").toUpperCase()} (max {maxSizeMB}MB)
-              </SecondaryFont>
+              </PolyFormText>
             </AppBox>
           </AppBox>
         );

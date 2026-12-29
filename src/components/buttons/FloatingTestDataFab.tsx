@@ -7,6 +7,7 @@ import { Science as ScienceIcon } from "../admin-ui/icons";
 import styles from "./FloatingTestDataFab.module.scss";
 
 export interface FloatingTestDataFabProps {
+  className?: string;
   loading: boolean;
   onClick: () => void | Promise<void>;
   title?: string;
@@ -18,6 +19,7 @@ export interface FloatingTestDataFabProps {
  * Reusable Floating Action Button for Test Data Generation
  */
 export const FloatingTestDataFab: React.FC<FloatingTestDataFabProps> = ({
+  className,
   loading,
   onClick,
   title = "Fill Test Data",
@@ -36,7 +38,7 @@ export const FloatingTestDataFab: React.FC<FloatingTestDataFabProps> = ({
         data-test-id={dataTestId}
         onClick={handleClick}
         disabled={loading}
-        className={styles["floating-test-data-fab"]}
+        className={`${styles["floating-test-data-fab"]} ${className ?? ""}`.trim()}
       >
         {loading ? (
           <CircularProgress size={24} color="inherit" />

@@ -1,9 +1,13 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import polyformLogo from "../../../../assets/polyform-logo.png";
 import "./PolyFormShowcaseShell.css";
 
 export interface ShowcaseComponentItem {
@@ -102,11 +106,6 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
         <div style={{ flex: "1 1 280px", minWidth: 0 }}>
           <div className="pf-card-title-row">
             <h2 className="pf-card-title">{item.name}</h2>
-            {item.tags.map((tag) => (
-              <span key={tag} className="pf-card-tag">
-                {tag}
-              </span>
-            ))}
           </div>
           <p className="pf-card-desc">{item.description}</p>
         </div>
@@ -165,9 +164,35 @@ export function PolyFormShowcaseShell({
 }: Readonly<PolyFormShowcaseShellProps>): JSX.Element {
   const [activeSectionId, setActiveSectionId] = useState<string>(sections[0]?.id ?? "");
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    const mediaQuery = window.matchMedia("(min-width: 901px)");
+    const handleDesktopResize = (event: MediaQueryListEvent): void => {
+      if (event.matches) setMobileNavOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    mediaQuery.addEventListener("change", handleDesktopResize);
+    document.body.classList.add("pf-nav-open");
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      mediaQuery.removeEventListener("change", handleDesktopResize);
+      document.body.classList.remove("pf-nav-open");
+    };
+  }, [mobileNavOpen]);
 
   const totalComponents = useMemo(
-    () => sections.reduce((sum, sec) => sum + sec.items.length, 0),
+    () => sections.reduce(
+      (sum, sec) => sum + (sec.id === "introduction" ? 0 : sec.items.length),
+      0,
+    ),
     [sections],
   );
 
@@ -205,9 +230,19 @@ export function PolyFormShowcaseShell({
   return (
     <div className="pf-shell">
       <header className="pf-topbar">
+        <button
+          type="button"
+          className="pf-mobile-nav-toggle"
+          aria-label={mobileNavOpen ? "Close section navigation" : "Open section navigation"}
+          aria-expanded={mobileNavOpen}
+          aria-controls="pf-section-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          {mobileNavOpen ? <CloseRoundedIcon sx={{ fontSize: 21 }} /> : <MenuRoundedIcon sx={{ fontSize: 21 }} />}
+        </button>
+
         <div className="pf-brand">
-          <span className="pf-brand-mark" aria-hidden="true">PF</span>
-          <span className="pf-brand-name">PolyForm</span>
+          <img className="pf-brand-logo" src={polyformLogo} alt="PolyForm" />
           <span className="pf-brand-version">{version}</span>
         </div>
 
@@ -219,20 +254,48 @@ export function PolyFormShowcaseShell({
             type="search"
             className="pf-search-input"
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setMobileNavOpen(false);
+            }}
             placeholder={`Search ${totalComponents} PolyForm components, controls, or tags...`}
             aria-label="Search PolyForm components"
           />
         </div>
 
-        <div className="pf-topbar-stats">
-          <span className="pf-stat-pill">{totalComponents} Components</span>
-          <span className="pf-stat-pill">{sections.length} Sections</span>
+        <div className="pf-topbar-actions">
+          <div className="pf-topbar-stats">
+            <span className="pf-stat-pill">{totalComponents} Components</span>
+            <span className="pf-stat-pill">{sections.length} Sections</span>
+          </div>
+
+          <a
+            className="pf-github-link"
+            href="https://github.com/nahushr/polyform"
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="View PolyForm on GitHub"
+            title="View PolyForm on GitHub"
+          >
+            <GitHubIcon sx={{ fontSize: 19 }} />
+          </a>
         </div>
       </header>
 
       <div className="pf-body">
-        <aside className="pf-sidebar" aria-label="PolyForm sections">
+        {mobileNavOpen && (
+          <button
+            type="button"
+            className="pf-mobile-nav-backdrop"
+            aria-label="Close section navigation"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+        <aside
+          id="pf-section-navigation"
+          className={`pf-sidebar ${mobileNavOpen ? "pf-sidebar--open" : ""}`}
+          aria-label="PolyForm sections"
+        >
           {groupedSections.map(([groupLabel, groupItems]) => (
             <div key={groupLabel}>
               <div className="pf-nav-group-label">{groupLabel}</div>
@@ -247,6 +310,7 @@ export function PolyFormShowcaseShell({
                       onClick={() => {
                         setSearchQuery("");
                         setActiveSectionId(sec.id);
+                        setMobileNavOpen(false);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                     >

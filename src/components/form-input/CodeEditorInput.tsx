@@ -96,6 +96,7 @@ export const formatCodeSource = async (
 };
 
 export interface CodeEditorInputProps {
+  className?: string;
   value?: string;
   maxHeight?: string;
   onChange: (value: string) => void;
@@ -115,6 +116,7 @@ export interface CodeEditorInputProps {
 
 const CodeEditorInput = ({
   value = "",
+  className,
   maxHeight,
   onChange,
   label,
@@ -232,7 +234,7 @@ const CodeEditorInput = ({
   })();
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={[styles.root, className].filter(Boolean).join(" ")}>
       {label && (
         <AppBox component="label" className={styles.label}>
           {label}

@@ -11,3 +11,7 @@
   line-height: 1.5;
   text-transform: uppercase;
 }
+
+.fontFamilyOverride:global(.MuiTypography-root) {
+  font-family: var(--polyform-text-font-family) !important;
+}

@@ -70,6 +70,7 @@ export interface AddressableFormValues {
 }
 
 export interface AddressFormControllerProps<TFieldValues extends FieldValues> {
+  className?: string;
   name: Path<TFieldValues>;
   control: Control<TFieldValues>;
   errors?: FieldErrors<TFieldValues>;
@@ -89,6 +90,7 @@ const toAddressPath = <TFieldValues extends FieldValues>(
 ): Path<TFieldValues> => `${String(addressPath)}.${field}` as Path<TFieldValues>;
 
 const AddressFormController = <TFieldValues extends FieldValues>({
+  className,
   name,
   control,
   errors,
@@ -453,7 +455,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
 
   // Render each address field as a Grid item to match the spacing of other sections
   return (
-    <AppGrid container spacing={2}>
+    <AppGrid container spacing={2} className={className}>
       {addressFields.map((fieldConfig) => {
         const {
           name,

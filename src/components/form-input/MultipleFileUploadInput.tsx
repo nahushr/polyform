@@ -17,6 +17,7 @@ import {
 import styles from "./MultipleFileUploadInput.module.scss";
 
 export interface MultipleFileUploadInputProps {
+  className?: string;
   value?: File[];
   onChange: (files: File[]) => void;
   label?: string;
@@ -36,6 +37,7 @@ const formatFileSize = (bytes: number): string => {
 };
 
 const MultipleFileUploadInput = ({
+  className,
   value = [],
   onChange,
   label = "Files",
@@ -83,7 +85,7 @@ const MultipleFileUploadInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppTypography component="label" variant="body2" className={styles.label}>
         {label}{required ? " *" : ""}
       </AppTypography>

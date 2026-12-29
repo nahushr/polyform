@@ -1,0 +1,15 @@
+.container {
+  width: min(100%, 390px);
+  height: 570px;
+  overflow: hidden;
+  border: 1px solid #dbe8df;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(28, 65, 45, .06);
+}
+
+@media (max-width: 600px) {
+  .container {
+    height: 540px;
+  }
+}

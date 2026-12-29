@@ -1,13 +1,6 @@
-export { default as BodyText } from "./BodyText";
-export type { BodyTextProps } from "./BodyText";
-export { default as FieldLabel } from "./FieldLabel";
-export type { FieldLabelProps } from "./FieldLabel";
-export { default as RequiredAsterisk } from "./RequiredAsterisk";
-export { default as Header } from "./Header";
-export type { HeaderProps } from "./Header";
-export { default as PrimaryFont } from "./PrimaryFont";
-export type { PrimaryFontProps } from "./PrimaryFont";
-export { default as SecondaryFont } from "./SecondaryFont";
-export type { SecondaryFontProps } from "./SecondaryFont";
-export { default as Subheader } from "./Subheader";
-export type { SubheaderProps } from "./Subheader";
+export { default as PolyFormText, POLYFORM_FONT_FAMILIES } from "./PolyFormText";
+export type {
+  PolyFormFontFamily,
+  PolyFormTextProps,
+  PolyFormTextVariant,
+} from "./PolyFormText";

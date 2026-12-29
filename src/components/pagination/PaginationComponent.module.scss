@@ -1,21 +1,126 @@
 .pagination-component {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   width: 100%;
-  padding-top: 32px;
-  padding-bottom: 16px;
-  padding-left: 8px;
-  padding-right: 8px;
+  min-height: 64px;
   box-sizing: border-box;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 8px 16px;
+}
 
-  &__count {
-    flex-shrink: 0;
+.pagination-component__page-size-controls {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+  flex-wrap: nowrap;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+
+.pagination-component__label,
+.pagination-component__row-range {
+  color: #475569;
+  white-space: nowrap;
+}
+
+.pagination-component__row-range {
+  margin-left: 4px !important;
+}
+
+.pagination-component__page-size-select {
+  min-width: 72px;
+  height: 36px;
+  color: #0f172a;
+}
+
+.pagination-component__page-size-select :global(.MuiSelect-select) {
+  padding: 6px 28px 6px 10px;
+}
+
+.pagination-component__page-size-select :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: #cbd5e1;
+}
+
+.pagination-component__page-size-select:hover :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: #087d70;
+}
+
+.pagination-component__page-size-select :global(.Mui-focused .MuiOutlinedInput-notchedOutline) {
+  border-color: #087d70;
+}
+
+.pagination-component__menu-paper {
+  border: 1px solid #dce9df;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgb(22 54 38 / 12%) !important;
+}
+
+.pagination-component__menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px !important;
+  gap: 14px;
+}
+
+.pagination-component__menu-item:global(.Mui-selected) {
+  background: #eaf6f0 !important;
+  color: #087d70;
+}
+
+.pagination-component__check-icon {
+  color: #087d70;
+  font-size: 18px !important;
+}
+
+.pagination-component__controls {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.pagination-component__controls :global(.MuiPagination-ul) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pagination-component__controls :global(.MuiPaginationItem-root) {
+  min-width: 36px;
+  height: 36px;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.pagination-component__controls :global(.MuiPaginationItem-root.Mui-selected) {
+  border-color: #087d70;
+  color: #ffffff;
+  background-color: #087d70;
+}
+
+.pagination-component__controls :global(.MuiPaginationItem-root.Mui-selected:hover) {
+  background-color: #06695f;
+}
+
+@media (max-width: 700px) {
+  .pagination-component {
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
 
-  &__controls {
-    display: flex;
+  .pagination-component__page-size-controls {
+    justify-content: flex-start;
+  }
+
+  .pagination-component__controls {
+    flex: 0 0 auto;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .pagination-component__controls :global(.MuiPagination-ul) {
     justify-content: flex-end;
   }
 }
-

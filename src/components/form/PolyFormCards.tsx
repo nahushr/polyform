@@ -1,7 +1,6 @@
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import Box from "@mui/material/Box";
 import Button, { type ButtonProps } from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
@@ -9,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
 import styles from "./PolyFormCards.module.scss";
+import { AppCheckbox } from "../material-ui-component-wrappers";
 
 const joinClasses = (...classNames: Array<string | undefined>): string =>
   classNames.filter(Boolean).join(" ");
@@ -51,6 +51,10 @@ export interface PolyFormContentCardProps {
   children: ReactNode;
   variant?: "default" | "view";
   className?: string;
+  headerClassName?: string;
+  titleClassName?: string;
+  subtitleClassName?: string;
+  bodyClassName?: string;
   testId?: string;
 }
 
@@ -62,6 +66,10 @@ export const PolyFormContentCard = ({
   children,
   variant = "default",
   className,
+  headerClassName,
+  titleClassName,
+  subtitleClassName,
+  bodyClassName,
   testId,
 }: Readonly<PolyFormContentCardProps>): JSX.Element => (
   <Paper
@@ -75,13 +83,13 @@ export const PolyFormContentCard = ({
     aria-label={typeof title === "string" ? title : undefined}
     data-test-id={testId}
   >
-    <header className={styles.cardHeader}>
+    <header className={joinClasses(styles.cardHeader, headerClassName)}>
       <div className={styles.cardHeading}>
-        <Typography component="h3" className={styles.cardTitle}>
+        <Typography component="h3" className={joinClasses(styles.cardTitle, titleClassName)}>
           {title}
         </Typography>
         {subtitle != null && subtitle !== false && (
-          <Typography component="p" className={styles.cardSubtitle}>
+          <Typography component="p" className={joinClasses(styles.cardSubtitle, subtitleClassName)}>
             {subtitle}
           </Typography>
         )}
@@ -97,13 +105,14 @@ export const PolyFormContentCard = ({
         </div>
       )}
     </header>
-    <div className={styles.cardBody}>{children}</div>
+    <div className={joinClasses(styles.cardBody, bodyClassName)}>{children}</div>
   </Paper>
 );
 
 export const OpsFormCard = PolyFormContentCard;
 
 export interface PolyFormCheckboxOptionProps {
+  className?: string;
   checked: boolean;
   disabled?: boolean;
   label: string;
@@ -114,6 +123,7 @@ export interface PolyFormCheckboxOptionProps {
 
 /** Shared choice row for grouped permission and capability cards. */
 export const PolyFormCheckboxOption = ({
+  className,
   checked,
   disabled = false,
   label,
@@ -122,10 +132,10 @@ export const PolyFormCheckboxOption = ({
   testId,
 }: Readonly<PolyFormCheckboxOptionProps>): JSX.Element => (
   <FormControlLabel
-    className={styles.option}
+    className={joinClasses(styles.option, className)}
     data-test-id={testId}
     control={
-      <Checkbox
+      <AppCheckbox
         checked={checked}
         disabled={disabled}
         size="small"

@@ -17,7 +17,7 @@ import {
   type AutocompleteRenderInputParams,
 } from "../material-ui-component-wrappers";
 
-import { SecondaryFont } from "../fonts";
+import { PolyFormText } from "../fonts";
 import styles from "../../styles/FormInput.module.scss";
 import { useLatestRequest } from "../../hooks/useLatestRequest";
 
@@ -161,9 +161,9 @@ const LazyLoadingListbox = forwardRef<
       />
       {!settings.loadingMore && settings.hasMore && settings.optionCount > 0 && (
         <AppBox className={styles["lazy-autocomplete__hint"]}>
-          <SecondaryFont className={styles["lazy-autocomplete__hint-text"]}>
+          <PolyFormText variant="secondary" className={styles["lazy-autocomplete__hint-text"]}>
             Scroll for more results...
-          </SecondaryFont>
+          </PolyFormText>
         </AppBox>
       )}
     </AppBox>

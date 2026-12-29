@@ -1,0 +1,216 @@
+import type {
+  PolyFormFilterDataType,
+  PolyFormFilterGroup,
+  PolyFormFilterModel,
+  PolyFormFilterRule,
+} from "./AndOrFilterBuilder";
+
+export interface FilterSqlColumn {
+  /** Filter model field name, such as `user.email`. */
+  field: string;
+  /** SQL expression for the field, such as `u.email`. */
+  expression: string;
+  /** Alias that owns this field. */
+  tableAlias: string;
+  type?: PolyFormFilterDataType;
+}
+
+export interface FilterSqlJoin {
+  alias: string;
+  table: string;
+  on: string;
+  type?: "JOIN" | "LEFT JOIN" | "RIGHT JOIN" | "FULL JOIN";
+  /** Join aliases that must be present before this join can be emitted. */
+  requires?: readonly string[];
+}
+
+export interface FilterSqlSource {
+  table: string;
+  alias: string;
+}
+
+export interface FilterSqlOptions {
+  from: FilterSqlSource;
+  columns: readonly FilterSqlColumn[];
+  /** Field names to project. An empty list projects `<base alias>.*`. */
+  selectedFields?: readonly string[];
+  joins?: readonly FilterSqlJoin[];
+  orderBy?: readonly string[];
+  distinct?: boolean;
+}
+
+const isFilterGroup = (rule: PolyFormFilterRule | PolyFormFilterGroup): rule is PolyFormFilterGroup =>
+  "rules" in rule && Array.isArray(rule.rules);
+
+const needsValue = (operator: string): boolean => operator !== "isEmpty" && operator !== "isNotEmpty";
+
+function toSqlLiteral(value: unknown, type?: PolyFormFilterDataType): string {
+  if (value == null) return "NULL";
+  if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+
+  if (type === "number") {
+    const numericValue = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(numericValue) ? String(numericValue) : "NULL";
+  }
+
+  const textValue = value instanceof Date
+    ? type === "date"
+      ? value.toISOString().slice(0, 10)
+      : value.toISOString()
+    : String(value);
+  const escapedText = `'${textValue.replace(/'/g, "''")}'`;
+  if (type === "date") return `DATE ${escapedText}`;
+  if (type === "dateTime") return `TIMESTAMP ${escapedText}`;
+  if (type === "time") return `TIME ${escapedText}`;
+  return escapedText;
+}
+
+function buildRuleSql(
+  rule: PolyFormFilterRule,
+  columnsByField: ReadonlyMap<string, FilterSqlColumn>,
+): string {
+  const column = columnsByField.get(rule.field);
+  if (!column || !rule.operator || (needsValue(rule.operator) && rule.value == null)) return "";
+
+  const value = rule.value;
+  const operators: Readonly<Record<string, string>> = {
+    equals: "=",
+    is: "=",
+    not: "<>",
+    "=": "=",
+    "!=": "<>",
+    ">": ">",
+    ">=": ">=",
+    "<": "<",
+    "<=": "<=",
+    after: ">",
+    onOrAfter: ">=",
+    before: "<",
+    onOrBefore: "<=",
+    timeIs: "=",
+    timeBefore: "<",
+    timeAfter: ">",
+  };
+
+  if (rule.operator === "isEmpty") {
+    return `( ${column.expression} IS NULL OR NULLIF(TRIM(${column.expression}::text), '') IS NULL )`;
+  }
+  if (rule.operator === "isNotEmpty") {
+    return `( ${column.expression} IS NOT NULL AND NULLIF(TRIM(${column.expression}::text), '') IS NOT NULL )`;
+  }
+  if (rule.operator === "contains") return `${column.expression} ILIKE ${toSqlLiteral(`%${String(value)}%`)}`;
+  if (rule.operator === "startsWith") return `${column.expression} ILIKE ${toSqlLiteral(`${String(value)}%`)}`;
+  if (rule.operator === "endsWith") return `${column.expression} ILIKE ${toSqlLiteral(`%${String(value)}`)}`;
+
+  if (["isAnyOf", "isOneOf", "isNotOneOf"].includes(rule.operator)) {
+    const values = Array.isArray(value) ? value : [value];
+    if (values.length === 0) return rule.operator === "isNotOneOf" ? "TRUE" : "FALSE";
+    const literals = values.map((entry) => toSqlLiteral(entry, column.type)).join(", ");
+    return `${column.expression} ${rule.operator === "isNotOneOf" ? "NOT IN" : "IN"} (${literals})`;
+  }
+  if (rule.operator === "containsOneOf") {
+    const values = Array.isArray(value) ? value : [value];
+    if (values.length === 0) return "FALSE";
+    return `(${values.map((entry) => `${column.expression} ILIKE ${toSqlLiteral(`%${String(entry)}%`)}`).join(" OR ")})`;
+  }
+
+  const sqlOperator = operators[rule.operator];
+  return sqlOperator ? `${column.expression} ${sqlOperator} ${toSqlLiteral(value, column.type)}` : "";
+}
+
+function buildGroupSql(
+  group: PolyFormFilterGroup,
+  columnsByField: ReadonlyMap<string, FilterSqlColumn>,
+  usedAliases: Set<string>,
+): string {
+  const rules = group.rules.map((rule) => {
+    if (isFilterGroup(rule)) return buildGroupSql(rule, columnsByField, usedAliases);
+    const expression = buildRuleSql(rule, columnsByField);
+    if (expression) {
+      const column = columnsByField.get(rule.field);
+      if (column) usedAliases.add(column.tableAlias);
+    }
+    return expression;
+  }).filter(Boolean);
+
+  return rules.length > 0 ? `(${rules.join(` ${group.combinator.toUpperCase()} `)})` : "";
+}
+
+function getJoinAliases(
+  aliases: ReadonlySet<string>,
+  fromAlias: string,
+  joins: readonly FilterSqlJoin[],
+): Set<string> {
+  const joinsByAlias = new Map(joins.map((join) => [join.alias, join]));
+  const resolved = new Set<string>();
+  const resolving = new Set<string>();
+
+  const resolve = (alias: string): boolean => {
+    if (alias === fromAlias) return true;
+    if (resolved.has(alias)) return true;
+    if (resolving.has(alias)) return false;
+
+    const join = joinsByAlias.get(alias);
+    if (!join) return false;
+    resolving.add(alias);
+    const requirementsMet = (join.requires ?? []).every(resolve);
+    resolving.delete(alias);
+    if (!requirementsMet) return false;
+    resolved.add(alias);
+    return true;
+  };
+
+  aliases.forEach(resolve);
+  return resolved;
+}
+
+/**
+ * Builds a PostgreSQL-style query from a filter model. It emits only joins
+ * needed by the selected projection, active filter rules, or ordering, and
+ * omits WHERE entirely when no complete rules remain.
+ */
+export function buildFilterSql(
+  model: PolyFormFilterModel | PolyFormFilterGroup,
+  options: FilterSqlOptions,
+): string {
+  const columnsByField = new Map(options.columns.map((column) => [column.field, column]));
+  const group: PolyFormFilterGroup = "rules" in model
+    ? model
+    : model.filterQuery ?? { combinator: model.logicOperator, rules: model.items };
+  const usedAliases = new Set<string>([options.from.alias]);
+  const where = buildGroupSql(group, columnsByField, usedAliases);
+  const requestedFields = options.selectedFields ?? [];
+  const selectedColumns = requestedFields
+    .map((field) => columnsByField.get(field))
+    .filter((column): column is FilterSqlColumn => Boolean(column));
+  selectedColumns.forEach((column) => usedAliases.add(column.tableAlias));
+
+  for (const expression of options.orderBy ?? []) {
+    const alias = /^([A-Za-z_][A-Za-z0-9_]*)\./.exec(expression)?.[1];
+    if (alias) usedAliases.add(alias);
+  }
+
+  const joinAliases = getJoinAliases(usedAliases, options.from.alias, options.joins ?? []);
+  const selectExpressions = selectedColumns.length > 0
+    ? selectedColumns.map((column) => column.expression)
+    : [`${options.from.alias}.*`];
+  const joins = (options.joins ?? []).filter((join) => joinAliases.has(join.alias));
+  const orderBy = (options.orderBy ?? []).filter((expression) => {
+    const alias = /^([A-Za-z_][A-Za-z0-9_]*)\./.exec(expression)?.[1];
+    if (alias && alias !== options.from.alias && !joinAliases.has(alias)) return false;
+    if (options.distinct === false || selectExpressions.includes(`${options.from.alias}.*`)) return true;
+    const orderExpression = expression.replace(/\s+(?:ASC|DESC)(?:\s+NULLS\s+(?:FIRST|LAST))?\s*$/i, "");
+    return selectExpressions.includes(orderExpression);
+  });
+
+  const query = [
+    `SELECT${options.distinct === false ? "" : " DISTINCT"}`,
+    `  ${selectExpressions.join(", ")}`,
+    `FROM ${options.from.table} AS ${options.from.alias}`,
+    ...joins.map((join) => `${join.type ?? "JOIN"} ${join.table} AS ${join.alias} ON ${join.on}`),
+    ...(where ? [`WHERE ${where}`] : []),
+    ...(orderBy.length > 0 ? [`ORDER BY ${orderBy.join(", ")}`] : []),
+  ];
+
+  return `${query.join("\n")};`;
+}

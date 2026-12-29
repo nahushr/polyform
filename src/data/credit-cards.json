@@ -1,0 +1,241 @@
+[
+  {
+    "id": "visa",
+    "name": "Visa",
+    "shortName": "VISA",
+    "binPrefixes": [
+      "4"
+    ],
+    "cardLengths": [
+      13,
+      16,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#1a1f71",
+    "regions": [
+      "Global"
+    ]
+  },
+  {
+    "id": "mastercard",
+    "name": "Mastercard",
+    "shortName": "MC",
+    "binPrefixes": [
+      "51-55",
+      "2221-2720"
+    ],
+    "cardLengths": [
+      16
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVC",
+    "accentColor": "#eb001b",
+    "regions": [
+      "Global"
+    ]
+  },
+  {
+    "id": "amex",
+    "name": "American Express",
+    "shortName": "AMEX",
+    "binPrefixes": [
+      "34",
+      "37"
+    ],
+    "cardLengths": [
+      15
+    ],
+    "cvcLength": 4,
+    "cvcLabel": "CID",
+    "accentColor": "#2e77bc",
+    "regions": [
+      "Global"
+    ]
+  },
+  {
+    "id": "discover",
+    "name": "Discover",
+    "shortName": "DISC",
+    "binPrefixes": [
+      "6011",
+      "622126-622925",
+      "644-649",
+      "65"
+    ],
+    "cardLengths": [
+      16,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CID",
+    "accentColor": "#ff6000",
+    "regions": [
+      "US",
+      "Global"
+    ]
+  },
+  {
+    "id": "jcb",
+    "name": "JCB",
+    "shortName": "JCB",
+    "binPrefixes": [
+      "3528-3589"
+    ],
+    "cardLengths": [
+      16,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#0e4c96",
+    "regions": [
+      "JP",
+      "APAC",
+      "Global"
+    ]
+  },
+  {
+    "id": "diners",
+    "name": "Diners Club International",
+    "shortName": "DINERS",
+    "binPrefixes": [
+      "300-305",
+      "3095",
+      "36",
+      "38-39"
+    ],
+    "cardLengths": [
+      14,
+      16,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#0079be",
+    "regions": [
+      "Global"
+    ]
+  },
+  {
+    "id": "unionpay",
+    "name": "China UnionPay",
+    "shortName": "CUP",
+    "binPrefixes": [
+      "62"
+    ],
+    "cardLengths": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVN2",
+    "accentColor": "#e21836",
+    "regions": [
+      "CN",
+      "APAC",
+      "Global"
+    ]
+  },
+  {
+    "id": "rupay",
+    "name": "RuPay",
+    "shortName": "RUPAY",
+    "binPrefixes": [
+      "60",
+      "6521-6522",
+      "81",
+      "82",
+      "508"
+    ],
+    "cardLengths": [
+      16
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#097939",
+    "regions": [
+      "IN"
+    ]
+  },
+  {
+    "id": "maestro",
+    "name": "Maestro",
+    "shortName": "MAESTRO",
+    "binPrefixes": [
+      "5018",
+      "5020",
+      "5038",
+      "5893",
+      "6304",
+      "6759",
+      "6761-6763"
+    ],
+    "cardLengths": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVC",
+    "accentColor": "#0099df",
+    "regions": [
+      "EU",
+      "GB",
+      "Global"
+    ]
+  },
+  {
+    "id": "elo",
+    "name": "Elo",
+    "shortName": "ELO",
+    "binPrefixes": [
+      "4011",
+      "4312",
+      "4389",
+      "5041",
+      "5067",
+      "5090",
+      "6277",
+      "6362",
+      "6500"
+    ],
+    "cardLengths": [
+      16
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#111111",
+    "regions": [
+      "BR"
+    ]
+  },
+  {
+    "id": "verve",
+    "name": "Verve",
+    "shortName": "VERVE",
+    "binPrefixes": [
+      "506099-506198",
+      "650002-650027"
+    ],
+    "cardLengths": [
+      16,
+      19
+    ],
+    "cvcLength": 3,
+    "cvcLabel": "CVV",
+    "accentColor": "#00425f",
+    "regions": [
+      "NG",
+      "Africa"
+    ]
+  }
+]

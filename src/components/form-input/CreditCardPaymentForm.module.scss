@@ -1,0 +1,336 @@
+.cardPreview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  box-sizing: border-box;
+  width: min(100%, 360px);
+  min-height: 210px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 20px 22px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 17px;
+  color: #ffffff;
+  box-shadow: 0 16px 34px rgb(20 35 55 / 24%);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+
+.cardPreview::before,
+.cardPreview::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.cardPreview::before {
+  top: -120px;
+  right: -62px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgb(255 255 255 / 4%), 0 0 0 48px rgb(255 255 255 / 3%);
+}
+
+.cardPreview::after {
+  right: -40px;
+  bottom: -105px;
+  width: 220px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+  transform: rotate(-24deg);
+}
+
+.cardPreviewVisa {
+  background: linear-gradient(132deg, #10234f 0%, #1749ae 58%, #2765d8 100%);
+}
+
+.cardPreviewMastercard {
+  background: linear-gradient(132deg, #111827 0%, #282c3a 58%, #4a2d30 100%);
+}
+
+.cardPreviewAmex {
+  background: linear-gradient(132deg, #064b78 0%, #087ea8 58%, #12a3b4 100%);
+}
+
+.cardPreviewDiscover {
+  background: linear-gradient(132deg, #382319 0%, #a84c1d 58%, #e78b2f 100%);
+}
+
+.cardPreviewJcb {
+  background: linear-gradient(132deg, #121a55 0%, #174f79 55%, #147e75 100%);
+}
+
+.cardPreviewDiners {
+  background: linear-gradient(132deg, #18263a 0%, #31516e 58%, #587795 100%);
+}
+
+.cardPreviewUnionpay {
+  background: linear-gradient(132deg, #681d2d 0%, #a13239 48%, #08775e 100%);
+}
+
+.cardPreviewMaestro {
+  background: linear-gradient(132deg, #182452 0%, #293d82 58%, #4546a5 100%);
+}
+
+.cardPreviewGeneric {
+  background: linear-gradient(132deg, #1b2a34 0%, #345064 58%, #526a75 100%);
+}
+
+.cardPreviewHeader {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cardChip {
+  position: relative;
+  display: block;
+  width: 39px;
+  height: 29px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 46%);
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f5dfa1, #c89d4d 58%, #f6e4aa);
+  box-shadow: inset 0 0 0 1px rgb(105 78 28 / 18%);
+}
+
+.cardChip::before,
+.cardChip::after {
+  position: absolute;
+  content: "";
+  background: rgb(111 83 32 / 35%);
+}
+
+.cardChip::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.cardChip::after {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.cardBrandMark {
+  max-width: 120px;
+  color: #ffffff;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  text-align: right;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 22%);
+}
+
+.cardBrandMarkVisa {
+  font-size: 20px;
+}
+
+.cardBrandMarkAmex {
+  padding: 7px 8px;
+  border: 1px solid rgb(255 255 255 / 58%);
+  border-radius: 4px;
+  background: rgb(3 39 84 / 20%);
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.cardBrandMarkJcb {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #dc2f48 0 33%, #2368c4 33% 66%, #21a87d 66%);
+  font-size: 15px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.cardBrandMarkDiscover {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.cardBrandMarkDiners {
+  max-width: 92px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.cardBrandMarkUnionpay {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+
+.cardBrandMarkMaestro {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.cardBrandMarkCard {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.mastercardMark {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 34px;
+}
+
+.mastercardMark::before,
+.mastercardMark::after {
+  position: absolute;
+  top: 4px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  content: "";
+}
+
+.mastercardMark::before {
+  left: 2px;
+  background: #eb423f;
+}
+
+.mastercardMark::after {
+  right: 2px;
+  background: rgb(255 181 56 / 94%);
+  mix-blend-mode: screen;
+}
+
+.cardNumber {
+  margin: 10px 0 12px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 650;
+  letter-spacing: 0.065em;
+  line-height: 1.4;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.cardPreviewDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 13px;
+}
+
+.cardPreviewDetail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cardPreviewDetail strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardPreviewLabel {
+  color: rgb(255 255 255 / 72%);
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cardholderValue {
+  text-transform: uppercase;
+}
+
+.billingAddressTitle {
+  margin-top: 2px;
+  color: #315643;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.billingAddressGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.billingAddressField {
+  min-width: 0;
+}
+
+.billingAddressFieldWide {
+  grid-column: 1 / -1;
+}
+
+.billingAddressLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: #173e2c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.billingAddressInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d5e5d9;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #173e2c;
+  font: inherit;
+  font-size: 13.5px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.billingAddressInput:focus {
+  border-color: #087d70;
+  box-shadow: 0 0 0 3px rgb(8 125 112 / 14%);
+}
+
+.billingAddressInput:disabled {
+  background: #f2f5f3;
+  color: #738178;
+  cursor: not-allowed;
+}
+
+.requiredMark {
+  color: #dc2626;
+}
+
+.optionalMark {
+  color: #728079;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .billingAddressGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billingAddressFieldWide {
+    grid-column: auto;
+  }
+}

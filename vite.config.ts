@@ -37,10 +37,12 @@ export default defineConfig({
       entry: {
         polyform: `${packageRoot}src/index.ts`,
         buttons: `${packageRoot}src/components/buttons/index.ts`,
+        primitives: `${packageRoot}src/primitives.ts`,
         inputs: `${packageRoot}src/inputs.ts`,
         mui: `${packageRoot}src/components/admin-ui/mui.ts`,
         icons: `${packageRoot}src/components/admin-ui/icons.ts`,
         storefront: `${packageRoot}src/storefront/index.ts`,
+        tables: `${packageRoot}src/tables.ts`,
       },
       formats: ["es"],
       fileName: (_format, entryName) => entryName === "polyform" ? "polyform.js" : `${entryName}.js`,

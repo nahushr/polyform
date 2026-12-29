@@ -1,0 +1,460 @@
+.listChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 4px 9px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listChipCyan {
+  border-color: #a5f3fc;
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.listChipBlue {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.listChipGreen {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.listChipAmber {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.listChipRose {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.listChipPurple {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.listChipTeal {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.listChipSlate {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.gridChipButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid #a5f3fc;
+  border-radius: 999px;
+  background: #ecfeff;
+  color: #0e7490;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.gridChipLeadingIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+}
+
+.gridChipLeadingIcon > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.gridChipButton:hover {
+  border-color: #67e8f9;
+  background: #cffafe;
+  color: #083344;
+}
+
+.gridChipButton:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+.gridChipButton:disabled {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.gridChipButton.listChipBlue {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.gridChipButton.listChipGreen {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.gridChipButton.listChipAmber {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.gridChipButton.listChipRose {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.gridChipButton.listChipPurple {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.gridChipButton.listChipTeal {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.gridChipButton.listChipSlate {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.gridChipOutlined {
+  border-color: currentColor !important;
+  background: transparent !important;
+}
+
+.gridChipSolid {
+  border-color: var(--grid-chip-solid-bg) !important;
+  background: var(--grid-chip-solid-bg) !important;
+  color: var(--grid-chip-solid-text, #fff) !important;
+}
+
+.gridChipMedium {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+}
+
+.gridChipCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gridChipCountValue {
+  display: inline-flex;
+  min-width: 1.7em;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.gridChipSolid .gridChipCountValue {
+  background: rgb(255 255 255 / 22%);
+}
+
+.gridChipButton.gridChipOutlined:hover {
+  border-color: var(--grid-chip-solid-bg) !important;
+  background: var(--grid-chip-solid-bg) !important;
+  color: var(--grid-chip-solid-text, #fff) !important;
+}
+
+.gridChipButton.gridChipSolid:hover {
+  filter: brightness(0.92);
+}
+
+.gridChipButton.gridChipSolid:disabled {
+  border-color: #e2e8f0 !important;
+  background: #f1f5f9 !important;
+  color: #94a3b8 !important;
+  filter: none;
+}
+
+.gridBadgeList,
+.gridUserStatus {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gridUserStatus {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gridUserLastLogin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.gridUserLastLogin > svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.gridSplitChip {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  align-items: stretch;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gridSplitChip:not(.gridSplitChipStatic) {
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.gridSplitChip:not(.gridSplitChipStatic):hover:not(:disabled) {
+  border-color: #0f766e;
+  box-shadow: 0 2px 8px rgb(15 118 110 / 14%);
+  transform: translateY(-1px);
+}
+
+.gridSplitChip:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.gridSplitChip:disabled {
+  cursor: default;
+}
+
+.gridSplitChipSegment {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--grid-split-tone, #64748b) 10%, #fff);
+  color: var(--grid-split-tone, #475569);
+}
+
+.gridSplitChipIcon {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.gridSplitChipIcon > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.gridSplitChipSegment strong {
+  min-width: 20px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.7rem;
+  font-weight: 750;
+  text-align: center;
+}
+
+.gridSplitChipDivider {
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin: 0 2px;
+  background: #cbd5e1;
+}
+
+.gridAddressChips {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.gridAddressChip {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  box-sizing: border-box;
+  border: 1px solid #d8e4dc;
+  border-radius: 999px;
+  background: #f7faf7;
+  color: #285b40;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.25;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.gridAddressChipOutlined {
+  border-width: 1.5px;
+  border-style: solid;
+}
+
+.gridChipButton.gridAddressChip {
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  box-sizing: border-box;
+}
+
+.gridChipButton.gridAddressChipOutlined {
+  border: 1.5px solid currentColor !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+
+.gridAddressChip:hover,
+.gridAddressChip[aria-expanded="true"] {
+  border-color: #82ad92;
+  background: #edf5ef;
+}
+
+.gridAddressChip:focus-visible {
+  outline: 2px solid #357553;
+  outline-offset: 2px;
+}
+
+.gridAddressChip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridAddressChipSummary {
+  opacity: 0.76;
+}
+
+.gridAddressPopover {
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid #dfe8e2;
+  border-radius: 16px !important;
+  background: #fff;
+  box-shadow: 0 16px 38px rgb(15 23 42 / 16%);
+}
+
+.gridAddressPreview {
+  min-width: 220px;
+  max-width: min(400px, calc(100vw - 40px));
+  padding: 12px;
+  color: #33483c;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.gridAddressPreview p {
+  margin: 4px 0 0;
+}
+
+.gridAddressPreviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #1e3a2c;
+}
+
+.gridAddressRecipient {
+  font-weight: 600;
+}
+
+.gridAddressPrimary {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e8f5ed;
+  color: #176343;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.gridAddressContact {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e2ece5;
+}
+
+.gridAddressContact a {
+  color: #176343;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.gridAddressContact a:hover {
+  text-decoration: underline;
+}

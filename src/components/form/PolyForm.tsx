@@ -24,6 +24,7 @@ import {
   AppBox,
   AppDivider,
   AppFormControlLabel,
+  AppFormHelperText,
   AppGrid,
   AppInputAdornment,
   AppPaper,
@@ -33,7 +34,7 @@ import {
 
 import { FieldType } from "../../constants/appConstants";
 import type { CurrencyOption } from "../../constants/currency";
-import { RequiredAsterisk } from "../fonts";
+import { PolyFormText } from "../fonts";
 import { isRecord } from "../../utils/typeGuards";
 import {
   AutocompleteInput,
@@ -105,6 +106,8 @@ export interface FieldOption {
  * Configuration for a form field
  */
 export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
+  /** Tailwind or application classes applied to this field's grid wrapper. */
+  className?: string;
   name: Path<TFieldValues>;
   label?: string;
   type?: FieldType;
@@ -315,6 +318,8 @@ export interface PolyFormClassNames {
 export interface PolyFormProps<
   TFieldValues extends FieldValues = FieldValues,
 > {
+  /** Tailwind or application classes applied to the form root. */
+  className?: string;
   cards: Array<FormCardConfig<TFieldValues>>;
   /** Required in edit mode; omit for a data-only read-only view. */
   control?: Control<TFieldValues>;
@@ -349,6 +354,7 @@ export const PolyForm = <
   TFieldValues extends FieldValues = FieldValues,
 >({
   cards,
+  className,
   control,
   errors,
   values,
@@ -395,6 +401,7 @@ export const PolyForm = <
         cards={cards}
         control={control}
         values={values}
+        className={className}
         classNames={classNames}
         rootRef={rootRef}
         lazyOptions={testFillLazyOptions}
@@ -426,6 +433,7 @@ export const PolyForm = <
 
     const {
       name,
+      className: fieldClassName,
       label = "",
       type = FieldType.Text,
       variant = "outlined",
@@ -516,6 +524,7 @@ export const PolyForm = <
           className={joinClassNames(
             styles["field-grid-item"],
             classNames.fieldGridItem,
+            fieldConfig.className,
           )}
         >
           {customContent()}
@@ -533,7 +542,7 @@ export const PolyForm = <
       }
 
       return (
-        <AppGrid item xs={12} key={name as string}>
+        <AppGrid item xs={12} key={name as string} className={joinClassNames(classNames.fieldGridItem, fieldClassName)}>
           <AddressFormController
             name={name}
             control={formControl}
@@ -545,6 +554,7 @@ export const PolyForm = <
             setValue={addressSetValue}
             trigger={fieldTrigger ?? formTrigger}
             allowedCountries={allowedCountries}
+            className={fieldClassName}
           />
         </AppGrid>
       );
@@ -560,6 +570,7 @@ export const PolyForm = <
           styles["field-grid-item"],
           compact ? styles["compact-field-grid-item"] : undefined,
           classNames.fieldGridItem,
+          fieldClassName,
         )}
       >
         <AppBox
@@ -892,14 +903,20 @@ export const PolyForm = <
 
                   case FieldType.Checkbox: {
                   return (
-                    <CheckboxInput
-                      label={label}
-                      checked={Boolean(fieldProps.value)}
-                      onChange={fieldProps.onChange}
-                      disabled={isFieldDisabled}
-                      error={!!fieldError}
-                      helperText={fieldError?.message}
-                    />
+                    <>
+                      <CheckboxInput
+                        label={label}
+                        checked={Boolean(fieldProps.value)}
+                        onChange={fieldProps.onChange}
+                        disabled={isFieldDisabled}
+                        error={!!fieldError}
+                      />
+                      {fieldError?.message && (
+                        <AppFormHelperText error>
+                          {fieldError.message}
+                        </AppFormHelperText>
+                      )}
+                    </>
                   );
                   }
 
@@ -931,7 +948,7 @@ export const PolyForm = <
                             fieldProps.onChange(event.target.checked)
                           }
                           disabled={isFieldDisabled}
-                          color={fieldError ? "error" : "primary"}
+                          color={fieldError ? "error" : "success"}
                         />
                       }
                       label={label}
@@ -1133,7 +1150,7 @@ export const PolyForm = <
                         label={
                           <>
                             {switchLabel || label}
-                            {required && <RequiredAsterisk />}
+                            {required && <PolyFormText variant="requiredAsterisk" />}
                           </>
                         }
                         labelPlacement={switchLabelPlacement}
@@ -1262,7 +1279,7 @@ export const PolyForm = <
       ref={rootRef}
       data-polyform-root=""
       data-mode={isView ? "view" : "edit"}
-      className={joinClassNames(styles.root, classNames.root)}
+      className={joinClassNames(styles.root, classNames.root, className)}
     >
       {cards.map((card, cardIndex) => (
         <AppPaper
@@ -1363,7 +1380,7 @@ export const PolyForm = <
                       )}
                     >
                       {section.title}
-                      {section.required && <RequiredAsterisk />}
+                      {section.required && <PolyFormText variant="requiredAsterisk" />}
                     </AppTypography>
                     {section.headerAction}
                   </AppBox>

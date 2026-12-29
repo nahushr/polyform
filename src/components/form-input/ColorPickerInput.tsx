@@ -116,7 +116,7 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
       : undefined;
 
     return (
-      <AppBox ref={ref} className={styles.root}>
+      <AppBox ref={ref} className={`${styles.root} ${className ?? ""}`.trim()}>
         <AppTextField
           variant={variant}
           margin={margin}

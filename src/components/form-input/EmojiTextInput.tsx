@@ -18,6 +18,7 @@ import TextFieldInput from "./TextFieldInput";
 import styles from "./EmojiTextInput.module.scss";
 
 export interface EmojiTextInputProps {
+  className?: string;
   label: string;
   value: string | undefined;
   onChange: (value: string) => void;
@@ -30,6 +31,7 @@ export interface EmojiTextInputProps {
 }
 
 const EmojiTextInput = ({
+  className,
   label,
   value = "",
   onChange,
@@ -97,7 +99,7 @@ const EmojiTextInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <TextFieldInput
         inputRef={inputRef}
         label={label}

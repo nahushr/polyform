@@ -10,12 +10,13 @@ export interface GifPickerItem {
 }
 
 interface GifPickerProps {
+  className?: string;
   onSearchGifs: (query: string) => Promise<GifPickerItem[]>;
   onSelect: (gif: GifPickerItem) => void;
   disabled?: boolean;
 }
 
-const GifPicker = ({ onSearchGifs, onSelect, disabled = false }: GifPickerProps): JSX.Element => {
+const GifPicker = ({ onSearchGifs, onSelect, disabled = false, className }: GifPickerProps): JSX.Element => {
   const menuId = useId();
   const searchId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -74,7 +75,7 @@ const GifPicker = ({ onSearchGifs, onSelect, disabled = false }: GifPickerProps)
   }, [open]);
 
   return (
-    <div className={styles.picker} ref={rootRef}>
+    <div className={[styles.picker, className].filter(Boolean).join(" ")} ref={rootRef}>
       <button
         aria-controls={open ? menuId : undefined}
         aria-expanded={open}

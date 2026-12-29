@@ -10,6 +10,7 @@ import formStyles from "../../styles/FormInput.module.scss";
 import styles from "./MultiSelectInput.module.scss";
 
 export interface MultiSelectInputProps {
+  className?: string;
   options: FieldOption[];
   value?: Array<string | number>;
   onChange: (value: Array<string | number>) => void;
@@ -26,6 +27,7 @@ export interface MultiSelectInputProps {
 
 /** Searchable single-row chip multi-select styled consistently with the form inputs. */
 const MultiSelectInput = ({
+  className,
   options,
   value = [],
   onChange,
@@ -44,7 +46,7 @@ const MultiSelectInput = ({
     : options;
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppAutocomplete<FieldOption, true, false, false>
         className={styles.autocomplete}
         multiple

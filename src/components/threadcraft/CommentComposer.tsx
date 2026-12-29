@@ -230,6 +230,7 @@ const ComposerTools = ({
 );
 
 interface CommentComposerProps {
+  className?: string;
   variant: ThreadCraftVariant;
   showRating: boolean;
   allowRatingInput: boolean;
@@ -251,6 +252,7 @@ interface CommentComposerProps {
 }
 
 const CommentComposer = ({
+  className,
   variant,
   showRating,
   allowRatingInput,
@@ -366,7 +368,7 @@ const CommentComposer = ({
   const resolvedReplyAuthorTypes = getComposerReplyAuthorTypes(replyAuthorTypes, variant);
 
   return (
-    <form className={`${styles.composer} ${variant === "chat" ? styles.chatComposer : ""}`.trim()} onSubmit={(event) => void handleSubmit(event)}>
+    <form className={`${styles.composer} ${variant === "chat" ? styles.chatComposer : ""} ${className ?? ""}`.trim()} onSubmit={(event) => void handleSubmit(event)}>
       <ReplyBanner comment={replyingTo} onCancel={onCancelReply} />
       {allowRatingInput && !replyingTo && <RatingPicker value={rating} onChange={setRating} />}
       <ComposerIdentityFields

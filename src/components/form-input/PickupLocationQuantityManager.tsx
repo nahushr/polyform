@@ -1,6 +1,6 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { AppBox } from "../material-ui-component-wrappers";
-import { FieldLabel, SecondaryFont } from "../fonts";
+import { PolyFormText } from "../fonts";
 import { PolyFormGridFrame } from "../form/PolyFormCards";
 
 export interface PackageLocationData {
@@ -19,6 +19,7 @@ export interface PickupLocationGridProps {
 }
 
 export interface PickupLocationQuantityManagerProps {
+  className?: string;
   variant?: "product" | "package";
   hidePickupLocationId?: boolean;
   required?: boolean;
@@ -41,6 +42,7 @@ const isPackageLocationData = (
 };
 
 export const PickupLocationQuantityManager = ({
+  className,
   variant = "product",
   hidePickupLocationId = false,
   required = false,
@@ -114,17 +116,17 @@ export const PickupLocationQuantityManager = ({
   if (isView) {
     if (assignedLocationIds.length === 0) {
       return (
-        <AppBox sx={{ py: 1 }}>
-          <SecondaryFont sx={{ color: "text.secondary", fontStyle: "italic" }}>
+        <AppBox className={className} sx={{ py: 1 }}>
+          <PolyFormText variant="secondary" sx={{ color: "text.secondary", fontStyle: "italic" }}>
             No pickup locations assigned.
-          </SecondaryFont>
+          </PolyFormText>
         </AppBox>
       );
     }
 
     if (renderGrid) {
       return (
-        <>
+        <AppBox className={className}>
           {renderGrid({
             value: gridValue,
             onChange: () => undefined,
@@ -134,16 +136,16 @@ export const PickupLocationQuantityManager = ({
             gridKey,
             currency,
           })}
-        </>
+        </AppBox>
       );
     }
 
-    return <>{children}</>;
+    return <AppBox className={className}>{children}</AppBox>;
   }
 
   return (
-    <AppBox sx={{ width: "100%" }}>
-      {required && <FieldLabel required>Pickup Locations</FieldLabel>}
+    <AppBox className={className} sx={{ width: "100%" }}>
+      {required && <PolyFormText variant="fieldLabel" required>Pickup Locations</PolyFormText>}
       <PolyFormGridFrame flushTop>
         {renderGrid
           ? renderGrid({

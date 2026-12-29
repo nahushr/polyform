@@ -2,8 +2,12 @@ import "./styles/typography.scss";
 
 export { AppCheckbox, AppSlider } from "./components/admin-ui/mui";
 export type { AppCheckboxProps, AppSliderProps } from "./components/admin-ui/mui";
+export * from "./components/modal";
+export * from "./components/toast";
+export * from "./components/chip";
 export * from "./components/buttons";
 export * from "./components/pagination";
+export * from "./components/tables";
 export { default } from "./components/form";
 export * from "./components/form";
 export * from "./components/fonts";

@@ -37,6 +37,7 @@ export type WebsiteProject = {
 };
 
 export interface WebsiteProjectEditorProps {
+  className?: string;
   value: WebsiteProject;
   onChange: (value: WebsiteProject) => void;
   previewValues?: Record<string, string>;
@@ -761,6 +762,7 @@ const buildPreviewDocument = (
 };
 
 const WebsiteProjectEditor = ({
+  className,
   value: incomingProject,
   onChange,
   previewValues = EMPTY_PREVIEW_VALUES,
@@ -1793,7 +1795,7 @@ const WebsiteProjectEditor = ({
 
   return (
     <AppBox
-      className={styles.root}
+      className={`${styles.root} ${className ?? ""}`.trim()}
       data-test-id="website-project-editor"
     >
         {entryKind && (

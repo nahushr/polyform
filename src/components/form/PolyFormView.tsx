@@ -16,6 +16,7 @@ interface PolyFormViewProps<TFieldValues extends FieldValues> {
   cards: Array<FormCardConfig<TFieldValues>>;
   control?: Control<TFieldValues>;
   values?: TFieldValues;
+  className?: string;
   classNames: PolyFormClassNames;
   rootRef: RefObject<HTMLDivElement>;
   lazyOptions: Record<string, { value: string | number; label: string }>;
@@ -104,7 +105,7 @@ const SummaryItem = <TFieldValues extends FieldValues>({
       control={control}
       values={values}
       lazyOptions={lazyOptions}
-      className={className}
+      className={joinClassNames(className, item.className)}
     />
   );
 };
@@ -117,13 +118,14 @@ const PolyFormView = <TFieldValues extends FieldValues>({
   cards,
   control,
   values,
+  className,
   classNames,
   rootRef,
   lazyOptions,
 }: PolyFormViewProps<TFieldValues>): JSX.Element => (
   <div
     ref={rootRef}
-    className={joinClassNames(styles["view-root"], classNames.root, classNames.viewRoot)}
+    className={joinClassNames(styles["view-root"], classNames.root, classNames.viewRoot, className)}
     data-polyform-root=""
     data-mode="view"
   >

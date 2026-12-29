@@ -10,11 +10,15 @@ export interface AppCheckboxProps extends CheckboxProps {
 
 /** Checkbox adapter that accepts both MUI 5 inputProps and MUI X htmlInput slots. */
 const AppCheckbox = forwardRef<HTMLButtonElement, AppCheckboxProps>(
-  function AppCheckbox({ slotProps, inputProps, ...props }, ref): JSX.Element {
+  function AppCheckbox(
+    { slotProps, inputProps, color = "success", ...props },
+    ref,
+  ): JSX.Element {
     return (
       <Checkbox
         {...props}
         ref={ref}
+        color={color}
         inputProps={{ ...inputProps, ...slotProps?.htmlInput }}
       />
     );

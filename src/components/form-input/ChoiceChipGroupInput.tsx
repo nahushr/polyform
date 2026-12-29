@@ -14,6 +14,7 @@ export interface ChoiceChipOption {
 }
 
 export interface ChoiceChipGroupInputProps {
+  className?: string;
   options: ChoiceChipOption[];
   value: string | number | null | undefined;
   onChange: (value: string | number) => void;
@@ -38,8 +39,9 @@ const ChoiceChipGroupInput = ({
   disabled = false,
   error,
   dataTestIdPrefix,
+  className,
 }: ChoiceChipGroupInputProps): JSX.Element => (
-  <AppBox>
+  <AppBox className={className}>
     <AppBox
       className={styles["choice-chip-group"]}
       role="radiogroup"

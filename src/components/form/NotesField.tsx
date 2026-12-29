@@ -10,6 +10,7 @@ import {
 import TextFieldInput from "../form-input/TextFieldInput";
 
 export interface NotesFieldProps<TFieldValues extends FieldValues = FieldValues> {
+  className?: string;
   name: Path<TFieldValues>;
   control: Control<TFieldValues>;
   errors: FieldErrors<TFieldValues>;
@@ -32,6 +33,7 @@ export interface NotesFieldProps<TFieldValues extends FieldValues = FieldValues>
  * - Optional/Required field support
  */
 const NotesField = <TFieldValues extends FieldValues = FieldValues>({
+  className,
   name,
   control,
   errors,
@@ -50,6 +52,7 @@ const NotesField = <TFieldValues extends FieldValues = FieldValues>({
       render={({ field }) => (
         <TextFieldInput
           {...field}
+          className={className}
           fullWidth
           multiline
           rows={rows}

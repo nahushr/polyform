@@ -26,6 +26,7 @@ export interface LeadLabelOption {
 }
 
 export interface LeadLabelsProps {
+  className?: string;
   value: LeadLabelOption[];
   options: LeadLabelOption[];
   onChange?: (labels: LeadLabelOption[]) => void;
@@ -105,6 +106,7 @@ const getColorClass = (color: string): string => {
 
 /** Searchable lead label picker with colored removable chips and label creation. */
 const LeadLabels = ({
+  className,
   value,
   options,
   onChange,
@@ -170,7 +172,7 @@ const LeadLabels = ({
 
   if (readOnly) {
     return (
-      <AppBox className={styles.root}>
+      <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
         <AppTypography variant="caption" color="text.secondary">
           {label}
         </AppTypography>
@@ -194,7 +196,7 @@ const LeadLabels = ({
   }
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppAutocomplete<SelectableLabel, true, false, false>
         className={styles.autocomplete}
         multiple

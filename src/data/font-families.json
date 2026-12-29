@@ -1,0 +1,67 @@
+{
+  "system": {
+    "label": "System UI",
+    "stack": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "category": "sans-serif"
+  },
+  "inter": {
+    "label": "Inter",
+    "stack": "Inter, system-ui, sans-serif",
+    "category": "sans-serif"
+  },
+  "roboto": {
+    "label": "Roboto",
+    "stack": "Roboto, Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "openSans": {
+    "label": "Open Sans",
+    "stack": "'Open Sans', Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "lato": {
+    "label": "Lato",
+    "stack": "Lato, Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "montserrat": {
+    "label": "Montserrat",
+    "stack": "Montserrat, Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "poppins": {
+    "label": "Poppins",
+    "stack": "Poppins, Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "nunito": {
+    "label": "Nunito",
+    "stack": "Nunito, Arial, sans-serif",
+    "category": "sans-serif"
+  },
+  "georgia": {
+    "label": "Georgia",
+    "stack": "Georgia, serif",
+    "category": "serif"
+  },
+  "merriweather": {
+    "label": "Merriweather",
+    "stack": "Merriweather, Georgia, serif",
+    "category": "serif"
+  },
+  "playfairDisplay": {
+    "label": "Playfair Display",
+    "stack": "'Playfair Display', Georgia, serif",
+    "category": "serif"
+  },
+  "timesNewRoman": {
+    "label": "Times New Roman",
+    "stack": "'Times New Roman', Times, serif",
+    "category": "serif"
+  },
+  "monospace": {
+    "label": "Monospace",
+    "stack": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "category": "monospace"
+  }
+}

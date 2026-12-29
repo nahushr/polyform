@@ -8,6 +8,7 @@ import {
 import styles from "./RatingInput.module.scss";
 
 export interface RatingInputProps {
+  className?: string;
   label: string;
   value: number | null | undefined;
   onChange: (value: number | null) => void;
@@ -20,6 +21,7 @@ export interface RatingInputProps {
 }
 
 const RatingInput = ({
+  className,
   label,
   value,
   onChange,
@@ -30,7 +32,7 @@ const RatingInput = ({
   error = false,
   helperText,
 }: RatingInputProps): JSX.Element => (
-  <AppBox className={styles.root}>
+  <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
     <AppTypography component="div" variant="body2" className={styles.label}>
       {label}{required ? " *" : ""}
     </AppTypography>

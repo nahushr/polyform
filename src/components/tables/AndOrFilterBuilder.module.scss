@@ -1,0 +1,356 @@
+.builder {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.builderTitle {
+  color: #087d70;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.filterGroup {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.nestedGroup {
+  margin-left: 18px;
+  border-color: #b8d9c9;
+  background: #eef8f3;
+}
+
+.groupHeader,
+.groupLogic,
+.groupActions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.groupHeader {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.groupLabel {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.groupLogic :global(.MuiToggleButton-root) {
+  min-width: 52px;
+  padding: 4px 9px;
+  border-color: #cbd5e1;
+  color: #475569;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.groupLogic :global(.MuiToggleButton-root.Mui-selected) {
+  border-color: #9bcbb4;
+  background: #e4f4ea;
+  color: #087d70;
+}
+
+.groupActions {
+  display: inline-flex;
+}
+
+.actionButton {
+  min-width: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  color: #087d70 !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.actionButton:hover {
+  background: #eef8f3 !important;
+  color: #065e54 !important;
+}
+
+.conditionList {
+  display: grid;
+  gap: 10px;
+}
+
+.conditionCard {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.conditionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.conditionTitle {
+  color: #334155;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+
+.removeButton {
+  width: 32px;
+  height: 32px;
+  color: #be123c !important;
+}
+
+.removeButton:hover {
+  background: #fff1f2 !important;
+}
+
+.conditionFields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.conditionFields :global(.MuiFormControl-root) {
+  min-width: 0;
+  margin: 0;
+}
+
+.conditionFields :global(.MuiInputBase-root) {
+  min-height: 44px;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.875rem;
+}
+
+.conditionFields :global(.MuiInputBase-root:hover) {
+  background: #ffffff;
+}
+
+.conditionFields :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: #cbd5e1;
+}
+
+.conditionFields :global(.MuiInputBase-root.Mui-focused) {
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgb(8 125 112 / 0.13);
+}
+
+.conditionFields :global(.MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+  border-width: 1px;
+  border-color: #087d70;
+}
+
+.conditionFields :global(.MuiInputBase-input),
+.conditionFields :global(.MuiSelect-select) {
+  padding: 11px 13px;
+}
+
+.noValue {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.8125rem;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.8125rem !important;
+  line-height: 1.5 !important;
+  text-align: center;
+}
+
+.livePreview {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fbf9 100%);
+}
+
+.livePreviewHeader,
+.previewGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.previewEyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: #087d70;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.livePreviewTitle {
+  color: #173e2c;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+}
+
+.livePreviewDescription {
+  margin: 4px 0 0;
+  color: #65796e;
+  font-size: 0.75rem;
+}
+
+.previewCount {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #c6e2d5;
+  border-radius: 999px;
+  background: #eef8f3;
+  color: #087d70;
+  font-size: 0.6875rem;
+  font-weight: 750;
+}
+
+.previewGroup {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce6e0;
+  border-radius: 10px;
+  background: #f7faf8;
+}
+
+.previewGroupNested {
+  border-color: #c6e2d5;
+  background: #eef8f3;
+}
+
+.previewGroupHeader strong {
+  display: block;
+  color: #244536;
+  font-size: 0.75rem;
+}
+
+.previewLogic {
+  display: inline-grid;
+  min-width: 38px;
+  height: 24px;
+  place-items: center;
+  padding: 0 7px;
+  border: 1px solid #b7d8c7;
+  border-radius: 7px;
+  background: #e4f4ea;
+  color: #087d70;
+  font-size: 0.625rem;
+  font-weight: 850;
+}
+
+.previewLogicOr {
+  border-color: #d6c9ea;
+  background: #f3eef9;
+  color: #7254a3;
+}
+
+.previewRules {
+  display: grid;
+  gap: 7px;
+}
+
+.previewCondition {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.9fr) minmax(100px, 1fr) minmax(100px, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e1ebe4;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.75rem;
+}
+
+.previewCondition strong {
+  overflow: hidden;
+  color: #203d2f;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewCondition span {
+  color: #60766b;
+}
+
+.previewCondition b {
+  overflow-wrap: anywhere;
+  color: #152f22;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.previewEmpty {
+  color: #74877d;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .groupHeader {
+    align-items: flex-start;
+  }
+
+  .groupActions {
+    width: 100%;
+  }
+
+  .conditionCard {
+    padding: 10px;
+  }
+
+  .conditionFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewCondition {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .livePreviewHeader {
+    align-items: flex-start;
+  }
+
+  .nestedGroup {
+    margin-left: 8px;
+  }
+}

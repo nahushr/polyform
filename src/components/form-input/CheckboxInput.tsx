@@ -9,7 +9,7 @@ import {
 
 import type { FieldOption } from "../form/PolyForm";
 import styles from "./CheckboxInput.module.scss";
-import RequiredAsterisk from "../fonts/RequiredAsterisk";
+import PolyFormText from "../fonts/PolyFormText";
 
 export interface CheckboxInputProps {
   label?: string | React.ReactNode;
@@ -17,7 +17,6 @@ export interface CheckboxInputProps {
   onChange: (checked: boolean) => void;
   disabled?: boolean;
   error?: boolean;
-  helperText?: string;
   size?: "small" | "medium";
   ariaLabel?: string;
   className?: string;
@@ -25,6 +24,7 @@ export interface CheckboxInputProps {
 }
 
 export interface CheckboxGroupInputProps {
+  className?: string;
   label?: string;
   required?: boolean;
   options: FieldOption[];
@@ -42,7 +42,6 @@ export const CheckboxInput = ({
   onChange,
   disabled = false,
   error = false,
-  helperText,
   size,
   ariaLabel,
   className,
@@ -54,7 +53,7 @@ export const CheckboxInput = ({
       onChange={(event) => onChange(event.target.checked)}
       disabled={disabled}
       size={size}
-      color={error ? "error" : "primary"}
+      color={error ? "error" : "success"}
       className={className}
       inputProps={{
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
@@ -74,14 +73,12 @@ export const CheckboxInput = ({
         label={label}
         disabled={disabled}
       />
-      {helperText && (
-        <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
-      )}
     </AppBox>
   );
 };
 
 export const CheckboxGroupInput = ({
+  className,
   label,
   required = false,
   options,
@@ -100,10 +97,10 @@ export const CheckboxGroupInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       {label && (
         <AppTypography component="div" variant="body2" className={styles.label}>
-          {label}{required && <RequiredAsterisk />}
+          {label}{required && <PolyFormText variant="requiredAsterisk" />}
         </AppTypography>
       )}
       <AppFormGroup row={row} className={styles.group}>
@@ -117,7 +114,7 @@ export const CheckboxGroupInput = ({
                   toggleOption(option.value, event.target.checked)
                 }
                 disabled={disabled}
-                color={error ? "error" : "primary"}
+                color={error ? "error" : "success"}
               />
             }
             label={option.label}

@@ -7,6 +7,7 @@ const MAX_ATTACHMENTS = 10;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 interface AttachmentPickerProps {
+  className?: string;
   attachments: ThreadCraftAttachment[];
   onChange: (attachments: ThreadCraftAttachment[]) => void;
   disabled?: boolean;
@@ -26,6 +27,7 @@ const readFile = (file: File): Promise<ThreadCraftAttachment> =>
   });
 
 const AttachmentPicker = ({
+  className,
   attachments,
   onChange,
   disabled = false,
@@ -62,7 +64,7 @@ const AttachmentPicker = ({
   };
 
   return (
-    <div className={styles.root}>
+    <div className={[styles.root, className].filter(Boolean).join(" ")}>
       <input
         ref={inputRef}
         accept="image/*"

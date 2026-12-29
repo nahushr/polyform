@@ -251,6 +251,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
   const [selectedModel, setSelectedModel] = useState("gpt-4.1-mini");
   const [rating, setRating] = useState(4);
   const [currentPage, setCurrentPage] = useState(2);
+  const [pageSize, setPageSize] = useState(10);
   const [standaloneMultiSelect, setStandaloneMultiSelect] = useState<
     Array<string | number>
   >(["stripe", "razorpay", "paypal", "gpay"]);
@@ -860,9 +861,13 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               <PaginationComponent
                 totalItems={48}
                 currentPage={currentPage}
-                pageSize={8}
+                pageSize={pageSize}
                 itemLabel="products"
                 onPageChange={(_event, page) => setCurrentPage(page)}
+                onPageSizeChange={(nextPageSize) => {
+                  setPageSize(nextPageSize);
+                  setCurrentPage(1);
+                }}
               />
             </div>
           </div>

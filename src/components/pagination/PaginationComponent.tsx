@@ -1,4 +1,6 @@
 import type { ChangeEvent } from "react";
+import CheckIcon from "@mui/icons-material/Check";
+import { MenuItem, Select, useMediaQuery } from "@mui/material";
 import {
   AppBox,
   AppPagination,
@@ -8,11 +10,15 @@ import {
 
 import styles from "./PaginationComponent.module.scss";
 
+export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 500] as const;
+
 export interface PaginationComponentProps {
   totalItems: number;
   currentPage: number;
   pageSize: number;
   onPageChange: (event: ChangeEvent<unknown>, page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  pageSizeOptions?: readonly number[];
   itemLabel?: string;
   className?: string;
   "data-test-id"?: string;
@@ -28,50 +34,66 @@ export const PaginationComponent = ({
   currentPage,
   pageSize,
   onPageChange,
+  onPageSizeChange,
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
   itemLabel = "items",
   className,
   "data-test-id": dataTestId,
 }: PaginationComponentProps): JSX.Element | null => {
-  // Don't render if there are no items or only one page
-  if (totalItems === 0) {
-    return null;
-  }
-
-  const totalPages = Math.ceil(totalItems / pageSize);
-
-  // Don't render pagination if there's only one page
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  // Calculate the range of items being displayed
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, totalItems);
+  const compactPagination = useMediaQuery("(max-width: 700px)");
+  const safePageSize = Math.max(1, pageSize);
+  const pageCount = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const firstItem = totalItems === 0 ? 0 : (currentPage - 1) * safePageSize + 1;
+  const lastItem = Math.min(currentPage * safePageSize, totalItems);
 
   return (
     <AppBox
       className={`${styles["pagination-component"]}${className ? ` ${className}` : ""}`}
       data-test-id={dataTestId}
     >
-      {/* Item count display */}
-      <AppTypography
-        variant="body2"
-        color="text.secondary"
-        className={styles["pagination-component__count"]}
-        data-test-id={dataTestId ? `${dataTestId}-info` : undefined}
-      >
-        Showing {startItem} - {endItem} of {totalItems} {itemLabel}
-      </AppTypography>
+      <AppBox className={styles["pagination-component__page-size-controls"]}>
+        <AppTypography variant="body2" className={styles["pagination-component__label"]}>
+          Rows per page:
+        </AppTypography>
+        <Select
+          size="small"
+          value={safePageSize}
+          onChange={(event) => onPageSizeChange(Number(event.target.value))}
+          inputProps={{ "aria-label": "Rows per page" }}
+          className={styles["pagination-component__page-size-select"]}
+          renderValue={(selected) => String(selected)}
+          MenuProps={{
+            anchorOrigin: { vertical: "top", horizontal: "left" },
+            transformOrigin: { vertical: "bottom", horizontal: "left" },
+            classes: { paper: styles["pagination-component__menu-paper"] },
+          }}
+        >
+          {pageSizeOptions.map((option) => (
+            <MenuItem
+              className={styles["pagination-component__menu-item"]}
+              key={option}
+              value={option}
+            >
+              {option}
+              {safePageSize === option && <CheckIcon className={styles["pagination-component__check-icon"]} />}
+            </MenuItem>
+          ))}
+        </Select>
+        <AppTypography variant="body2" className={styles["pagination-component__row-range"]}>
+          {firstItem}–{lastItem} of {totalItems} {itemLabel}
+        </AppTypography>
+      </AppBox>
 
-      {/* Pagination controls */}
       <AppPagination
-        count={totalPages}
+        count={pageCount}
         page={currentPage}
         onChange={onPageChange}
-        color="primary"
         shape="rounded"
-        showFirstButton
-        showLastButton
+        variant="outlined"
+        disabled={totalItems === 0}
+        siblingCount={compactPagination ? 0 : 1}
+        boundaryCount={1}
+        aria-label="Grid pages"
         className={styles["pagination-component__controls"]}
         data-test-id={dataTestId ? `${dataTestId}-controls` : undefined}
         renderItem={(item) => (

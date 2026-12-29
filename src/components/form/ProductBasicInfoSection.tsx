@@ -7,6 +7,7 @@ import PolyForm, {
 export interface ProductBasicInfoSectionProps<
   TFieldValues extends FieldValues = FieldValues,
 > {
+  className?: string;
   header: string;
   subtitle: string;
   sections: Array<SectionConfig<TFieldValues>>;
@@ -37,6 +38,7 @@ export const ProductBasicInfoSection = <
   values,
   setValue,
   trigger,
+  className,
   cardClassName,
   sectionTitleClassName,
   dividerClassName,
@@ -51,6 +53,7 @@ export const ProductBasicInfoSection = <
     values={values}
     setValue={setValue}
     trigger={trigger}
+    className={className}
     classNames={{
       card: cardClassName,
       sectionTitle: sectionTitleClassName,

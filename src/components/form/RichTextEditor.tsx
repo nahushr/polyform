@@ -85,6 +85,7 @@ const ImageButton: React.FC = () => {
 };
 
 export interface RichTextEditorProps {
+  className?: string;
   value: string;
   onChange: (value: string) => void;
   label?: string;
@@ -113,6 +114,7 @@ export interface RichTextEditorProps {
  * - Outputs HTML for storage
  */
 const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
+  className,
   value,
   onChange,
   label,
@@ -321,7 +323,7 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
   };
 
   return (
-    <AppBox className={`${styles["rich-text-editor-wrapper"]} ${styles["outlined-input"]}`}>
+    <AppBox className={`${styles["rich-text-editor-wrapper"]} ${styles["outlined-input"]} ${className ?? ""}`.trim()}>
       {label && (
         <AppInputLabel
           shrink

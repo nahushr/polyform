@@ -18,6 +18,7 @@ export interface KeyValueEntry {
 }
 
 export interface KeyValueInputProps {
+  className?: string;
   label?: string;
   value: KeyValueEntry[] | undefined;
   onChange: (value: KeyValueEntry[]) => void;
@@ -31,6 +32,7 @@ export interface KeyValueInputProps {
 }
 
 const KeyValueInput = ({
+  className,
   label,
   value = [],
   onChange,
@@ -73,7 +75,7 @@ const KeyValueInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       {label && (
         <AppTypography component="div" variant="body2" className={styles.label}>
           {label}{required ? " *" : ""}

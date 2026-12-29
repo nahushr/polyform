@@ -1,0 +1,185 @@
+.layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px;
+  color: #173327;
+  background: #fff;
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid #e2ece6;
+}
+
+.heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eyebrow {
+  color: #82958b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.title {
+  margin: 0;
+  color: #173327;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.addButton,
+.actionButton {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d7e6dd !important;
+  border-radius: 10px !important;
+  color: #087d70 !important;
+  background: #fff !important;
+}
+
+.addButton:hover,
+.actionButton:hover {
+  border-color: #97cbb5 !important;
+  background: #eff8f3 !important;
+}
+
+.deleteButton {
+  color: #be354b !important;
+}
+
+.list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 10px 2px 2px;
+}
+
+.viewCard {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.viewCard:hover {
+  border-color: #e1ece5;
+  background: #f8fbf9;
+}
+
+.selectedView {
+  border-color: #b8deca;
+  background: #edf7f1;
+}
+
+.selectButton {
+  display: flex;
+  min-width: 0;
+  min-height: 38px;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: #254437;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selectButton:hover {
+  background: rgba(255, 255, 255, .75);
+}
+
+.viewName {
+  min-width: 0;
+  overflow: hidden;
+  color: #233e31;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allBadge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #087d70;
+  background: #e6f3ec;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.viewActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.empty {
+  margin: 2px 0;
+  padding: 14px 12px;
+  border: 1px dashed #cadbd0;
+  border-radius: 12px;
+  color: #70867a;
+  background: #fafcfb;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.dialogForm {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dialogFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.dialogContent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .dialogFields {
+    grid-template-columns: 1fr;
+  }
+}

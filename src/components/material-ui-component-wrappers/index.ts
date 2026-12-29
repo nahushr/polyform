@@ -3,7 +3,6 @@ export {
   Box as AppBox,
   Button as AppButton,
   ButtonBase as AppButtonBase,
-  Checkbox as AppCheckbox,
   Chip as AppChip,
   Divider as AppDivider,
   FormControl as AppFormControl,
@@ -21,7 +20,6 @@ export {
   Pagination as AppPagination,
   PaginationItem as AppPaginationItem,
   Popover as AppPopover,
-  Radio as AppRadio,
   RadioGroup as AppRadioGroup,
   Rating as AppRating,
   Stack as AppStack,
@@ -30,13 +28,15 @@ export {
   Tooltip as AppTooltip,
   Typography as AppTypography,
 } from "@mui/material";
+export { default as AppCheckbox } from "../admin-ui/AppCheckbox";
+export { default as AppRadio } from "../admin-ui/AppRadio";
 export {
   OpsModal as AppDialog,
   OpsModalActions as AppDialogActions,
   OpsModalContent as AppDialogContent,
   OpsModalContentText as AppDialogContentText,
   OpsModalHeader as AppDialogTitle,
-} from "@simplishelf/opscards";
+} from "../modal/OpsModal";
 export { default as AppTextField } from "./OpsFormTextField";
 
 export type {

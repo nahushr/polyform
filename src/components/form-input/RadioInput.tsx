@@ -33,6 +33,7 @@ const RadioInput = forwardRef<HTMLButtonElement, RadioInputProps>(
     if (label) {
       return (
         <AppFormControlLabel
+          className={className}
           control={<AppRadio ref={ref} className={className} {...props} />}
           label={label}
         />

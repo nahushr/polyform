@@ -1,0 +1,17 @@
+.root {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  justify-content: space-between;
+  gap: 16px;
+
+  :global(.MuiFormControlLabel-label) {
+    color: #173e2c;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  :global(.MuiSwitch-root) {
+    flex: 0 0 auto;
+  }
+}

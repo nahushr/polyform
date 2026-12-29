@@ -126,11 +126,12 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
     return (
       <AppBox
         ref={ref}
-        className={
+        className={[
           fullWidth
             ? styles["currency-input-full-width"]
-            : styles["currency-input"]
-        }
+            : styles["currency-input"],
+          className,
+        ].filter(Boolean).join(" ")}
       >
         <AppTextField
           variant={variant}

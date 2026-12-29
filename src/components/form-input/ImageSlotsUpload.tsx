@@ -16,7 +16,7 @@ import {
   AppTooltip,
   AppTypography,
 } from "../material-ui-component-wrappers";
-import RequiredAsterisk from "../fonts/RequiredAsterisk";
+import PolyFormText from "../fonts/PolyFormText";
 
 import styles from "../../styles/ImageSlotsUpload.module.scss";
 
@@ -26,6 +26,7 @@ export interface ImageUploadSlot {
 }
 
 export interface ImageSlotsUploadProps {
+  className?: string;
   slots: ImageUploadSlot[];
   values?: Array<string | undefined>;
   onChange?: (values: string[]) => void;
@@ -47,6 +48,7 @@ const getImageSource = (value: string): string => {
 
 /** Fixed-slot image uploader shared by products, variants, and packages. */
 const ImageSlotsUpload = ({
+  className,
   slots,
   values = [],
   onChange,
@@ -137,7 +139,7 @@ const ImageSlotsUpload = ({
   const isSingleSlot = slots.length === 1;
 
   return (
-    <AppBox className={styles["image-slots-upload"]}>
+    <AppBox className={`${styles["image-slots-upload"]} ${className ?? ""}`.trim()}>
       {showHeader && (
         <AppBox className={styles["image-slots-upload__header"]}>
           <AppTypography
@@ -217,7 +219,7 @@ const ImageSlotsUpload = ({
                     className={styles["image-slots-upload__slot-label"]}
                   >
                     {slot.label}
-                    {slot.required && <RequiredAsterisk />}
+                    {slot.required && <PolyFormText variant="requiredAsterisk" />}
                   </AppTypography>
                   {canEdit && (
                     <AppStack direction="row" alignItems="center" gap={0.5}>

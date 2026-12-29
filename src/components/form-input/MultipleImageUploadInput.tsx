@@ -16,6 +16,7 @@ import {
 import styles from "./MultipleImageUploadInput.module.scss";
 
 export interface MultipleImageUploadInputProps {
+  className?: string;
   value: Record<string, string>;
   onChange: (attachments: Record<string, string>) => void;
   disabled?: boolean;
@@ -52,6 +53,7 @@ const getUniqueFileName = (name: string, existingNames: Set<string>): string => 
 
 /** Multi-file image picker that previews and removes each selected image. */
 const MultipleImageUploadInput = ({
+  className,
   value,
   onChange,
   disabled = false,
@@ -122,7 +124,7 @@ const MultipleImageUploadInput = ({
   };
 
   return (
-    <AppBox className={styles.root}>
+    <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppTypography component="div" variant="body2" className={styles.label}>
         {label}
       </AppTypography>

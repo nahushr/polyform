@@ -69,6 +69,7 @@ const DateTimePickerInput = forwardRef<
       helperText,
       required = false,
       hideTimezone = false,
+      className,
       ...props
     },
     ref,
@@ -114,9 +115,12 @@ const DateTimePickerInput = forwardRef<
       <AppBox
         ref={ref}
         className={
-          layout === "horizontal"
-            ? layoutStyles["date-time-horizontal"]
-            : layoutStyles["date-time-vertical"]
+          [
+            layout === "horizontal"
+              ? layoutStyles["date-time-horizontal"]
+              : layoutStyles["date-time-vertical"],
+            className,
+          ].filter(Boolean).join(" ")
         }
       >
         {/* DateTime Picker */}
@@ -137,7 +141,7 @@ const DateTimePickerInput = forwardRef<
                 required,
                 error,
                 helperText,
-                className: `${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]}`.trim(),
+                className: `${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]} ${className ?? ""}`.trim(),
                 InputLabelProps: {
                   shrink: true,
                 },
@@ -174,7 +178,7 @@ const DateTimePickerInput = forwardRef<
                 variant={variant}
                 margin={margin}
                 required={required}
-                className={styles["filled-input"]}
+                className={`${styles["filled-input"]} ${className ?? ""}`.trim()}
                 InputLabelProps={{
                   ...params.InputLabelProps,
                   shrink: true,

@@ -3,6 +3,7 @@ import type { ThreadCraftReplyAuthorType } from "./types";
 import styles from "./ReplyRolePicker.module.scss";
 
 interface ReplyRolePickerProps {
+  className?: string;
   variant: "issue" | "review";
   value: ThreadCraftReplyAuthorType;
   options?: ThreadCraftReplyAuthorType[];
@@ -16,6 +17,7 @@ const getDefaultRoleOptions = (variant: "issue" | "review"): ThreadCraftReplyAut
 };
 
 const ReplyRolePicker = ({
+  className,
   variant,
   value,
   options,
@@ -27,7 +29,7 @@ const ReplyRolePicker = ({
     role.charAt(0).toUpperCase() + role.slice(1);
 
   return (
-    <label className={styles.picker}>
+    <label className={[styles.picker, className].filter(Boolean).join(" ")}>
       <span className={styles.label}>Replying as</span>
       {roleOptions.length > 1 ? (
         <span className={styles.selectWrap}>

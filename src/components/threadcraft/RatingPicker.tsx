@@ -2,12 +2,13 @@ import type { JSX } from "react";
 import styles from "./RatingPicker.module.scss";
 
 interface RatingPickerProps {
+  className?: string;
   value: number;
   onChange: (value: number) => void;
 }
 
-const RatingPicker = ({ value, onChange }: RatingPickerProps): JSX.Element => (
-  <fieldset className={styles.picker}>
+const RatingPicker = ({ value, onChange, className }: RatingPickerProps): JSX.Element => (
+  <fieldset className={[styles.picker, className].filter(Boolean).join(" ")}>
     <legend>Your rating</legend>
     <div className={styles.stars}>
       {[1, 2, 3, 4, 5].map((rating) => (

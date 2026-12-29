@@ -50,7 +50,7 @@ export { default as AppInputLabel } from "@mui/material/InputLabel";
 export type { InputLabelProps } from "@mui/material/InputLabel";
 export { default as AppMenuItem } from "@mui/material/MenuItem";
 export { default as AppListSubheader } from "@mui/material/ListSubheader";
-export { default as AppRadio } from "@mui/material/Radio";
+export { default as AppRadio } from "./AppRadio";
 export type { RadioProps } from "@mui/material/Radio";
 export { default as AppRadioGroup } from "@mui/material/RadioGroup";
 export type { RadioGroupProps } from "@mui/material/RadioGroup";

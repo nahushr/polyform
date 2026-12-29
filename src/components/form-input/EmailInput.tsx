@@ -25,7 +25,7 @@ const EmailInput = forwardRef<HTMLDivElement, EmailInputProps>(
       variant = "outlined",
       margin = "none",
       fullWidth = true,
-
+      className,
       InputLabelProps,
       inputProps,
       ...props
@@ -38,7 +38,7 @@ const EmailInput = forwardRef<HTMLDivElement, EmailInputProps>(
       variant={variant}
       margin={margin}
       fullWidth={fullWidth}
-      className={styles["filled-input"]}
+      className={[styles["filled-input"], className].filter(Boolean).join(" ")}
       InputLabelProps={{
         shrink: true,
         ...InputLabelProps,

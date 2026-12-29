@@ -1,0 +1,57 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.hiddenForm {
+  display: none !important;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupTitle {
+  margin: 0;
+  color: #52685c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.iconButton {
+  color: #43564b !important;
+}
+
+.outlinedIconButton {
+  border: 1px solid #aab8ae !important;
+  border-radius: 8px !important;
+  color: #43564b !important;
+}
+
+.successIconButton {
+  border: 1px solid #087d70 !important;
+  border-radius: 8px !important;
+  color: #087d70 !important;
+}
+
+.pressable {
+  min-height: 38px;
+  padding: 0 14px !important;
+  border: 1px solid #d5e5d9 !important;
+  border-radius: 8px !important;
+  color: #173e2c !important;
+  background: #ffffff !important;
+}
