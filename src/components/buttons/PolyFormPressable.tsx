@@ -45,7 +45,7 @@ export interface PolyFormPressableProps extends Omit<
   onPress?: MouseEventHandler<HTMLButtonElement>;
   onPressIn?: PointerEventHandler<HTMLButtonElement>;
   onPressOut?: PointerEventHandler<HTMLButtonElement>;
-  style?: PolyFormPressableStyle;
+  style?: Exclude<PolyFormPressableStyle, undefined>;
   testID?: string;
   /** Native button behavior; use submit for form submission controls. */
   type?: "button" | "submit" | "reset";

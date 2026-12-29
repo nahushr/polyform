@@ -16,3 +16,9 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .floating-test-data-fab {
+    transition: none !important;
+  }
+}
+

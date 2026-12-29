@@ -232,14 +232,12 @@ function chipInlineStyle(color: string | undefined, variant: GridChipVariant, st
                 if (variant === "solid") {
                     return resolvedColor;
                 }
-                else {
-                    if (variant === "outlined") {
+                else if (variant === "outlined") {
                         return "transparent";
                     }
                     else {
                         return `color-mix(in srgb, ${resolvedColor} 10%, white)`;
                     }
-                }
             })(),
         };
     }
@@ -264,7 +262,7 @@ function applyTemplate(template: string | undefined, values: Readonly<Record<str
 function normalizeItems(value: unknown, items?: readonly GridChipItem[]): readonly unknown[] {
   if (items) return items;
   if (Array.isArray(value)) return value;
-  if (typeof value === "string") return value.split(/\s*[|,]\s*/).filter(Boolean);
+  if (typeof value === "string") return value.split(/[|,]/).map((item) => item.trim()).filter(Boolean);
   return value == null ? [] : [value];
 }
 
@@ -328,7 +326,7 @@ function AddressPopoverChip({
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         transformOrigin={{ vertical: "top", horizontal: "left" }}
-        PaperProps={{ className: styles.gridAddressPopover }}
+        slotProps={{ paper: { className: styles.gridAddressPopover } }}
       >
         <AddressPopoverContent address={addressData} labels={addressLabels?.shippingCell} testId={`${testId}-${addressData.id}`} />
       </Popover>
@@ -429,14 +427,12 @@ export function OpsChip({
     if (chipVariant === "outlined") {
         return styles.gridChipOutlined;
     }
-    else {
-        if (chipVariant === "solid") {
+    else if (chipVariant === "solid") {
             return styles.gridChipSolid;
         }
         else {
             return "";
         }
-    }
 })();
     const sizeClass = (props.size ?? size) === "medium" ? styles.gridChipMedium : "";
     const itemTestId = props.testId ?? testId;
@@ -514,21 +510,18 @@ export function OpsChip({
     if (count <= 0 && zeroLabel) {
         return zeroLabel;
     }
-    else {
-        if (noun) {
+    else if (noun) {
             return `${noun} ${count.toLocaleString()}`;
         }
         else {
             return count.toLocaleString();
         }
-    }
 })();
     const chipContent = (() => {
     if (count <= 0 && zeroLabel) {
         return countText;
     }
-    else {
-        if (noun) {
+    else if (noun) {
             return (<span className={styles.gridChipCount}>
           <ChipText kind="inherit" component="span" data-test-id={`${testId}-count-label`} data-testid={`${testId}-count-label`}>{noun}</ChipText>
           <ChipText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${testId}-count-value`} data-testid={`${testId}-count-value`}>{count.toLocaleString()}</ChipText>
@@ -537,7 +530,6 @@ export function OpsChip({
         else {
             return countText;
         }
-    }
 })();
     return renderLabelChip(chipContent, {
       leadingIcon,
@@ -627,14 +619,12 @@ export function OpsChip({
     if (isDeleted) {
         return accountStatusLabels?.inactive;
     }
-    else {
-        if (isConfirmed) {
+    else if (isConfirmed) {
             return accountStatusLabels?.active;
         }
         else {
             return accountStatusLabels?.pending;
         }
-    }
 })();
     const lockedLabel = isLocked ? accountStatusLabels?.locked : accountStatusLabels?.unlocked;
     const lastLogin = formattedLastLogin || getValueText(account.lastLoginAt);
@@ -647,14 +637,12 @@ export function OpsChip({
     if (isDeleted) {
         return "slate";
     }
-    else {
-        if (isConfirmed) {
+    else if (isConfirmed) {
             return "green";
         }
         else {
             return "amber";
         }
-    }
 })()),
             testId: `${testId}-account`,
           })}

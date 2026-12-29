@@ -11,13 +11,13 @@ export interface ProductVariantsSectionProps<
   header: string;
   subtitle: string;
   sections: Array<SectionConfig<TFieldValues>>;
-  control?: PolyFormProps<TFieldValues>["control"];
-  errors?: PolyFormProps<TFieldValues>["errors"];
+  control?: NonNullable<PolyFormProps<TFieldValues>["control"]>;
+  errors?: NonNullable<PolyFormProps<TFieldValues>["errors"]>;
   disabled?: boolean;
   isView?: boolean;
   values?: TFieldValues;
-  setValue?: PolyFormProps<TFieldValues>["setValue"];
-  trigger?: PolyFormProps<TFieldValues>["trigger"];
+  setValue?: NonNullable<PolyFormProps<TFieldValues>["setValue"]>;
+  trigger?: NonNullable<PolyFormProps<TFieldValues>["trigger"]>;
   appearance?: "default" | "embedded";
   cardClassName?: string;
   sectionTitleClassName?: string;

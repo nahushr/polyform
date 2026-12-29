@@ -9,6 +9,10 @@ const CompactSelectInput = forwardRef<HTMLDivElement, CompactSelectInputProps>(
     const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
     const existingSelectProps = props.SelectProps;
     const existingMenuProps = existingSelectProps?.MenuProps;
+    const existingPaperSlotProps = existingMenuProps?.slotProps?.paper;
+    const resolvedPaperSlotProps = typeof existingPaperSlotProps === "function"
+      ? existingPaperSlotProps({})
+      : existingPaperSlotProps;
 
     return (
       <SelectInput
@@ -28,9 +32,11 @@ const CompactSelectInput = forwardRef<HTMLDivElement, CompactSelectInputProps>(
             anchorOrigin: { vertical: "bottom", horizontal: "left" },
             transformOrigin: { vertical: "top", horizontal: "left" },
             ...existingMenuProps,
-            PaperProps: {
-              ...existingMenuProps?.PaperProps,
-              style: {
+            slotProps: {
+              ...existingMenuProps?.slotProps,
+              paper: {
+                ...resolvedPaperSlotProps,
+                style: {
                 ...(menuWidth
                   ? {
                       width: menuWidth,
@@ -38,7 +44,8 @@ const CompactSelectInput = forwardRef<HTMLDivElement, CompactSelectInputProps>(
                       maxWidth: menuWidth,
                     }
                   : {}),
-                ...existingMenuProps?.PaperProps?.style,
+                  ...resolvedPaperSlotProps?.style,
+                },
               },
             },
           },

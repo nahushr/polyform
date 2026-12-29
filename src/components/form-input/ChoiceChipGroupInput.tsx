@@ -88,14 +88,12 @@ const ChoiceChipGroupInput = ({
     if (selected && color) {
         return { backgroundColor: option.backgroundColor ?? color, color: option.textColor ?? "#ffffff", borderColor: option.swatchColor ?? color };
     }
-    else {
-        if (color) {
+    else if (color) {
             return { backgroundColor: option.backgroundColor ?? `${color}14`, color: option.textColor ?? color, borderColor: option.swatchColor ? `${option.swatchColor}55` : `${color}45` };
         }
         else {
             return {};
         }
-    }
 })()),
         } as unknown as CSSProperties;
 

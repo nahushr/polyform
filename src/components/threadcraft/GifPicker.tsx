@@ -114,12 +114,10 @@ const GifPicker = ({ onSearchGifs, onSelect, disabled = false, className }: GifP
     if (error) {
         return (<p className={styles.status} role="alert">{error}</p>);
     }
-    else {
-        if (loading) {
+    else if (loading) {
             return (<p className={styles.status} aria-live="polite">Loading GIFs…</p>);
         }
-        else {
-            if (items.length === 0) {
+        else if (items.length === 0) {
                 return (<p className={styles.status}>No GIFs found.</p>);
             }
             else {
@@ -133,8 +131,6 @@ const GifPicker = ({ onSearchGifs, onSelect, disabled = false, className }: GifP
                 </button>))}
             </div>);
             }
-        }
-    }
 })()}
         </dialog>
       )}

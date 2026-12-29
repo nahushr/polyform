@@ -379,14 +379,12 @@ const renderAddress = (value: unknown): ReactNode => {
     if (title === "Phone") {
         return <PhoneValue value={item} defaultCountry={normalizedCountryCode(country) ?? "US"}/>;
     }
-    else {
-        if (title === "Email") {
+    else if (title === "Email") {
             return <EmailValue value={item}/>;
         }
         else {
             return asString(item);
         }
-    }
 })()}
             </span>
           ))}

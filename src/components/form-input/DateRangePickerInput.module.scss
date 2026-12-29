@@ -80,8 +80,8 @@
 
 .rangeDayInRange {
   border-radius: 6px;
-  background: #eaf5f2;
-  color: #087d70;
+  background-color: #eaf5f2 !important;
+  color: #087d70 !important;
   font-weight: 600;
 }
 
@@ -109,13 +109,6 @@
   &:hover {
     background-color: #06665c !important;
   }
-}
-
-.rangeDayInRange {
-  border-radius: 6px;
-  background-color: #eaf5f2 !important;
-  color: #087d70 !important;
-  font-weight: 600;
 }
 
 .pickerActions {

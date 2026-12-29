@@ -42,14 +42,12 @@ const LogoButtonGrid = ({
     if (columns === 2) {
         return 260;
     }
-    else {
-        if (columns === 4) {
+    else if (columns === 4) {
             return 190;
         }
         else {
             return 220;
         }
-    }
 })()}px, 1fr))`,
       gap: 10,
       width: "100%",

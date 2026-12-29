@@ -379,14 +379,12 @@ const AddressFormController = <TFieldValues extends FieldValues>({
     if (!isCountrySelected) {
         return "Select country first";
     }
-    else {
-        if (!stateValue) {
+    else if (!stateValue) {
             return "Select state first";
         }
         else {
             return "Select city";
         }
-    }
 })(),
       },
       {

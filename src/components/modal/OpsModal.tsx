@@ -175,14 +175,12 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
     if (key === "Home") {
         return 0;
     }
-    else {
-        if (key === "End") {
+    else if (key === "End") {
             return tabs.length - 1;
         }
         else {
             return (selectedTabIndex + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
         }
-    }
 })();
       const nextTab = tabs[nextIndex];
       if (!nextTab) return;

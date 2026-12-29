@@ -136,8 +136,9 @@ const ensureRequiredProjectStructure = (
 ): WebsiteProject => {
   const folders = Array.isArray(project.folders) ? project.folders : [];
   const files = Array.isArray(project.files) ? project.files : [];
+  const existingFolders = new Set(folders.map((folder) => folder.toLocaleLowerCase()));
   const requiredFolders = REQUIRED_ROOT_FOLDERS.filter(
-    (folder) => !folders.some((existing) => existing.toLocaleLowerCase() === folder),
+    (folder) => !existingFolders.has(folder),
   );
   if (requiredFolders.length === 0) return project;
 
@@ -156,7 +157,7 @@ const isSafeProjectPath = (path: string): boolean => {
   return (
     normalized.length > 0 &&
     !normalized.startsWith("/") &&
-    !normalized.split("/").some((part) => part === "..") &&
+    !normalized.split("/").includes("..") &&
     !/^[a-z]:/i.test(normalized) &&
     !["cname", "200.html"].includes(normalized.toLowerCase()) &&
     firstSegment !== "products" &&
@@ -207,9 +208,44 @@ const getFileTypeBadge = (
   return { extension, type: "other" };
 };
 
-const FileTypeBadge = ({ path }: { path: string }): React.JSX.Element => {
+const GENERIC_FILE_LABELS: Readonly<Record<string, string>> = {
+  font: "Aa",
+  markdown: "M↓",
+  video: "▶",
+  audio: "♫",
+  pdf: "PDF",
+  archive: "ZIP",
+  data: "CSV",
+  text: "TXT",
+};
+
+function FileBadgeIcon({
+  type,
+  extension,
+  color,
+}: Readonly<{ type: string; extension: string; color: string }>): JSX.Element {
+  const genericLabel = GENERIC_FILE_LABELS[type] ?? (extension.toUpperCase().slice(0, 4) || "FILE");
+  switch (type) {
+    case "javascript":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="5" fill="#F7DF1E"/><text x="28" y="27" textAnchor="end" fill="#111111" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="800" letterSpacing="-1.1">JS</text></svg>;
+    case "typescript":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="5" fill="#3178C6"/><text x="28" y="27" textAnchor="end" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="800" letterSpacing="-1.1">TS</text></svg>;
+    case "html":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 2h24l-2.2 25L16 30 6.2 27 4 2Z" fill="#E34F26"/><path d="M16 5v21.8l7.6-2.2L25.4 5H16Z" fill="#EF652A"/><text x="16" y="23" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="19" fontWeight="800">5</text></svg>;
+    case "css":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 2h24l-2.2 25L16 30 6.2 27 4 2Z" fill="#1572B6"/><path d="M16 5v21.8l7.6-2.2L25.4 5H16Z" fill="#33A9DC"/><text x="16" y="23" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="19" fontWeight="800">3</text></svg>;
+    case "image":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke={color} strokeWidth="2"/><path d="M19 3v7h7" fill="#E9F7F0" stroke={color} strokeWidth="1.6"/><circle cx="12" cy="15" r="2" fill={color}/><path d="m7.5 24 5-5 3.2 3 3.1-3.1 5.7 5.1v2h-17v-2Z" fill={color}/><text x="16" y="28" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="5.4" fontWeight="800">{extension.toUpperCase().slice(0, 4)}</text></svg>;
+    case "svg":
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#F1F8FF" stroke="#6A9ED2" strokeWidth="1.7"/><path d="M19 3v7h7" fill="#D9ECFF" stroke="#6A9ED2" strokeWidth="1.5"/><path d="M22 15c-1.1-1.2-2.6-1.8-4.5-1.8-3 0-5 1.5-5 3.5 0 2.3 2.4 2.8 4.6 3.1 1.7.2 2.7.5 2.7 1.3 0 .8-.9 1.3-2.4 1.3-1.4 0-2.8-.6-4.1-1.7l-1.8 2.2c1.5 1.5 3.6 2.3 5.9 2.3 3.3 0 5.5-1.5 5.5-3.9 0-2.1-1.7-2.9-4.4-3.3-1.9-.3-2.9-.5-2.9-1.3 0-.6.7-1 1.9-1 1.2 0 2.4.5 3.4 1.3l1.6-2Z" fill="#5B8C22"/></svg>;
+    default:
+      return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.7"/><path d="M19 3v7h7" fill="currentColor" opacity=".15" stroke="currentColor" strokeWidth="1.5"/><text x="16" y="21" textAnchor="middle" fill="currentColor" fontFamily="Arial, sans-serif" fontSize={type === "font" ? "11" : "8"} fontWeight="800">{genericLabel}</text></svg>;
+  }
+}
+
+const FileTypeBadge = ({ path }: Readonly<{ path: string }>): React.JSX.Element => {
   const badge = getFileTypeBadge(path);
-  const imageColors: Record<string, string> = {
+  const imageColors: Readonly<Record<string, string>> = {
     png: "#15966b",
     jpg: "#d28b17",
     jpeg: "#d28b17",
@@ -218,7 +254,6 @@ const FileTypeBadge = ({ path }: { path: string }): React.JSX.Element => {
     ico: "#64748b",
     avif: "#0e8b9c",
   };
-  const imageColor = imageColors[badge.extension] ?? "#15966b";
 
   return (
     <span
@@ -227,136 +262,7 @@ const FileTypeBadge = ({ path }: { path: string }): React.JSX.Element => {
       data-extension={badge.extension || "unknown"}
       aria-hidden="true"
     >
-      {(() => {
-    if (badge.type === "javascript") {
-        return (<svg viewBox="0 0 32 32" focusable="false">
-          <rect width="32" height="32" rx="5" fill="#F7DF1E"/>
-          <text x="28" y="27" textAnchor="end" fill="#111111" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="800" letterSpacing="-1.1">
-            JS
-          </text>
-        </svg>);
-    }
-    else {
-        if (badge.type === "typescript") {
-            return (<svg viewBox="0 0 32 32" focusable="false">
-          <rect width="32" height="32" rx="5" fill="#3178C6"/>
-          <text x="28" y="27" textAnchor="end" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="800" letterSpacing="-1.1">
-            TS
-          </text>
-        </svg>);
-        }
-        else {
-            if (badge.type === "html") {
-                return (<svg viewBox="0 0 32 32" focusable="false">
-          <path d="M4 2h24l-2.2 25L16 30 6.2 27 4 2Z" fill="#E34F26"/>
-          <path d="M16 5v21.8l7.6-2.2L25.4 5H16Z" fill="#EF652A"/>
-          <text x="16" y="23" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="19" fontWeight="800">
-            5
-          </text>
-        </svg>);
-            }
-            else {
-                if (badge.type === "css") {
-                    return (<svg viewBox="0 0 32 32" focusable="false">
-          <path d="M4 2h24l-2.2 25L16 30 6.2 27 4 2Z" fill="#1572B6"/>
-          <path d="M16 5v21.8l7.6-2.2L25.4 5H16Z" fill="#33A9DC"/>
-          <text x="16" y="23" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="19" fontWeight="800">
-            3
-          </text>
-        </svg>);
-                }
-                else {
-                    if (badge.type === "json") {
-                        return (<svg viewBox="0 0 32 32" focusable="false">
-          <rect x="1" y="1" width="30" height="30" rx="6" fill="#F1F8E9"/>
-          <path d="M13 8h-2.2c-1.4 0-2.3.9-2.3 2.3v3.2c0 1.3-.7 2.2-2 2.5 1.3.3 2 1.2 2 2.5v3.2c0 1.4.9 2.3 2.3 2.3H13M19 8h2.2c1.4 0 2.3.9 2.3 2.3v3.2c0 1.3.7 2.2 2 2.5-1.3.3-2 1.2-2 2.5v3.2c0 1.4-.9 2.3-2.3 2.3H19" fill="none" stroke="#5B8C22" strokeWidth="2.5" strokeLinecap="round"/>
-        </svg>);
-                    }
-                    else {
-                        if (badge.type === "image") {
-                            return (<svg viewBox="0 0 32 32" focusable="false">
-          <path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke={imageColor} strokeWidth="2"/>
-          <path d="M19 3v7h7" fill="#E9F7F0" stroke={imageColor} strokeWidth="1.6"/>
-          <circle cx="12" cy="15" r="2" fill={imageColor}/>
-          <path d="m7.5 24 5-5 3.2 3 3.1-3.1 5.7 5.1v2h-17v-2Z" fill={imageColor}/>
-          <text x="16" y="28" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="5.4" fontWeight="800">
-            {badge.extension.toUpperCase().slice(0, 4)}
-          </text>
-        </svg>);
-                        }
-                        else {
-                            if (badge.type === "svg") {
-                                return (<svg viewBox="0 0 32 32" focusable="false">
-          <path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#F1F8FF" stroke="#6A9ED2" strokeWidth="1.7"/>
-          <path d="M19 3v7h7" fill="#D9ECFF" stroke="#6A9ED2" strokeWidth="1.5"/>
-          <path d="M22 15c-1.1-1.2-2.6-1.8-4.5-1.8-3 0-5 1.5-5 3.5 0 2.3 2.4 2.8 4.6 3.1 1.7.2 2.7.5 2.7 1.3 0 .8-.9 1.3-2.4 1.3-1.4 0-2.8-.6-4.1-1.7l-1.8 2.2c1.5 1.5 3.6 2.3 5.9 2.3 3.3 0 5.5-1.5 5.5-3.9 0-2.1-1.7-2.9-4.4-3.3-1.9-.3-2.9-.5-2.9-1.3 0-.6.7-1 1.9-1 1.2 0 2.4.5 3.4 1.3l1.6-2Z" fill="#5B8C22"/>
-        </svg>);
-                            }
-                            else {
-                                return (<svg viewBox="0 0 32 32" focusable="false">
-          <path d="M7 2.5h12l7 7V28a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.7"/>
-          <path d="M19 3v7h7" fill="currentColor" opacity=".15" stroke="currentColor" strokeWidth="1.5"/>
-          <text x="16" y="21" textAnchor="middle" fill="currentColor" fontFamily="Arial, sans-serif" fontSize={badge.type === "font" ? "11" : "8"} fontWeight="800">
-            {(() => {
-                                        if (badge.type === "json") {
-                                            return "{ }";
-                                        }
-                                        else {
-                                            if (badge.type === "font") {
-                                                return "Aa";
-                                            }
-                                            else {
-                                                if (badge.type === "markdown") {
-                                                    return "M↓";
-                                                }
-                                                else {
-                                                    if (badge.type === "video") {
-                                                        return "▶";
-                                                    }
-                                                    else {
-                                                        if (badge.type === "audio") {
-                                                            return "♫";
-                                                        }
-                                                        else {
-                                                            if (badge.type === "pdf") {
-                                                                return "PDF";
-                                                            }
-                                                            else {
-                                                                if (badge.type === "archive") {
-                                                                    return "ZIP";
-                                                                }
-                                                                else {
-                                                                    if (badge.type === "data") {
-                                                                        return "CSV";
-                                                                    }
-                                                                    else {
-                                                                        if (badge.type === "text") {
-                                                                            return badge.extension.toUpperCase().slice(0, 3) ||
-                                                                                "TXT";
-                                                                        }
-                                                                        else {
-                                                                            return badge.extension.toUpperCase().slice(0, 4) ||
-                                                                                "FILE";
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    })()}
-          </text>
-        </svg>);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-})()}
+      <FileBadgeIcon type={badge.type} extension={badge.extension} color={imageColors[badge.extension] ?? "#15966b"} />
     </span>
   );
 };
@@ -371,14 +277,14 @@ const encodeBase64 = (buffer: ArrayBuffer): string => {
   let binary = "";
   const chunkSize = 0x8000;
   for (let index = 0; index < bytes.length; index += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+    binary += String.fromCodePoint(...bytes.subarray(index, index + chunkSize));
   }
   return window.btoa(binary);
 };
 
 const decodeBase64Text = (value: string): string => {
   const binary = window.atob(value);
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  const bytes = Uint8Array.from(binary, (character) => character.codePointAt(0) ?? 0);
   return new TextDecoder().decode(bytes);
 };
 
@@ -387,30 +293,26 @@ const getRelativePath = (file: File): string => {
   return directoryFile.webkitRelativePath || file.name;
 };
 
-const normalizeImportedPaths = (files: File[]): Map<File, string> => {
-  const paths = files.map((file) =>
-    normalizeProjectPath(getRelativePath(file)),
-  );
-  const firstSegments = paths.map((path) => path.split("/")[0]);
-  const commonRoot = firstSegments.every(
-    (segment) => segment === firstSegments[0],
-  )
+const normalizeImportedPaths = (files: Iterable<File>): Map<File, string> => {
+  const entries: Array<[File, string]> = [];
+  const firstSegments: string[] = [];
+  let hasNestedPath = false;
+  for (const file of files) {
+    const path = normalizeProjectPath(getRelativePath(file));
+    entries.push([file, path]);
+    firstSegments.push(path.split("/")[0] ?? "");
+    hasNestedPath ||= path.includes("/");
+  }
+  const commonRoot = firstSegments[0] && firstSegments.every((segment) => segment === firstSegments[0])
     ? firstSegments[0]
     : "";
-  const stripRoot = Boolean(
-    commonRoot && paths.some((path) => path.includes("/")),
-  );
-  return new Map(
-    files.map((file, index) => {
-      const importedPath = paths[index] ?? file.name;
-      return [
-        file,
-        stripRoot && importedPath.startsWith(`${commonRoot}/`)
-          ? importedPath.slice(commonRoot.length + 1)
-          : importedPath,
-      ];
-    }),
-  );
+  const stripRoot = Boolean(commonRoot && hasNestedPath);
+  return new Map(entries.map(([file, path]) => [
+    file,
+    stripRoot && path.startsWith(`${commonRoot}/`)
+      ? path.slice(commonRoot.length + 1)
+      : path,
+  ]));
 };
 
 const collectParentFolders = (path: string): string[] => {
@@ -688,7 +590,7 @@ const buildPreviewDocument = (
   const files = new Map(
     project.files.map((file) => [normalizeProjectPath(file.path), file]),
   );
-  const htmlPaths = [...files.keys()].filter((path) => /\.html?$/i.test(path));
+  const htmlPaths = [...files.keys()].filter((path) => path.toLowerCase().endsWith(".html") || path.toLowerCase().endsWith(".htm"));
   let html =
     entry.contentEncoding === "BASE64"
       ? decodeBase64Text(entry.content)
@@ -828,16 +730,15 @@ const WebsiteProjectEditor = ({
 
   const setDragPresentation = (sourcePath: string): void => {
     const fileTree = fileTreeRef.current;
-    fileTree?.setAttribute("data-dragging", "true");
-    fileTree?.setAttribute(
-      "data-root-drop-available",
-      sourcePath.includes("/") &&
-        normalizeProjectPath(sourcePath).toLocaleLowerCase() !== "index.html"
-        ? "true"
-        : "false",
-    );
-    fileTree?.closest<HTMLElement>('[data-test-id="website-project-editor"]')
-      ?.setAttribute("data-dragging", "true");
+    if (fileTree) {
+      fileTree.dataset.dragging = "true";
+      fileTree.dataset.rootDropAvailable = String(
+        sourcePath.includes("/") &&
+          normalizeProjectPath(sourcePath).toLocaleLowerCase() !== "index.html",
+      );
+    }
+    const editor = fileTree?.closest<HTMLElement>('[data-test-id="website-project-editor"]');
+    if (editor) editor.dataset.dragging = "true";
     if (previewFrameRef.current) {
       previewFrameRef.current.style.pointerEvents = "none";
     }
@@ -846,17 +747,17 @@ const WebsiteProjectEditor = ({
   const clearDragPresentation = useCallback((): void => {
     draggedTreeNodeRef.current?.classList.remove(styles.draggingFile);
     if (dropTargetRowRef.current) {
-      dropTargetRowRef.current.removeAttribute("data-drop-target");
-      dropTargetRowRef.current
-        .querySelector(`.${styles.treeEntry}`)
-        ?.removeAttribute("data-drop-hint");
+      delete dropTargetRowRef.current.dataset.dropTarget;
+      const treeEntry = dropTargetRowRef.current.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+      if (treeEntry) delete treeEntry.dataset.dropHint;
     }
-    fileTreeRef.current?.removeAttribute("data-drop-target");
-    fileTreeRef.current?.removeAttribute("data-dragging");
-    fileTreeRef.current?.removeAttribute("data-root-drop-available");
-    fileTreeRef.current
-      ?.closest<HTMLElement>('[data-test-id="website-project-editor"]')
-      ?.removeAttribute("data-dragging");
+    if (fileTreeRef.current) {
+      delete fileTreeRef.current.dataset.dropTarget;
+      delete fileTreeRef.current.dataset.dragging;
+      delete fileTreeRef.current.dataset.rootDropAvailable;
+      const editor = fileTreeRef.current.closest<HTMLElement>('[data-test-id="website-project-editor"]');
+      if (editor) delete editor.dataset.dragging;
+    }
     if (previewFrameRef.current) {
       previewFrameRef.current.style.pointerEvents = "";
     }
@@ -951,18 +852,16 @@ const WebsiteProjectEditor = ({
   const importFolder = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ): Promise<void> => {
-    const selectedFiles = Array.from(event.target.files ?? []);
+  const selectedFiles = event.target.files;
     event.target.value = "";
-    if (selectedFiles.length === 0) return;
+  if (!selectedFiles?.length) return;
     setUploadError("");
     if (selectedFiles.length > maxFiles) {
       setUploadError(`Choose at most ${maxFiles} files per website project.`);
       return;
     }
-    const inputBytes = selectedFiles.reduce(
-      (total, file) => total + file.size,
-      0,
-    );
+    let inputBytes = 0;
+    for (const file of selectedFiles) inputBytes += file.size;
     if (inputBytes > maxUploadBytes) {
       setUploadError(
         `The selected project is larger than ${Math.round(maxUploadBytes / 1024 / 1024)} MB.`,
@@ -984,7 +883,7 @@ const WebsiteProjectEditor = ({
         const content = ["html", "css", "javascript", "typescript"].includes(
           language,
         )
-          ? await formatCodeSource(source, language)
+          ? formatCodeSource(source, language)
           : source;
         imported.push({
           path,
@@ -1312,15 +1211,13 @@ const WebsiteProjectEditor = ({
               event.stopPropagation();
               if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
               if (dropTargetRowRef.current !== event.currentTarget) {
-                dropTargetRowRef.current?.removeAttribute("data-drop-target");
-                dropTargetRowRef.current
-                  ?.querySelector(`.${styles.treeEntry}`)
-                  ?.removeAttribute("data-drop-hint");
-                event.currentTarget.setAttribute("data-drop-target", "true");
+                if (dropTargetRowRef.current) delete dropTargetRowRef.current.dataset.dropTarget;
+                const previousEntry = dropTargetRowRef.current?.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+                if (previousEntry) delete previousEntry.dataset.dropHint;
+                event.currentTarget.dataset.dropTarget = "true";
                 const hint = destination ? `Move to ${destination}/` : "Move to root";
-                event.currentTarget
-                  .querySelector(`.${styles.treeEntry}`)
-                  ?.setAttribute("data-drop-hint", hint);
+                const currentEntry = event.currentTarget.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+                if (currentEntry) currentEntry.dataset.dropHint = hint;
                 dropTargetRowRef.current = event.currentTarget;
               }
             }}
@@ -1330,15 +1227,13 @@ const WebsiteProjectEditor = ({
               event.preventDefault();
               event.stopPropagation();
               if (dropTargetRowRef.current === event.currentTarget) return;
-              dropTargetRowRef.current?.removeAttribute("data-drop-target");
-              dropTargetRowRef.current
-                ?.querySelector(`.${styles.treeEntry}`)
-                ?.removeAttribute("data-drop-hint");
-              event.currentTarget.setAttribute("data-drop-target", "true");
+              if (dropTargetRowRef.current) delete dropTargetRowRef.current.dataset.dropTarget;
+              const previousEntry = dropTargetRowRef.current?.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+              if (previousEntry) delete previousEntry.dataset.dropHint;
+              event.currentTarget.dataset.dropTarget = "true";
               const hint = destination ? `Move to ${destination}/` : "Move to root";
-              event.currentTarget
-                .querySelector(`.${styles.treeEntry}`)
-                ?.setAttribute("data-drop-hint", hint);
+              const currentEntry = event.currentTarget.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+              if (currentEntry) currentEntry.dataset.dropHint = hint;
               dropTargetRowRef.current = event.currentTarget;
             }}
             onDragLeave={(event) => {
@@ -1348,10 +1243,9 @@ const WebsiteProjectEditor = ({
               ) {
                 return;
               }
-              event.currentTarget.removeAttribute("data-drop-target");
-              event.currentTarget
-                .querySelector(`.${styles.treeEntry}`)
-                ?.removeAttribute("data-drop-hint");
+              delete event.currentTarget.dataset.dropTarget;
+              const treeEntry = event.currentTarget.querySelector<HTMLElement>(`.${styles.treeEntry}`);
+              if (treeEntry) delete treeEntry.dataset.dropHint;
               if (dropTargetRowRef.current === event.currentTarget) {
                 dropTargetRowRef.current = null;
               }
@@ -1376,7 +1270,7 @@ const WebsiteProjectEditor = ({
                 <span className={styles.treeIcon} aria-hidden="true">
                   <FileTypeBadge path={entry.path}/>
                 </span>
-                <input className={styles.treeRenameInput} value={renameDraft} aria-label={`New name for ${entry.path}`} disabled={disabled} autoFocus onChange={(event) => setRenameDraft(event.target.value)} onKeyDown={(event) => {
+                <input className={styles.treeRenameInput} value={renameDraft} aria-label={`New name for ${entry.path}`} disabled={disabled} onChange={(event) => setRenameDraft(event.target.value)} onKeyDown={(event) => {
                 if (event.key === "Enter")
                     handleRenameFile(entry.path);
                 if (event.key === "Escape")
@@ -1404,26 +1298,22 @@ const WebsiteProjectEditor = ({
                 if (isFolder) {
                     return `${entry.path} · Drop a file here to move it into this folder`;
                 }
-                else {
-                    if (entry.path.toLocaleLowerCase() === "index.html") {
+                else if (entry.path.toLocaleLowerCase() === "index.html") {
                         return `${entry.path} · The storefront homepage stays in the project root`;
                     }
                     else {
                         return `${entry.path} · Drag into a folder or another file to move`;
                     }
-                }
             })()} aria-label={(() => {
                 if (isFolder) {
                     return `Folder ${entry.path}, ${isExpanded ? "expanded" : "collapsed"}; drop files here to move them`;
                 }
-                else {
-                    if (entry.path.toLocaleLowerCase() === "index.html") {
+                else if (entry.path.toLocaleLowerCase() === "index.html") {
                         return `File ${entry.path}; storefront homepage stays in project root`;
                     }
                     else {
                         return `File ${entry.path}; draggable into folders or other files`;
                     }
-                }
             })()} aria-expanded={isFolder ? isExpanded : undefined} data-expanded={isFolder ? isExpanded : undefined} disabled={disabled} data-test-id={testId}>
                 <span className={styles.treeIcon} aria-hidden="true">
                   {!isFolder ? (<FileTypeBadge path={entry.path}/>) : (<span className={styles.folderChevron} data-expanded={isExpanded}>
@@ -1527,7 +1417,7 @@ const WebsiteProjectEditor = ({
           {isFolder && isExpanded && (entry.children?.length ?? 0) > 0 && (
             <div
               className={styles.treeChildren}
-              role="presentation"
+              role="group"
               aria-label={`${entry.name} contents`}
             >
               {renderTreeEntries(entry.children ?? [])}
@@ -1667,7 +1557,7 @@ const WebsiteProjectEditor = ({
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
           if (!fileTreeRef.current?.hasAttribute("data-drop-target")) {
-            fileTreeRef.current?.setAttribute("data-drop-target", "root");
+            if (fileTreeRef.current) fileTreeRef.current.dataset.dropTarget = "root";
           }
         }}
         onDragLeave={(event) => {
@@ -1677,7 +1567,7 @@ const WebsiteProjectEditor = ({
           ) {
             return;
           }
-          fileTreeRef.current?.removeAttribute("data-drop-target");
+          if (fileTreeRef.current) delete fileTreeRef.current.dataset.dropTarget;
         }}
         onDrop={(event) => {
           const dragged = draggedPathRef.current;
@@ -1709,10 +1599,10 @@ const WebsiteProjectEditor = ({
             event.preventDefault();
             event.stopPropagation();
             event.dataTransfer.dropEffect = "move";
-            event.currentTarget.setAttribute("data-drop-target", "true");
+            event.currentTarget.dataset.dropTarget = "true";
           }}
           onDragLeave={(event) => {
-            event.currentTarget.removeAttribute("data-drop-target");
+            delete event.currentTarget.dataset.dropTarget;
           }}
           onDrop={(event) => {
             const dragged = draggedPathRef.current;
@@ -1791,7 +1681,6 @@ const WebsiteProjectEditor = ({
                 if (event.key === "Enter") handleCreateEntry();
                 if (event.key === "Escape") setEntryKind(null);
               }}
-              autoFocus
               data-test-id="website-project-entry-name"
             />
             <AppButton

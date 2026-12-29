@@ -154,14 +154,12 @@ const HierarchyListbox = forwardRef<HTMLDivElement, HTMLAttributes<HTMLElement>>
     if (selected) {
         return <CheckCircleIcon color="primary"/>;
     }
-    else {
-        if (!option.isLeaf) {
+    else if (!option.isLeaf) {
             return <ArrowForwardIcon color="action"/>;
         }
         else {
             return null;
         }
-    }
 })()}
                 </ListItemIcon>
               </ListItemButton>

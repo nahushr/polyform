@@ -199,34 +199,24 @@ function getOperators(column: PolyFormFilterField | undefined, labels: AndOrFilt
     if (column?.type === "list") {
         return LIST_OPERATORS;
     }
-    else {
-        if (column?.type === "number") {
+    else if (column?.type === "number") {
             return NUMBER_OPERATORS;
         }
-        else {
-            if (column?.type === "boolean") {
+        else if (column?.type === "boolean") {
                 return ["is"];
             }
-            else {
-                if (column?.type === "date") {
+            else if (column?.type === "date") {
                     return DATE_OPERATORS;
                 }
-                else {
-                    if (column?.type === "dateTime") {
+                else if (column?.type === "dateTime") {
                         return DATE_OPERATORS;
                     }
-                    else {
-                        if (column?.type === "time") {
+                    else if (column?.type === "time") {
                             return TIME_OPERATORS;
                         }
                         else {
                             return TEXT_OPERATORS;
                         }
-                    }
-                }
-            }
-        }
-    }
 })();
   return values.map((value) => ({ value, label: labels.operators[value] ?? value }));
 }
@@ -634,19 +624,15 @@ const AndOrFilterBuilderInner = (
     if (column?.type === "dateTime") {
         return "datetime-local";
     }
-    else {
-        if (column?.type === "date" || column?.type === "time") {
+    else if (column?.type === "date" || column?.type === "time") {
             return column.type;
         }
-        else {
-            if (column?.type === "number") {
+        else if (column?.type === "number") {
                 return "number";
             }
             else {
                 return "text";
             }
-        }
-    }
 })();
               const rawValue = condition.value;
               let displayValue = safeFilterText(rawValue);
@@ -713,8 +699,7 @@ const AndOrFilterBuilderInner = (
                     { value: "false", label: labels.booleanValues.false },
                 ]} placeholder={labels.chooseValue} disabled={!condition.field || !condition.operator} value={field.value ?? ""}/>)}/>);
     }
-    else {
-        if (showValue) {
+    else if (showValue) {
             return (<Controller control={control} name={valuePath} render={({ field }) => (<TextFieldInput {...field} fullWidth size="small" label={labels.value} type={valueType} formatNumber={false} placeholder={MULTI_VALUE_OPERATORS.has(condition.operator) ? labels.separateValuesPlaceholder : labels.enterValue} disabled={!condition.field || !condition.operator} value={displayValue} inputProps={column?.type === "number" ? { step: "any" } : undefined} onChange={(event) => {
                         const nextValue = event.target.value;
                         if (column?.type === "time") {
@@ -730,7 +715,6 @@ const AndOrFilterBuilderInner = (
         else {
             return (<div className={styles.noValue}>{labels.noValueRequired}</div>);
         }
-    }
 })()}
                   </div>
                 </div>
@@ -770,8 +754,7 @@ const AndOrFilterBuilderInner = (
                     if (Array.isArray(rule.value)) {
                         return rule.value.join(", ");
                     }
-                    else {
-                        if (typeof rule.value === "boolean") {
+                    else if (typeof rule.value === "boolean") {
                             if (rule.value) {
                                 return "True";
                             }
@@ -779,15 +762,12 @@ const AndOrFilterBuilderInner = (
                                 return "False";
                             }
                         }
-                        else {
-                            if (rule.value == null || rule.value === "") {
+                        else if (rule.value == null || rule.value === "") {
                                 return "—";
                             }
                             else {
                                 return safeFilterText(rule.value);
                             }
-                        }
-                    }
                 })();
                 return (<div className={styles.previewCondition} key={key}>
                 <strong>{column?.headerName ?? rule.field}</strong>

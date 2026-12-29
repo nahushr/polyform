@@ -24,7 +24,12 @@ const markdownToHtml = (source: string): string => {
   const lines = source.split(/\r?\n/);
   const result: string[] = [];
   let listType: "ul" | "ol" | null = null;
-  const closeList = (): void => { if (listType) result.push(`</${listType}>`); listType = null; };
+  const closeList = (): void => {
+    if (listType) {
+      result.push(`</${listType}>`);
+    }
+    listType = null;
+  };
   for (const line of lines) {
     const heading = /^(#{1,6})\s+/.exec(line);
     const bullet = /^\s*[-*+]\s+/.exec(line);
@@ -178,11 +183,11 @@ const RichTextEditorComponent = ({
     setHtmlSource(html);
     emitHtml(html);
   };
-  const handleFormatHtml = async (): Promise<void> => {
+  const handleFormatHtml = (): void => {
     if (disabled || formatting) return;
     setFormatting(true);
     try {
-      const formatted = await formatCodeSource(mode === "html" ? htmlSource : initialHtml, "html");
+      const formatted = formatCodeSource(mode === "html" ? htmlSource : initialHtml, "html");
       setHtmlSource(formatted);
       emitHtml(formatted);
       if (mode !== "html") setMode("html");
@@ -217,7 +222,7 @@ const RichTextEditorComponent = ({
               ))}
             </fieldset>
           </div>
-          <AppButton type="button" variant="outlined" size="small" disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={() => void handleFormatHtml()} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format HTML"}</AppButton>
+          <AppButton type="button" variant="outlined" size="small" disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={handleFormatHtml} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format HTML"}</AppButton>
         </div>
 
         {mode === "visual" && <>

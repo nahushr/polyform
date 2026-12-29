@@ -62,7 +62,7 @@ function getQualifiedAlias(expression: string): string | undefined {
   const separator = expression.indexOf(".");
   if (separator <= 0) return undefined;
   const alias = expression.slice(0, separator);
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(alias) ? alias : undefined;
+  return /^[A-Za-z_]\w*$/.test(alias) ? alias : undefined;
 }
 
 function withoutOrderDirection(expression: string): string {

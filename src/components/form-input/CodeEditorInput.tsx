@@ -52,7 +52,7 @@ export interface CodeEditorInputProps {
 }
 
 type TokenKind = "keyword" | "string" | "number" | "comment" | "operator";
-interface CodeToken { text: string; kind?: TokenKind; }
+interface CodeToken { text: string; kind?: TokenKind; start: number; }
 const keywordSets: Partial<Record<CodeLanguage, Set<string>>> = {
   sql: new Set("select from where join left right inner outer on as distinct order by group having limit insert into values update set delete create table null is not and or like ilike in true false case when then else end count sum avg desc asc".split(" ")),
   javascript: new Set("const let var function return if else for while class new import export from async await try catch throw null undefined true false default interface type".split(" ")),
@@ -66,7 +66,7 @@ const keywordSets: Partial<Record<CodeLanguage, Set<string>>> = {
 };
 
 const tokenize = (source: string, language: CodeLanguage): CodeToken[] => {
-  if (!source) return [{ text: "" }];
+  if (!source) return [{ text: "", start: 0 }];
   const commentPattern = language === "python" || language === "yaml"
     ? String.raw`#[^\n]*`
     : String.raw`(?:\/\/|--)[^\n]*|\/\*[\s\S]*?\*\/`;
@@ -76,17 +76,17 @@ const tokenize = (source: string, language: CodeLanguage): CodeToken[] => {
   for (const match of source.matchAll(matcher)) {
     const text = match[0];
     const index = match.index ?? 0;
-    if (index > lastIndex) result.push({ text: source.slice(lastIndex, index) });
+    if (index > lastIndex) result.push({ text: source.slice(lastIndex, index), start: lastIndex });
     let kind: TokenKind | undefined;
     if (/^(?:\/\/|--|\/\*|#)/.test(text)) kind = "comment";
     else if (/^["'`]/.test(text)) kind = "string";
     else if (/^\d/.test(text)) kind = "number";
     else if (keywordSets[language]?.has(text.toLowerCase())) kind = "keyword";
     else if (/^(?:===|!==|=>|==|!=|<=|>=|&&|\|\||[+*/%=<>!&|^-])$/.test(text)) kind = "operator";
-    result.push({ text, kind });
+    result.push({ text, kind, start: index });
     lastIndex = index + text.length;
   }
-  if (lastIndex < source.length) result.push({ text: source.slice(lastIndex) });
+  if (lastIndex < source.length) result.push({ text: source.slice(lastIndex), start: lastIndex });
   return result;
 };
 
@@ -138,9 +138,9 @@ const CodeEditorInput = ({
     const formatted = formatCodeSource(displayValue, language);
     if (formatted !== displayValue) handleChange(formatted);
   };
-  const highlight: ReactNode = tokens.map((token, index) => token.kind
-    ? <span className={styles[`token${token.kind[0]?.toUpperCase()}${token.kind.slice(1)}`]} key={index}>{token.text}</span>
-    : <span key={index}>{token.text}</span>);
+  const highlight: ReactNode = tokens.map((token) => token.kind
+    ? <span className={styles[`token${token.kind[0]?.toUpperCase()}${token.kind.slice(1)}`]} key={`${token.start}:${token.kind}`}>{token.text}</span>
+    : <span key={`${token.start}:plain`}>{token.text}</span>);
 
   return (
     <AppBox className={[styles.root, className].filter(Boolean).join(" ")}>
@@ -149,7 +149,7 @@ const CodeEditorInput = ({
         <AppBox className={styles.toolbar}>
           <span className={styles.toolbarEyebrow}>{CODE_LANGUAGES.find((item) => item.value === language)?.label ?? "Code"}</span>
           <AppBox className={styles.toolbarActions}>
-            {canFormat && <button type="button" className={styles.formatButton} disabled={disabled || !displayValue.trim()} onClick={() => void handleFormat()}>Format</button>}
+            {canFormat && <button type="button" className={styles.formatButton} disabled={disabled || !displayValue.trim()} onClick={handleFormat}>Format</button>}
             {showLanguageSelector && <AppTextField
               select size="small" fullWidth={false} value={language} disabled={disabled}
               inputProps={{ "aria-label": "Language" }}

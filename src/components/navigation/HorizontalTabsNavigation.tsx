@@ -43,14 +43,12 @@ export function HorizontalTabsNavigation({
     if (event.key === "Home") {
         return enabledIndexes[0];
     }
-    else {
-        if (event.key === "End") {
+    else if (event.key === "End") {
             return enabledIndexes[enabledIndexes.length - 1];
         }
         else {
             return enabledIndexes[(Math.max(currentPosition, 0) + (event.key === "ArrowRight" ? 1 : enabledIndexes.length - 1)) % enabledIndexes.length];
         }
-    }
 })();
     tabRefs.current[nextIndex]?.focus();
     onSelect(tabs[nextIndex].id);

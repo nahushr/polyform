@@ -18,6 +18,12 @@
   background-color: var(--color-picker-swatch, transparent);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .paletteColor {
+    transition: none;
+  }
+}
+
 .selectedSwatch {
   display: block;
   width: 1.375rem;

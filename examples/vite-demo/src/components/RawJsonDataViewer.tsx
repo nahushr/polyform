@@ -49,19 +49,15 @@ export function RawJsonDataViewer({
     if (Array.isArray(rawData)) {
         return rawData.length;
     }
-    else {
-        if (rawData && typeof rawData === "object") {
+    else if (rawData && typeof rawData === "object") {
             return Object.keys(rawData).length;
         }
-        else {
-            if (rawData) {
+        else if (rawData) {
                 return 1;
             }
             else {
                 return 0;
             }
-        }
-    }
 })();
 
   const formattedJson = useMemo(() => {
@@ -177,14 +173,12 @@ export function RawJsonDataViewer({
     if (downloadUrl) {
         return " · sample preview (download for full 34.3 MB file)";
     }
-    else {
-        if (isTruncated) {
+    else if (isTruncated) {
             return " · preview truncated";
         }
         else {
             return "";
         }
-    }
 })()}
           </span>
         </div>

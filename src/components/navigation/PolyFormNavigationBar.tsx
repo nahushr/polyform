@@ -89,14 +89,12 @@ export function PolyFormNavigationBar({
     if (event.key === "Home") {
         return 0;
     }
-    else {
-        if (event.key === "End") {
+    else if (event.key === "End") {
             return items.length - 1;
         }
         else {
             return (index + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
         }
-    }
 })();
     items[next]?.focus();
   };

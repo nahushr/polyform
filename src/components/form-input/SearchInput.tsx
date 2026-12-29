@@ -52,6 +52,15 @@ const SearchInput = ({
     onSearch?.();
     onEnter?.();
   }, [onEnter, onSearch, searchDisabled]);
+  const actionAdornment = value && onClear ? (
+    <IconButton className={styles.searchButton} aria-label="Clear search" title="Clear search" onClick={onClear} disabled={disabled} size="small">
+      ✕
+    </IconButton>
+  ) : onSearch ? (
+    <IconButton className={styles.searchButton} aria-label={searchButtonLabel} title={searchButtonLabel} data-test-id={`${testId}-submit`} onClick={onSearch} disabled={searchDisabled} size="small">
+      <SearchIcon fontSize="small" aria-hidden="true" />
+    </IconButton>
+  ) : null;
 
   return (
     <TextFieldInput
@@ -75,23 +84,7 @@ const SearchInput = ({
         ),
         endAdornment: (
           <AppInputAdornment position="end" className={styles.actionAdornment}>
-            {(() => {
-    if (value && onClear) {
-        return (<IconButton className={styles.searchButton} aria-label="Clear search" title="Clear search" onClick={onClear} disabled={disabled} size="small">
-                ✕
-              </IconButton>);
-    }
-    else {
-        if (onSearch) {
-            return (<IconButton className={styles.searchButton} aria-label={searchButtonLabel} title={searchButtonLabel} data-test-id={`${testId}-submit`} onClick={onSearch} disabled={searchDisabled} size="small">
-                <SearchIcon fontSize="small" aria-hidden="true"/>
-              </IconButton>);
-        }
-        else {
-            return null;
-        }
-    }
-})()}
+            {actionAdornment}
           </AppInputAdornment>
         ),
       }}

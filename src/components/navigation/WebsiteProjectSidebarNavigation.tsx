@@ -232,14 +232,12 @@ export function WebsiteProjectSidebarNavigation({
     if (children) {
         return <div className={styles.customBody}>{children}</div>;
     }
-    else {
-        if (entries.length > 0) {
+    else if (entries.length > 0) {
             return <div className={styles.tree} role="tree" aria-label={labels.navigation}>{renderEntries(entries)}</div>;
         }
         else {
             return <p className={styles.empty}>{labels.empty}</p>;
         }
-    }
 })()}
       {footer && <footer className={styles.footer}>{footer}</footer>}
     </aside>

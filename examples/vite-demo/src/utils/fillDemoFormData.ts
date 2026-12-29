@@ -369,7 +369,7 @@ const getSafeAddressTestValue = async (
   identity: ReturnType<typeof getIdentity>,
 ): Promise<unknown> => {
   try {
-    return await getAddressTestValue(field, identity);
+    return getAddressTestValue(field, identity);
   } catch {
     return SKIP;
   }

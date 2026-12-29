@@ -24,27 +24,23 @@ export const ApplePayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
     if (size === "small") {
         return 15;
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return 21;
         }
         else {
             return 18;
         }
-    }
 })();
     const textSize = (() => {
     if (size === "small") {
         return "16px";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "21px";
         }
         else {
             return "18px";
         }
-    }
 })();
 
     return (
@@ -58,6 +54,8 @@ export const ApplePayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
         {...rest}
       >
         <svg
+          aria-hidden="true"
+          focusable="false"
           width={appleIconSize}
           height={appleIconSize + 4}
           viewBox="0 0 170 170"
@@ -101,14 +99,12 @@ export const GooglePayButton = forwardRef<HTMLButtonElement, PaymentWalletButton
     if (size === "small") {
         return 17;
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return 23;
         }
         else {
             return 20;
         }
-    }
 })();
 
     return (
@@ -122,6 +118,8 @@ export const GooglePayButton = forwardRef<HTMLButtonElement, PaymentWalletButton
         {...rest}
       >
         <svg
+          aria-hidden="true"
+          focusable="false"
           width={iconSize}
           height={iconSize}
           viewBox="0 0 24 24"
@@ -152,14 +150,12 @@ export const GooglePayButton = forwardRef<HTMLButtonElement, PaymentWalletButton
     if (size === "small") {
         return "15px";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "19px";
         }
         else {
             return "17px";
         }
-    }
 })(),
             fontWeight: 600,
             letterSpacing: "-0.3px",
@@ -199,31 +195,29 @@ export const PayPalButton = forwardRef<HTMLButtonElement, PaymentWalletButtonPro
       >
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <svg
+            aria-hidden="true"
+            focusable="false"
             width={(() => {
     if (size === "small") {
         return "18";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "24";
         }
         else {
             return "21";
         }
-    }
 })()}
             height={(() => {
     if (size === "small") {
         return "20";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "27";
         }
         else {
             return "23";
         }
-    }
 })()}
             viewBox="0 0 24 28"
             fill="none"
@@ -250,14 +244,12 @@ export const PayPalButton = forwardRef<HTMLButtonElement, PaymentWalletButtonPro
     if (size === "small") {
         return "16px";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "20px";
         }
         else {
             return "18px";
         }
-    }
 })(),
               fontStyle: "italic",
               fontWeight: 800,
@@ -304,14 +296,12 @@ export const KlarnaButton = forwardRef<HTMLButtonElement, PaymentWalletButtonPro
     if (size === "small") {
         return "16px";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "21px";
         }
         else {
             return "18px";
         }
-    }
 })(),
             fontWeight: 800,
             letterSpacing: "-0.4px",
@@ -351,31 +341,29 @@ export const RazorpayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
       >
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
           <svg
+            aria-hidden="true"
+            focusable="false"
             width={(() => {
     if (size === "small") {
         return "14";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "18";
         }
         else {
             return "16";
         }
-    }
 })()}
             height={(() => {
     if (size === "small") {
         return "18";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "22";
         }
         else {
             return "20";
         }
-    }
 })()}
             viewBox="0 0 24 28"
             fill="none"
@@ -394,14 +382,12 @@ export const RazorpayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
     if (size === "small") {
         return "14px";
     }
-    else {
-        if (size === "large") {
+    else if (size === "large") {
             return "18px";
         }
         else {
             return "16px";
         }
-    }
 })(),
               fontWeight: 700,
               letterSpacing: "-0.3px",
