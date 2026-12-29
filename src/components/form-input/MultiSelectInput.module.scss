@@ -8,9 +8,9 @@
 
   :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root),
   :global(.MuiAutocomplete-inputRoot.MuiFilledInput-root) {
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
     display: flex;
     flex-wrap: nowrap !important;
     align-items: center !important;

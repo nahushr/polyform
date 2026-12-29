@@ -7,21 +7,30 @@ import {
   AttachmentPicker,
   ChatProviderControls,
   ChoiceChipGroupInput,
+  ColorSwatch,
   CommentComposer,
+  CurrencyNumberInput,
   FieldType,
+  FileDropZone,
   GooglePayButton,
   GroupedChoiceListInput,
   GridActionBar,
   GridActionButton,
   HierarchicalAutocompleteInput,
+  ImageSlotsUpload,
   LinkButton,
   KlarnaButton,
+  MultiSelectInput,
   NumberStepperInput,
   PackageAttachments,
   PayPalButton,
   PaginationComponent,
   PaymentWalletGroup,
   PickupLocationQuantityManager,
+  PolyFormActionButton,
+  PolyFormActionRow,
+  PolyFormCheckboxOption,
+  PolyFormContentCard,
   PolyFormPressable,
   PolyFormButton,
   ProductBasicInfoSection,
@@ -227,6 +236,23 @@ export function AdditionalComponentsShowcase(): JSX.Element {
   const [selectedModel, setSelectedModel] = useState("gpt-4.1-mini");
   const [rating, setRating] = useState(4);
   const [currentPage, setCurrentPage] = useState(2);
+  const [standaloneMultiSelect, setStandaloneMultiSelect] = useState<Array<string | number>>([
+    "stripe",
+    "razorpay",
+    "paypal",
+    "gpay",
+  ]);
+  const [demoPrice, setDemoPrice] = useState("189.50");
+  const [demoCurrency, setDemoCurrency] = useState("USD");
+  const [selectedSwatchColor, setSelectedSwatchColor] = useState("#087d70");
+  const [droppedFile, setDroppedFile] = useState<File | null>(null);
+  const [slotImages, setSlotImages] = useState<string[]>([
+    "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80",
+    "",
+    "",
+  ]);
+  const [checkboxOptionChecked, setCheckboxOptionChecked] = useState(true);
   const [buttonMessage, setButtonMessage] = useState(
     "Choose an action to see it respond.",
   );
@@ -711,6 +737,147 @@ export function AdditionalComponentsShowcase(): JSX.Element {
                 onPageChange={(_event, page) => setCurrentPage(page)}
               />
             </div>
+          </div>
+        </Paper>
+
+        <Paper className="additional-showcase__card additional-showcase__card--wide" elevation={0}>
+          <div className="additional-showcase__card-head">
+            <Typography variant="h6">New standalone controls &amp; layout cards</Typography>
+            <Typography variant="body2">
+              Single-row MultiSelectInput, CurrencyNumberInput, ColorSwatch, FileDropZone, ImageSlotsUpload, and PolyFormCards helpers.
+            </Typography>
+          </div>
+          <div className="additional-showcase__stack">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, alignItems: "end" }}>
+              <MultiSelectInput
+                label="Payment gateways (single-row)"
+                placeholder="Select gateways..."
+                options={[
+                  { value: "stripe", label: "Stripe" },
+                  { value: "razorpay", label: "Razorpay" },
+                  { value: "paypal", label: "PayPal" },
+                  { value: "gpay", label: "Google Pay" },
+                  { value: "applepay", label: "Apple Pay" },
+                  { value: "klarna", label: "Klarna" },
+                ]}
+                value={standaloneMultiSelect}
+                onChange={setStandaloneMultiSelect}
+              />
+
+              <div style={{ display: "flex", gap: 8, alignItems: "end" }}>
+                <CurrencyNumberInput
+                  label="Unit price"
+                  currency={demoCurrency}
+                  value={demoPrice}
+                  onChange={(event) => setDemoPrice(event.target.value)}
+                />
+                <select
+                  aria-label="Demo currency"
+                  value={demoCurrency}
+                  onChange={(event) => setDemoCurrency(event.target.value)}
+                  style={{
+                    height: 44,
+                    padding: "0 10px",
+                    borderRadius: 10,
+                    border: "1px solid #d5e5d9",
+                    background: "#fff",
+                    color: "#173e2c",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="INR">INR</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#173e2c" }}>ColorSwatch:</span>
+              {["#087d70", "#17563d", "#2563eb", "#7c3aed", "#d97706", "#b91c1c"].map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() => setSelectedSwatchColor(hex)}
+                  aria-label={`Select color ${hex}`}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    border: selectedSwatchColor === hex ? "1.5px solid #087d70" : "1px solid #dce9df",
+                    background: selectedSwatchColor === hex ? "#eef8f3" : "#fff",
+                    cursor: "pointer",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: "#173e2c",
+                  }}
+                >
+                  <ColorSwatch color={hex} />
+                  <span>{hex}</span>
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+              <div>
+                <Typography variant="subtitle2" gutterBottom>
+                  FileDropZone
+                </Typography>
+                <FileDropZone
+                  accept=".csv,.xlsx,.pdf"
+                  maxSizeMB={5}
+                  currentFile={droppedFile}
+                  onFileSelect={(file) => setDroppedFile(file)}
+                  onFileClear={() => setDroppedFile(null)}
+                />
+              </div>
+              <div>
+                <ImageSlotsUpload
+                  headerLabel="ImageSlotsUpload (4 slots)"
+                  slots={[
+                    { label: "Front", required: true },
+                    { label: "Back" },
+                    { label: "Detail" },
+                    { label: "Lifestyle" },
+                  ]}
+                  values={slotImages}
+                  onChange={setSlotImages}
+                />
+              </div>
+            </div>
+
+            <PolyFormContentCard
+              title="PolyFormContentCard"
+              subtitle="Reusable framed card with PolyFormCheckboxOption and PolyFormActionRow."
+              testId="demo-polyform-content-card"
+            >
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <PolyFormCheckboxOption
+                  checked={checkboxOptionChecked}
+                  onChange={setCheckboxOptionChecked}
+                  label="Enable automatic inventory sync"
+                />
+                <PolyFormActionRow>
+                  <PolyFormActionButton
+                    type="button"
+                    appearance="secondary"
+                    onClick={() => setCheckboxOptionChecked(false)}
+                  >
+                    Reset
+                  </PolyFormActionButton>
+                  <PolyFormActionButton
+                    type="button"
+                    onClick={() => setCheckboxOptionChecked(true)}
+                  >
+                    Apply changes
+                  </PolyFormActionButton>
+                </PolyFormActionRow>
+              </div>
+            </PolyFormContentCard>
           </div>
         </Paper>
       </div>

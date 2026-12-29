@@ -4,6 +4,40 @@
  */
 
 // Base filled input styles
+// Standardize single-line autocomplete & select heights to match Text / Email / Date / DateTime (40px).
+.outlined-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root),
+.filled-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root) {
+  min-height: 40px !important;
+  height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.outlined-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input),
+.filled-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.outlined-input :global(.MuiOutlinedInput-root.MuiInputBase-root:not(.MuiInputBase-multiline)) {
+  min-height: 40px !important;
+  height: 40px !important;
+  box-sizing: border-box;
+}
+
+.outlined-input :global(.MuiOutlinedInput-root .MuiSelect-select) {
+  display: flex;
+  align-items: center;
+  min-height: 0 !important;
+  height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
 .autocomplete-input__listbox {
   max-height: var(--autocomplete-max-height);
   overflow-y: auto;
