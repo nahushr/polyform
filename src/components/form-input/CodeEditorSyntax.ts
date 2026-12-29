@@ -168,7 +168,6 @@ function splitAdjacentHtmlTags(source: string): string {
     const next = nextNonWhitespaceIndex(source, index + 1);
     if (source[next] === "<") {
       result += "\n";
-      index = next - 1;
     }
   }
   return result;
@@ -213,97 +212,117 @@ function formatMarkdown(source: string): string {
   return result.join("\n").trim();
 }
 
-function formatBraceCode(source: string, isCss = false): string {
-  let result = "";
-  let depth = 0;
-  let parenDepth = 0;
-  const indent = (): string => "  ".repeat(Math.max(0, depth));
-  const appendNewLine = (): void => {
-    result = result.trimEnd();
-    if (result) result += "\n";
-    result += indent();
-  };
+interface BraceFormatState {
+  result: string;
+  depth: number;
+  parenDepth: number;
+}
 
-  let index = 0;
-  while (index < source.length) {
-    const character = source[index] ?? "";
-    const next = source[index + 1] ?? "";
-    if (isQuote(character)) {
-      const end = readQuotedEnd(source, index);
-      result += source.slice(index, end);
-      index = end;
-      continue;
-    }
-    if (character === "/" && next === "/") {
-      const end = readLineCommentEnd(source, index);
-      result += source.slice(index, end);
-      index = end;
-      continue;
-    }
-    if (character === "/" && next === "*") {
-      const end = readBlockCommentEnd(source, index);
-      result += source.slice(index, end);
-      index = end;
-      continue;
-    }
+function appendBraceNewLine(state: BraceFormatState): void {
+  state.result = state.result.trimEnd();
+  if (state.result) state.result += "\n";
+  state.result += "  ".repeat(Math.max(0, state.depth));
+}
 
-    switch (character) {
-      case "(":
-        parenDepth += 1;
-        result += character;
-        break;
-      case ")":
-        parenDepth = Math.max(0, parenDepth - 1);
-        result += character;
-        break;
-      case "{":
-        result = result.trimEnd();
-        if (result && !result.endsWith("\n")) result += " ";
-        result += "{";
-        depth += 1;
-        appendNewLine();
-        break;
-      case "}": {
-        depth = Math.max(0, depth - 1);
-        appendNewLine();
-        result += "}";
-        const upcoming = source[nextNonWhitespaceIndex(source, index + 1)] ?? "";
-        if (upcoming && upcoming !== "}" && upcoming !== ";" && upcoming !== "," && upcoming !== ")") {
-          appendNewLine();
-          if (isCss && depth === 0) result += "\n";
-        }
-        break;
-      }
-      case ";": {
-        result = result.trimEnd() + ";";
-        const upcoming = source[nextNonWhitespaceIndex(source, index + 1)] ?? "";
-        if (parenDepth === 0 && upcoming && upcoming !== "}") appendNewLine();
-        break;
-      }
-      case "\r":
-        break;
-      case "\n":
-        if (!result.trimEnd().endsWith("{") && !result.trimEnd().endsWith(";")) appendNewLine();
-        break;
-      case " ":
-      case "\t":
-        if (result && !result.endsWith(" ") && !result.endsWith("\n")) result += " ";
-        break;
-      default:
-        result += character;
-    }
-    index += 1;
+function appendBraceStringOrComment(source: string, index: number, state: BraceFormatState): number | undefined {
+  const character = source[index] ?? "";
+  const next = source[index + 1] ?? "";
+  if (isQuote(character)) {
+    const end = readQuotedEnd(source, index);
+    state.result += source.slice(index, end);
+    return end;
   }
+  if (character === "/" && next === "/") {
+    const end = readLineCommentEnd(source, index);
+    state.result += source.slice(index, end);
+    return end;
+  }
+  if (character === "/" && next === "*") {
+    const end = readBlockCommentEnd(source, index);
+    state.result += source.slice(index, end);
+    return end;
+  }
+  return undefined;
+}
 
+function formatClosingBrace(source: string, index: number, state: BraceFormatState, isCss: boolean): void {
+  state.depth = Math.max(0, state.depth - 1);
+  appendBraceNewLine(state);
+  state.result += "}";
+  const upcoming = source[nextNonWhitespaceIndex(source, index + 1)] ?? "";
+  if (!upcoming || upcoming === "}" || upcoming === ";" || upcoming === "," || upcoming === ")") return;
+  appendBraceNewLine(state);
+  if (isCss && state.depth === 0) state.result += "\n";
+}
+
+function formatBraceCharacter(source: string, index: number, state: BraceFormatState, isCss: boolean): void {
+  const character = source[index] ?? "";
+  switch (character) {
+    case "(":
+      state.parenDepth += 1;
+      state.result += character;
+      return;
+    case ")":
+      state.parenDepth = Math.max(0, state.parenDepth - 1);
+      state.result += character;
+      return;
+    case "{":
+      state.result = state.result.trimEnd();
+      if (state.result && !state.result.endsWith("\n")) state.result += " ";
+      state.result += "{";
+      state.depth += 1;
+      appendBraceNewLine(state);
+      return;
+    case "}":
+      formatClosingBrace(source, index, state, isCss);
+      return;
+    case ";": {
+      state.result = state.result.trimEnd() + ";";
+      const upcoming = source[nextNonWhitespaceIndex(source, index + 1)] ?? "";
+      if (state.parenDepth === 0 && upcoming && upcoming !== "}") appendBraceNewLine(state);
+      return;
+    }
+    case "\r":
+      return;
+    case "\n": {
+      const line = state.result.trimEnd();
+      if (!line.endsWith("{") && !line.endsWith(";")) appendBraceNewLine(state);
+      return;
+    }
+    case " ":
+    case "\t":
+      if (state.result && !state.result.endsWith(" ") && !state.result.endsWith("\n")) state.result += " ";
+      return;
+    default:
+      state.result += character;
+  }
+}
+
+function collapseBlankLines(source: string): string {
   const cleaned: string[] = [];
   let previousBlank = false;
-  for (const rawLine of result.split("\n")) {
+  for (const rawLine of source.split("\n")) {
     const line = rawLine.trimEnd();
     const blank = line.length === 0;
     if (!blank || !previousBlank) cleaned.push(line);
     previousBlank = blank;
   }
   return cleaned.join("\n").trim();
+}
+
+function formatBraceCode(source: string, isCss = false): string {
+  const state: BraceFormatState = { result: "", depth: 0, parenDepth: 0 };
+  let index = 0;
+  while (index < source.length) {
+    const end = appendBraceStringOrComment(source, index, state);
+    if (end !== undefined) {
+      index = end;
+      continue;
+    }
+    formatBraceCharacter(source, index, state, isCss);
+    index += 1;
+  }
+  return collapseBlankLines(state.result);
 }
 
 const SQL_CLAUSES = new Set([
@@ -344,247 +363,223 @@ export function formatCodeSource(source: string, language: CodeLanguage): string
   return source;
 }
 
+interface TokenSpan {
+  end: number;
+  kind?: TokenKind;
+}
+
+interface MarkupSpan extends TokenSpan {
+  insideTag: boolean;
+  expectingTagName: boolean;
+}
+
+function scanMarkupText(source: string, index: number): MarkupSpan {
+  if (source.startsWith("<!--", index)) {
+    const closing = source.indexOf("-->", index + 4);
+    return { end: closing < 0 ? source.length : closing + 3, kind: "comment", insideTag: false, expectingTagName: false };
+  }
+  if (source.startsWith("<!", index)) {
+    const closing = source.indexOf(">", index + 2);
+    return { end: closing < 0 ? source.length : closing + 1, kind: "keyword", insideTag: false, expectingTagName: false };
+  }
+  if (source[index] === "<") {
+    const end = source[index + 1] === "/" ? index + 2 : index + 1;
+    return { end, kind: "operator", insideTag: true, expectingTagName: true };
+  }
+  let end = index + 1;
+  while (end < source.length && source[end] !== "<") end += 1;
+  return { end, insideTag: false, expectingTagName: false };
+}
+
+function scanMarkupTag(source: string, index: number, expectingTagName: boolean): MarkupSpan {
+  const character = source[index] ?? "";
+  if (isWhitespace(character)) {
+    let end = index + 1;
+    while (end < source.length && isWhitespace(source[end] ?? "")) end += 1;
+    return { end, insideTag: true, expectingTagName };
+  }
+  if (source.startsWith("/>", index)) return { end: index + 2, kind: "operator", insideTag: false, expectingTagName: false };
+  if (character === ">") return { end: index + 1, kind: "operator", insideTag: false, expectingTagName: false };
+  if (isQuote(character)) return { end: readQuotedEnd(source, index), kind: "string", insideTag: true, expectingTagName };
+  if (character === "=") return { end: index + 1, kind: "operator", insideTag: true, expectingTagName };
+  const nameEnd = readMarkupNameEnd(source, index);
+  if (nameEnd > index) return { end: nameEnd, kind: expectingTagName ? "tag" : "attr", insideTag: true, expectingTagName: false };
+  return { end: index + 1, insideTag: true, expectingTagName };
+}
+
 function tokenizeMarkup(source: string): CodeToken[] {
   const result: CodeToken[] = [];
   let index = 0;
   let insideTag = false;
   let expectingTagName = false;
   while (index < source.length) {
-    if (!insideTag && source.startsWith("<!--", index)) {
-      const closing = source.indexOf("-->", index + 4);
-      const end = closing < 0 ? source.length : closing + 3;
-      addToken(result, source, index, end, "comment");
-      index = end;
-      continue;
-    }
-    if (!insideTag && source.startsWith("<!", index)) {
-      const closing = source.indexOf(">", index + 2);
-      const end = closing < 0 ? source.length : closing + 1;
-      addToken(result, source, index, end, "keyword");
-      index = end;
-      continue;
-    }
-    if (!insideTag && source[index] === "<") {
-      const closeStart = source[index + 1] === "/" ? index + 2 : index + 1;
-      const bracketEnd = closeStart === index + 2 ? closeStart : index + 1;
-      addToken(result, source, index, bracketEnd, "operator");
-      index = bracketEnd;
-      insideTag = true;
-      expectingTagName = true;
-      continue;
-    }
-    if (!insideTag) {
-      const start = index;
-      while (index < source.length && source[index] !== "<") index += 1;
-      addToken(result, source, start, index);
-      continue;
-    }
-    const character = source[index] ?? "";
-    if (isWhitespace(character)) {
-      const start = index;
-      while (index < source.length && isWhitespace(source[index] ?? "")) index += 1;
-      addToken(result, source, start, index);
-      continue;
-    }
-    if (source.startsWith("/>", index)) {
-      addToken(result, source, index, index + 2, "operator");
-      index += 2;
-      insideTag = false;
-      continue;
-    }
-    if (character === ">") {
-      addToken(result, source, index, index + 1, "operator");
-      index += 1;
-      insideTag = false;
-      continue;
-    }
-    if (isQuote(character)) {
-      const end = readQuotedEnd(source, index);
-      addToken(result, source, index, end, "string");
-      index = end;
-      continue;
-    }
-    if (character === "=") {
-      addToken(result, source, index, index + 1, "operator");
-      index += 1;
-      continue;
-    }
-    const end = readMarkupNameEnd(source, index);
-    if (end > index) {
-      addToken(result, source, index, end, expectingTagName ? "tag" : "attr");
-      expectingTagName = false;
-      index = end;
-      continue;
-    }
-    addToken(result, source, index, index + 1);
-    index += 1;
+    const span: MarkupSpan = insideTag
+      ? scanMarkupTag(source, index, expectingTagName)
+      : scanMarkupText(source, index);
+    addToken(result, source, index, span.end, span.kind);
+    index = span.end;
+    insideTag = span.insideTag;
+    expectingTagName = span.expectingTagName;
   }
   return result;
+}
+
+function isCssHexColor(value: string): boolean {
+  if (value.length < 3 || value.length > 8) return false;
+  return [...value].every((character) => isDigit(character) || "abcdefABCDEF".includes(character));
+}
+
+function scanCssSelector(source: string, index: number): TokenSpan | undefined {
+  const character = source[index] ?? "";
+  if (character !== "." && character !== "#" && character !== ":") return undefined;
+  const end = readMarkupNameEnd(source, index + 1);
+  if (end === index + 1) return undefined;
+  const candidate = source.slice(index + 1, end);
+  const kind: TokenKind = character === "#" && isCssHexColor(candidate) ? "number" : "selector";
+  return { end, kind };
+}
+
+function scanCssNumber(source: string, index: number): TokenSpan {
+  let end = readNumberEnd(source, index);
+  while (end < source.length && isIdentifierPart(source[end] ?? "")) end += 1;
+  if (source[end] === "%") end += 1;
+  return { end, kind: "number" };
+}
+
+function scanCssIdentifier(source: string, index: number): TokenSpan | undefined {
+  const character = source[index] ?? "";
+  if (!isIdentifierStart(character) && character !== "-") return undefined;
+  const end = Math.max(index + 1, readMarkupNameEnd(source, index));
+  const next = nextNonWhitespaceIndex(source, end);
+  const kind: TokenKind = source[next] === "(" ? "function" : "property";
+  return { end, kind };
+}
+
+function scanCssToken(source: string, index: number): TokenSpan {
+  const character = source[index] ?? "";
+  if (source.startsWith("/*", index)) return { end: readBlockCommentEnd(source, index), kind: "comment" };
+  if (isQuote(character)) return { end: readQuotedEnd(source, index), kind: "string" };
+  if (character === "@") return { end: Math.max(index + 1, readIdentifierEnd(source, index + 1)), kind: "keyword" };
+  const selector = scanCssSelector(source, index);
+  if (selector) return selector;
+  if (isDigit(character)) return scanCssNumber(source, index);
+  const identifier = scanCssIdentifier(source, index);
+  if (identifier) return identifier;
+  if ("{}();:,".includes(character)) return { end: index + 1, kind: "operator" };
+  let end = index + 1;
+  while (end < source.length && !isWhitespace(source[end] ?? "") && !"{}();:,".includes(source[end] ?? "")) end += 1;
+  return { end };
 }
 
 function tokenizeCss(source: string): CodeToken[] {
   const result: CodeToken[] = [];
   let index = 0;
   while (index < source.length) {
-    const character = source[index] ?? "";
-    if (source.startsWith("/*", index)) {
-      const end = readBlockCommentEnd(source, index);
-      addToken(result, source, index, end, "comment");
-      index = end;
-      continue;
-    }
-    if (isQuote(character)) {
-      const end = readQuotedEnd(source, index);
-      addToken(result, source, index, end, "string");
-      index = end;
-      continue;
-    }
-    if (character === "@") {
-      const end = readIdentifierEnd(source, index + 1);
-      addToken(result, source, index, end, "keyword");
-      index = Math.max(end, index + 1);
-      continue;
-    }
-    if (character === "." || character === "#" || character === ":") {
-      const end = readMarkupNameEnd(source, index + 1);
-      if (end > index + 1) {
-        const candidate = source.slice(index + 1, end);
-        const isColor = character === "#" && candidate.length >= 3 && candidate.length <= 8 && [...candidate].every((part) => isDigit(part) || "abcdefABCDEF".includes(part));
-        addToken(result, source, index, end, isColor ? "number" : "selector");
-        index = end;
-        continue;
-      }
-    }
-    if (isDigit(character)) {
-      let end = readNumberEnd(source, index);
-      while (end < source.length && isIdentifierPart(source[end] ?? "")) end += 1;
-      if (source[end] === "%") end += 1;
-      addToken(result, source, index, end, "number");
-      index = end;
-      continue;
-    }
-    if (isIdentifierStart(character) || character === "-") {
-      const end = readMarkupNameEnd(source, index);
-      const next = nextNonWhitespaceIndex(source, end);
-      const kind: TokenKind = source[next] === ":" ? "property" : source[next] === "(" ? "function" : "property";
-      addToken(result, source, index, end, kind);
-      index = end;
-      continue;
-    }
-    if ("{}();:,".includes(character)) {
-      addToken(result, source, index, index + 1, "operator");
-      index += 1;
-      continue;
-    }
-    const start = index;
-    index += 1;
-    while (index < source.length && !isWhitespace(source[index] ?? "") && !"{}();:,".includes(source[index] ?? "")) index += 1;
-    addToken(result, source, start, index);
+    const span = scanCssToken(source, index);
+    addToken(result, source, index, span.end, span.kind);
+    index = span.end;
   }
   return result;
+}
+
+function isJsonNumberStart(source: string, index: number): boolean {
+  const character = source[index] ?? "";
+  return isDigit(character) || (character === "-" && isDigit(source[index + 1] ?? ""));
+}
+
+function scanJsonToken(source: string, index: number): TokenSpan {
+  const character = source[index] ?? "";
+  if (isWhitespace(character)) {
+    let end = index + 1;
+    while (end < source.length && isWhitespace(source[end] ?? "")) end += 1;
+    return { end };
+  }
+  if (isQuote(character)) {
+    const end = readQuotedEnd(source, index);
+    const next = nextNonWhitespaceIndex(source, end);
+    return { end, kind: source[next] === ":" ? "property" : "string" };
+  }
+  if (isIdentifierStart(character)) {
+    const end = readIdentifierEnd(source, index);
+    const word = source.slice(index, end);
+    const kind: TokenKind | undefined = word === "true" || word === "false" || word === "null" ? "keyword" : undefined;
+    return { end, kind };
+  }
+  if (isJsonNumberStart(source, index)) {
+    const start = character === "-" ? index + 1 : index;
+    return { end: readNumberEnd(source, start), kind: "number" };
+  }
+  if ("{}[],:".includes(character)) return { end: index + 1, kind: "operator" };
+  return { end: index + 1 };
 }
 
 function tokenizeJson(source: string): CodeToken[] {
   const result: CodeToken[] = [];
   let index = 0;
   while (index < source.length) {
-    const character = source[index] ?? "";
-    if (isWhitespace(character)) {
-      const start = index;
-      while (index < source.length && isWhitespace(source[index] ?? "")) index += 1;
-      addToken(result, source, start, index);
-      continue;
-    }
-    if (isQuote(character)) {
-      const end = readQuotedEnd(source, index);
-      const next = nextNonWhitespaceIndex(source, end);
-      addToken(result, source, index, end, source[next] === ":" ? "property" : "string");
-      index = end;
-      continue;
-    }
-    if (isIdentifierStart(character)) {
-      const end = readIdentifierEnd(source, index);
-      const word = source.slice(index, end);
-      const kind = word === "true" || word === "false" || word === "null" ? "keyword" : undefined;
-      addToken(result, source, index, end, kind);
-      index = end;
-      continue;
-    }
-    if (isDigit(character) || (character === "-" && isDigit(source[index + 1] ?? ""))) {
-      const end = readNumberEnd(source, character === "-" ? index + 1 : index);
-      addToken(result, source, index, end, "number");
-      index = end;
-      continue;
-    }
-    if ("{}[],:".includes(character)) addToken(result, source, index, index + 1, "operator");
-    else addToken(result, source, index, index + 1);
-    index += 1;
+    const span = scanJsonToken(source, index);
+    addToken(result, source, index, span.end, span.kind);
+    index = span.end;
   }
   return result;
+}
+
+function scanCodeComment(source: string, index: number, language: CodeLanguage): TokenSpan | undefined {
+  const character = source[index] ?? "";
+  const next = source[index + 1] ?? "";
+  const hashComments = language === "python" || language === "yaml";
+  const slashComment = !hashComments && character === "/" && next === "/";
+  const sqlComment = language === "sql" && character === "-" && next === "-";
+  if ((hashComments && character === "#") || slashComment || sqlComment) {
+    return { end: readLineCommentEnd(source, index), kind: "comment" };
+  }
+  if (character === "/" && next === "*") return { end: readBlockCommentEnd(source, index), kind: "comment" };
+  return undefined;
+}
+
+function scanCodeIdentifier(source: string, index: number, language: CodeLanguage): TokenSpan {
+  const end = readIdentifierEnd(source, index);
+  const word = source.slice(index, end).toLowerCase();
+  const nextCharacter = source[nextNonWhitespaceIndex(source, end)] ?? "";
+  let kind: TokenKind | undefined;
+  if (KEYWORDS[language]?.has(word)) kind = "keyword";
+  else if (nextCharacter === "(") kind = "function";
+  return { end, kind };
+}
+
+function scanCodeOperator(source: string, index: number): TokenSpan {
+  const character = source[index] ?? "";
+  const triple = source.slice(index, index + 3);
+  if (triple === "===" || triple === "!==") return { end: index + 3, kind: "operator" };
+  const pair = character + (source[index + 1] ?? "");
+  if (["=>", "==", "!=", "<=", ">=", "&&", "||"].includes(pair)) return { end: index + 2, kind: "operator" };
+  return "+-*/%=<>!&|^".includes(character)
+    ? { end: index + 1, kind: "operator" }
+    : { end: index + 1 };
+}
+
+function scanCodeToken(source: string, index: number, language: CodeLanguage): TokenSpan {
+  const character = source[index] ?? "";
+  if (isWhitespace(character)) {
+    let end = index + 1;
+    while (end < source.length && isWhitespace(source[end] ?? "")) end += 1;
+    return { end };
+  }
+  const comment = scanCodeComment(source, index, language);
+  if (comment) return comment;
+  if (isQuote(character)) return { end: readQuotedEnd(source, index), kind: "string" };
+  if (isDigit(character)) return { end: readNumberEnd(source, index), kind: "number" };
+  if (isIdentifierStart(character)) return scanCodeIdentifier(source, index, language);
+  return scanCodeOperator(source, index);
 }
 
 function tokenizeCode(source: string, language: CodeLanguage): CodeToken[] {
   const result: CodeToken[] = [];
   let index = 0;
-  const pythonComments = language === "python" || language === "yaml";
   while (index < source.length) {
-    const character = source[index] ?? "";
-    const next = source[index + 1] ?? "";
-    if (isWhitespace(character)) {
-      const start = index;
-      while (index < source.length && isWhitespace(source[index] ?? "")) index += 1;
-      addToken(result, source, start, index);
-      continue;
-    }
-    if ((pythonComments && character === "#") || (!pythonComments && character === "/" && next === "/") || (language === "sql" && character === "-" && next === "-")) {
-      const end = readLineCommentEnd(source, index);
-      addToken(result, source, index, end, "comment");
-      index = end;
-      continue;
-    }
-    if (character === "/" && next === "*") {
-      const end = readBlockCommentEnd(source, index);
-      addToken(result, source, index, end, "comment");
-      index = end;
-      continue;
-    }
-    if (isQuote(character)) {
-      const end = readQuotedEnd(source, index);
-      addToken(result, source, index, end, "string");
-      index = end;
-      continue;
-    }
-    if (isDigit(character)) {
-      const end = readNumberEnd(source, index);
-      addToken(result, source, index, end, "number");
-      index = end;
-      continue;
-    }
-    if (isIdentifierStart(character)) {
-      const end = readIdentifierEnd(source, index);
-      const word = source.slice(index, end);
-      const nextCharacter = source[nextNonWhitespaceIndex(source, end)] ?? "";
-      let kind: TokenKind | undefined;
-      if (KEYWORDS[language]?.has(word.toLowerCase())) kind = "keyword";
-      else if (nextCharacter === "(") kind = "function";
-      addToken(result, source, index, end, kind);
-      index = end;
-      continue;
-    }
-    const pair = character + next;
-    if (["===", "!=="].includes(source.slice(index, index + 3))) {
-      addToken(result, source, index, index + 3, "operator");
-      index += 3;
-      continue;
-    }
-    if (["=>", "==", "!=", "<=", ">=", "&&", "||"].includes(pair)) {
-      addToken(result, source, index, index + 2, "operator");
-      index += 2;
-      continue;
-    }
-    if ("+-*/%=<>!&|^".includes(character)) addToken(result, source, index, index + 1, "operator");
-    else addToken(result, source, index, index + 1);
-    index += 1;
+    const span = scanCodeToken(source, index, language);
+    addToken(result, source, index, span.end, span.kind);
+    index = span.end;
   }
   return result;
 }

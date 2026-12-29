@@ -27,6 +27,7 @@ import { MultiSelectDemo } from "./components/MultiSelectDemo";
 import { SelectDemo } from "./components/SelectDemo";
 import { IntroductionOverview } from "./components/IntroductionOverview";
 import { IntroductionSteps } from "./components/IntroductionSteps";
+import { ExampleFormDemo } from "./components/ExampleFormDemo";
 import { AutocompleteDemo } from "./components/AutocompleteDemo";
 import { ChoiceChipGroupDemo } from "./components/ChoiceChipGroupDemo";
 import { GroupedChoiceListDemo } from "./components/GroupedChoiceListDemo";
@@ -226,6 +227,13 @@ export function buildPolyFormSections(): ShowcaseSection[] {
           tags: ["Getting Started", "PolyForm", "Field Config", "Standalone Components"],
           code: introductionStepsCode,
           render: () => <IntroductionSteps />,
+        },
+        {
+          id: "polyform-example-form",
+          name: "Complete form example",
+          description: "Edit the fields, fill sample data, switch to the read-only presentation, and submit to inspect the current JSON values.",
+          tags: [],
+          render: () => <ExampleFormDemo />,
         },
       ],
     },

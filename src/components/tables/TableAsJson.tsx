@@ -108,7 +108,11 @@ const getDisplayValue = (value: unknown, labels: TableAsJsonLabels): string => {
       return "[unserializable value]";
     }
   }
-  return String(value);
+  if (typeof value === "string") return value;
+  if (typeof value === "symbol") return value.description ? `Symbol(${value.description})` : "Symbol()";
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number" || typeof value === "bigint") return value.toString();
+  return "";
 };
 
 type JsonNodeProps = {
