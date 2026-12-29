@@ -3,19 +3,6 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@simplishelf/opscards", () => ({
-  AppBox: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  AppButton: ({ children, ...props }: any) => <button type="button" {...props}>{children}</button>,
-  AppIconButton: ({ children, ...props }: any) => <button type="button" {...props}>{children}</button>,
-  AppTypography: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  SecondaryFont: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  Subheader: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  BodyText: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  PolyFormContentCard: ({ children, ...props }: any) => <div data-test-id="mock-content-card" {...props}>{children}</div>,
-  PolyFormCardGrid: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  PolyFormGridFrame: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-}));
-
 vi.mock("../../src/components/form-input/CodeEditorInput", () => ({
   default: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
     <textarea

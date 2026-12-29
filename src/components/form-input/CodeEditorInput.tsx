@@ -1,98 +1,37 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import CodeMirror from "@uiw/react-codemirror";
-import { cpp } from "@codemirror/lang-cpp";
-import { css } from "@codemirror/lang-css";
-import { go } from "@codemirror/lang-go";
-import { html } from "@codemirror/lang-html";
-import { java } from "@codemirror/lang-java";
-import { javascript } from "@codemirror/lang-javascript";
-import { json } from "@codemirror/lang-json";
-import { markdown } from "@codemirror/lang-markdown";
-import { php } from "@codemirror/lang-php";
-import { python } from "@codemirror/lang-python";
-import { rust } from "@codemirror/lang-rust";
-import { sass } from "@codemirror/lang-sass";
-import { sql } from "@codemirror/lang-sql";
-import { xml } from "@codemirror/lang-xml";
-import { yaml } from "@codemirror/lang-yaml";
-import { placeholder as codePlaceholder } from "@codemirror/view";
-
-import {
-  AppBox,
-  AppButton,
-  AppFormHelperText,
-  AppMenuItem,
-  AppTextField,
-} from "../material-ui-component-wrappers";
-import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
-
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AppBox, AppFormHelperText, AppMenuItem, AppTextField } from "../material-ui-component-wrappers";
 import styles from "./CodeEditorInput.module.scss";
 
 export const CODE_LANGUAGES = [
-  { value: "typescript", label: "TypeScript" },
-  { value: "javascript", label: "JavaScript" },
-  { value: "python", label: "Python" },
-  { value: "java", label: "Java" },
-  { value: "cpp", label: "C / C++" },
-  { value: "go", label: "Go" },
-  { value: "rust", label: "Rust" },
-  { value: "php", label: "PHP" },
-  { value: "sql", label: "SQL" },
-  { value: "json", label: "JSON" },
-  { value: "yaml", label: "YAML" },
-  { value: "xml", label: "XML" },
-  { value: "html", label: "HTML" },
-  { value: "css", label: "CSS" },
-  { value: "scss", label: "SCSS" },
-  { value: "markdown", label: "Markdown" },
-  { value: "plain-text", label: "Plain text" },
+  { value: "typescript", label: "TypeScript" }, { value: "javascript", label: "JavaScript" },
+  { value: "python", label: "Python" }, { value: "java", label: "Java" }, { value: "cpp", label: "C / C++" },
+  { value: "go", label: "Go" }, { value: "rust", label: "Rust" }, { value: "php", label: "PHP" },
+  { value: "sql", label: "SQL" }, { value: "json", label: "JSON" }, { value: "yaml", label: "YAML" },
+  { value: "xml", label: "XML" }, { value: "html", label: "HTML" }, { value: "css", label: "CSS" },
+  { value: "scss", label: "SCSS" }, { value: "markdown", label: "Markdown" }, { value: "plain-text", label: "Plain text" },
 ] as const;
-
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]["value"];
 
-const PRETTIER_PARSER_BY_LANGUAGE: Partial<Record<CodeLanguage, string>> = {
-  html: "html",
-  css: "css",
-  scss: "scss",
-  javascript: "babel",
-  typescript: "babel-ts",
+const formatHtml = (source: string): string => {
+  let depth = 0;
+  return source.replace(/>\s*</g, ">\n<").split("\n").map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return "";
+    if (/^<\//.test(trimmed)) depth = Math.max(0, depth - 1);
+    const output = `${"  ".repeat(depth)}${trimmed}`;
+    if (/^<[a-z][^>]*[^/]?>$/i.test(trimmed) && !/^<(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/i.test(trimmed)) depth += 1;
+    return output;
+  }).join("\n");
 };
 
-export const formatCodeSource = async (
-  source: string,
-  language: CodeLanguage,
-): Promise<string> => {
+/** Local formatter for formats with a stable, unambiguous representation. */
+export const formatCodeSource = async (source: string, language: CodeLanguage): Promise<string> => {
   if (!source.trim()) return source;
   if (language === "json") {
-    try {
-      return `${JSON.stringify(JSON.parse(source), null, 2)}\n`;
-    } catch {
-      return source;
-    }
+    try { return `${JSON.stringify(JSON.parse(source), null, 2)}\n`; } catch { return source; }
   }
-  const parser = PRETTIER_PARSER_BY_LANGUAGE[language];
-  if (!parser) return source;
-
-  try {
-    const [prettier, htmlPlugin, postcssPlugin, babelPlugin, estreePlugin] =
-      await Promise.all([
-        import("prettier/standalone"),
-        import("prettier/plugins/html"),
-        import("prettier/plugins/postcss"),
-        import("prettier/plugins/babel"),
-        import("prettier/plugins/estree"),
-      ]);
-    return await prettier.format(source, {
-      parser,
-      plugins: [htmlPlugin, postcssPlugin, babelPlugin, estreePlugin],
-      printWidth: 100,
-      tabWidth: 2,
-      useTabs: false,
-    });
-  } catch {
-    // Preserve malformed or unsupported source rather than blocking an upload.
-    return source;
-  }
+  if (language === "html" || language === "xml") return formatHtml(source);
+  return source;
 };
 
 export interface CodeEditorInputProps {
@@ -108,203 +47,138 @@ export interface CodeEditorInputProps {
   language?: CodeLanguage;
   placeholder?: string;
   showLanguageSelector?: boolean;
-  /** Format externally loaded HTML before it is shown in the editor. */
   formatHtmlOnLoad?: boolean;
-  /** Format supported source files before they are shown in the editor. */
   formatOnLoad?: boolean;
 }
 
+type TokenKind = "keyword" | "string" | "number" | "comment" | "operator";
+interface CodeToken { text: string; kind?: TokenKind; }
+const keywordSets: Partial<Record<CodeLanguage, Set<string>>> = {
+  sql: new Set("select from where join left right inner outer on as distinct order by group having limit insert into values update set delete create table null is not and or like ilike in true false case when then else end count sum avg desc asc".split(" ")),
+  javascript: new Set("const let var function return if else for while class new import export from async await try catch throw null undefined true false default interface type".split(" ")),
+  typescript: new Set("const let var function return if else for while class new import export from async await try catch throw null undefined true false default interface type string number boolean void".split(" ")),
+  python: new Set("def return if elif else for while class import from as async await try except raise None True False and or not in is pass".split(" ")),
+  java: new Set("public private protected static final void int long float double boolean class new return if else for while import package null true false".split(" ")),
+  cpp: new Set("int float double char bool void class struct const auto return if else for while include using namespace true false nullptr".split(" ")),
+  go: new Set("package import func return if else for range type struct interface var const nil true false go defer".split(" ")),
+  rust: new Set("fn let mut pub use mod struct enum impl trait return if else match loop while for in self Self true false None Some".split(" ")),
+  php: new Set("function return if else foreach as class public private static new echo null true false".split(" ")),
+};
+
+const tokenize = (source: string, language: CodeLanguage): CodeToken[] => {
+  if (!source) return [{ text: "" }];
+  const commentPattern = language === "python" || language === "yaml" ? "#[^\\n]*" : "(?:\\/\\/|--)[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
+  const matcher = new RegExp(`${commentPattern}|(?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_$][\\w$]*\\b|===|!==|=>|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!&|^-]`, "g");
+  const result: CodeToken[] = [];
+  let lastIndex = 0;
+  for (const match of source.matchAll(matcher)) {
+    const text = match[0];
+    const index = match.index ?? 0;
+    if (index > lastIndex) result.push({ text: source.slice(lastIndex, index) });
+    let kind: TokenKind | undefined;
+    if (/^(?:\/\/|--|\/\*|#)/.test(text)) kind = "comment";
+    else if (/^["'`]/.test(text)) kind = "string";
+    else if (/^\d/.test(text)) kind = "number";
+    else if (keywordSets[language]?.has(text.toLowerCase())) kind = "keyword";
+    else if (/^(?:===|!==|=>|==|!=|<=|>=|&&|\|\||[+*/%=<>!&|^-])$/.test(text)) kind = "operator";
+    result.push({ text, kind });
+    lastIndex = index + text.length;
+  }
+  if (lastIndex < source.length) result.push({ text: source.slice(lastIndex) });
+  return result;
+};
+
 const CodeEditorInput = ({
-  value = "",
-  className,
-  maxHeight,
-  onChange,
-  label,
-  required = false,
-  disabled = false,
-  error = false,
-  helperText,
-  language: initialLanguage = "typescript",
-  placeholder: placeholderText,
-  showLanguageSelector = true,
-  formatHtmlOnLoad = false,
-  formatOnLoad = false,
+  value = "", className, maxHeight, onChange, label, required = false, disabled = false,
+  error = false, helperText, language: initialLanguage = "typescript", placeholder,
+  showLanguageSelector = true, formatHtmlOnLoad = false, formatOnLoad = false,
 }: CodeEditorInputProps): JSX.Element => {
   const [language, setLanguage] = useState<CodeLanguage>(initialLanguage);
   const [displayValue, setDisplayValue] = useState(value);
-  const [formatting, setFormatting] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const highlightRef = useRef<HTMLPreElement>(null);
   const lastEditorValueRef = useRef<string | null>(null);
-  const canPrettify =
-    language === "json" || Boolean(PRETTIER_PARSER_BY_LANGUAGE[language]);
-  const editorFrameStyle: CSSProperties & {
-    "--polyform-code-editor-max-height"?: string;
-  } = maxHeight ? { "--polyform-code-editor-max-height": maxHeight } : {};
+  const canFormat = language === "json" || language === "html" || language === "xml";
+  const editorFrameStyle: CSSProperties & { "--polyform-code-editor-max-height"?: string } = maxHeight ? { "--polyform-code-editor-max-height": maxHeight } : {};
+  const tokens = useMemo(() => tokenize(displayValue, language), [displayValue, language]);
+  const lineCount = displayValue.split("\n").length;
 
   useEffect(() => setLanguage(initialLanguage), [initialLanguage]);
-
   useEffect(() => {
-    // User edits are already in progress. Format only initial or externally
-    // supplied values so the editor never reformats on every keystroke.
     if (lastEditorValueRef.current === value) {
       lastEditorValueRef.current = null;
       setDisplayValue(value);
       return;
     }
-    const shouldFormat =
-      formatOnLoad || (formatHtmlOnLoad && language === "html");
-    const parser = PRETTIER_PARSER_BY_LANGUAGE[language];
-    if (!shouldFormat || !parser) {
-      setDisplayValue(value);
-      return;
-    }
+    const shouldFormat = formatOnLoad || (formatHtmlOnLoad && language === "html");
     setDisplayValue(value);
-    if (!value.trim()) return;
-
-    let active = true;
-    const source = value;
-
-    void formatCodeSource(source, language).then((formatted) => {
-      if (!active || formatted === source) return;
-      setDisplayValue(formatted);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [formatHtmlOnLoad, formatOnLoad, language, value]);
-
-  const handleEditorChange = (nextValue: string): void => {
-    lastEditorValueRef.current = nextValue;
-    setDisplayValue(nextValue);
-    onChange(nextValue);
-  };
-
-  const handleFormat = async (): Promise<void> => {
-    if (disabled || formatting || !canPrettify || !displayValue.trim()) return;
-    setFormatting(true);
-    try {
-      const formatted = await formatCodeSource(displayValue, language);
-      if (formatted !== displayValue) {
-        lastEditorValueRef.current = formatted;
+    if (shouldFormat && (language === "html" || language === "xml" || language === "json")) {
+      void formatCodeSource(value, language).then((formatted) => {
         setDisplayValue(formatted);
-        onChange(formatted);
-      }
-    } finally {
-      setFormatting(false);
+        if (formatted !== value) {
+          lastEditorValueRef.current = formatted;
+          onChange(formatted);
+        }
+      });
     }
-  };
+  }, [formatHtmlOnLoad, formatOnLoad, language, onChange, value]);
 
-  const extensions = (() => {
-    switch (language) {
-      case "typescript":
-        return [javascript({ typescript: true, jsx: true })];
-      case "javascript":
-        return [javascript({ jsx: true })];
-      case "python":
-        return [python()];
-      case "java":
-        return [java()];
-      case "cpp":
-        return [cpp()];
-      case "go":
-        return [go()];
-      case "rust":
-        return [rust()];
-      case "php":
-        return [php()];
-      case "sql":
-        return [sql()];
-      case "json":
-        return [json()];
-      case "yaml":
-        return [yaml()];
-      case "xml":
-        return [xml()];
-      case "html":
-        return [html()];
-      case "css":
-        return [css()];
-      case "scss":
-        return [sass()];
-      case "markdown":
-        return [markdown()];
-      default:
-        return [];
-    }
-  })();
+  const handleChange = (next: string): void => {
+    lastEditorValueRef.current = next;
+    setDisplayValue(next);
+    onChange(next);
+  };
+  const handleScroll = (): void => {
+    if (!textareaRef.current || !highlightRef.current) return;
+    highlightRef.current.scrollTop = textareaRef.current.scrollTop;
+    highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
+  };
+  const handleFormat = async (): Promise<void> => {
+    const formatted = await formatCodeSource(displayValue, language);
+    if (formatted !== displayValue) handleChange(formatted);
+  };
+  const highlight: ReactNode = tokens.map((token, index) => token.kind
+    ? <span className={styles[`token${token.kind[0]?.toUpperCase()}${token.kind.slice(1)}`]} key={index}>{token.text}</span>
+    : <span key={index}>{token.text}</span>);
 
   return (
     <AppBox className={[styles.root, className].filter(Boolean).join(" ")}>
-      {label && (
-        <AppBox component="label" className={styles.label}>
-          {label}
-          {required && <span className={styles.requiredAsterisk}> *</span>}
-        </AppBox>
-      )}
-      <AppBox
-        className={`${styles.editorFrame} ${error ? styles.editorError : ""} ${disabled ? styles.editorDisabled : ""}`}
-        style={editorFrameStyle}
-      >
+      {label && <AppBox component="label" className={styles.label}>{label}{required && <span className={styles.requiredAsterisk}> *</span>}</AppBox>}
+      <AppBox className={`${styles.editorFrame} ${error ? styles.editorError : ""} ${disabled ? styles.editorDisabled : ""}`} style={editorFrameStyle}>
         <AppBox className={styles.toolbar}>
-          <span className={styles.toolbarEyebrow}>
-            {CODE_LANGUAGES.find((option) => option.value === language)?.label ?? "Code"}
-          </span>
+          <span className={styles.toolbarEyebrow}>{CODE_LANGUAGES.find((item) => item.value === language)?.label ?? "Code"}</span>
           <AppBox className={styles.toolbarActions}>
-            <AppButton
-              type="button"
-              variant="outlined"
-              size="small"
-              startIcon={<AutoFixHighOutlinedIcon sx={{ fontSize: 16 }} />}
-              disabled={disabled || formatting || !canPrettify || !displayValue.trim()}
-              onClick={() => void handleFormat()}
-              className={styles.formatButton}
-            >
-              {formatting ? "Formatting…" : "Prettier"}
-            </AppButton>
-            {showLanguageSelector && (
-              <AppTextField
-                select
-                size="small"
-                fullWidth={false}
-                value={language}
-                disabled={disabled}
-                inputProps={{ "aria-label": "Language" }}
-                onChange={(event) =>
-                  setLanguage(event.target.value as CodeLanguage)
-                }
-                className={styles.languageSelect}
-              >
-                {CODE_LANGUAGES.map((option) => (
-                  <AppMenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </AppMenuItem>
-                ))}
-              </AppTextField>
-            )}
+            {canFormat && <button type="button" className={styles.formatButton} disabled={disabled || !displayValue.trim()} onClick={() => void handleFormat()}>Format</button>}
+            {showLanguageSelector && <AppTextField
+              select size="small" fullWidth={false} value={language} disabled={disabled}
+              inputProps={{ "aria-label": "Language" }}
+              onChange={(event) => setLanguage(event.target.value as CodeLanguage)}
+              className={styles.languageSelect}
+            >{CODE_LANGUAGES.map((item) => <AppMenuItem key={item.value} value={item.value}>{item.label}</AppMenuItem>)}</AppTextField>}
           </AppBox>
         </AppBox>
-        <CodeMirror
-          value={displayValue}
-          onChange={handleEditorChange}
-          extensions={[
-            ...extensions,
-            ...(placeholderText ? [codePlaceholder(placeholderText)] : []),
-          ]}
-          editable={!disabled}
-          className={styles.editor}
-          aria-label={label ?? "Code editor"}
-          basicSetup={{
-            lineNumbers: true,
-            foldGutter: true,
-            highlightActiveLine: true,
-            bracketMatching: true,
-            closeBrackets: true,
-          }}
-        />
+        <div className={styles.editorSurface}>
+          <div className={styles.lineNumbers} aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => <span key={index}>{index + 1}</span>)}</div>
+          <div className={styles.codeViewport}>
+            <pre className={styles.codeHighlight} ref={highlightRef} aria-hidden="true">{highlight}{displayValue.endsWith("\n") ? " " : "\n"}</pre>
+            <textarea
+              ref={textareaRef}
+              className={styles.codeInput}
+              value={displayValue}
+              onChange={(event) => handleChange(event.target.value)}
+              onScroll={handleScroll}
+              disabled={disabled}
+              placeholder={placeholder}
+              spellCheck={false}
+              aria-label={label ?? "Code editor"}
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+            />
+          </div>
+        </div>
       </AppBox>
-      {helperText && (
-        <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
-      )}
+      {helperText && <AppFormHelperText error={error}>{helperText}</AppFormHelperText>}
     </AppBox>
   );
 };

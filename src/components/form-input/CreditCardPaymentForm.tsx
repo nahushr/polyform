@@ -1,10 +1,9 @@
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { useId } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
-import { getAllCountries } from "../../utils/stateCityMapper";
+import AddressFormController, { type AddressFormData } from "../form/AddressFormController";
 import styles from "./CreditCardPaymentForm.module.scss";
-
-const BILLING_COUNTRIES = getAllCountries();
 
 type CardBrand =
   | "visa"
@@ -30,12 +29,17 @@ const CARD_BRAND_LABELS: Record<CardBrand, string> = {
 };
 
 export interface CreditCardBillingAddress {
+  addressType?: string;
   streetAddress: string;
   streetAddress2?: string;
+  streetAddress3?: string;
   city: string;
   state: string;
   postalCode: string;
   country: string;
+  nameOnAddress?: string;
+  emailOnAddress?: string;
+  phoneOnAddress?: string;
 }
 
 export interface CreditCardPaymentFormValue {
@@ -135,6 +139,85 @@ const fieldInputStyle = {
   boxSizing: "border-box" as const,
 };
 
+interface BillingAddressFormValues {
+  address: AddressFormData;
+}
+
+const toAddressFormData = (address?: CreditCardBillingAddress): AddressFormData => ({
+  addressType: address?.addressType ?? "Billing",
+  streetAddress: address?.streetAddress ?? "",
+  streetAddress2: address?.streetAddress2 ?? "",
+  streetAddress3: address?.streetAddress3 ?? "",
+  city: address?.city ?? "",
+  state: address?.state ?? "",
+  postalCode: address?.postalCode ?? "",
+  country: address?.country ?? "",
+  nameOnAddress: address?.nameOnAddress ?? "",
+  emailOnAddress: address?.emailOnAddress ?? "",
+  phoneOnAddress: address?.phoneOnAddress ?? "",
+});
+
+const areAddressesEqual = (left: AddressFormData, right: AddressFormData): boolean => (
+  (Object.keys(left) as Array<keyof AddressFormData>).every((key) => left[key] === right[key])
+);
+
+function BillingAddressFields({
+  value,
+  disabled,
+  onChange,
+}: {
+  value?: CreditCardBillingAddress;
+  disabled: boolean;
+  onChange: (address: CreditCardBillingAddress) => void;
+}): JSX.Element {
+  const addressDefaults = useMemo(() => toAddressFormData(value), [value]);
+  const { control, reset, setValue } = useForm<BillingAddressFormValues>({
+    defaultValues: { address: addressDefaults },
+  });
+  const watchedAddress = useWatch({ control, name: "address" });
+  const currentAddress = watchedAddress ?? addressDefaults;
+  const previousPropAddress = useRef(value);
+  const lastEmittedAddress = useRef<AddressFormData | null>(null);
+  const skipNextChange = useRef(false);
+
+  useEffect(() => {
+    if (previousPropAddress.current === value) return;
+    previousPropAddress.current = value;
+
+    const nextAddress = toAddressFormData(value);
+    if (lastEmittedAddress.current && areAddressesEqual(nextAddress, lastEmittedAddress.current)) {
+      lastEmittedAddress.current = null;
+      return;
+    }
+    if (!areAddressesEqual(nextAddress, currentAddress)) {
+      skipNextChange.current = true;
+      reset({ address: nextAddress });
+    }
+  }, [currentAddress, reset, value]);
+
+  useEffect(() => {
+    if (skipNextChange.current) {
+      skipNextChange.current = false;
+      return;
+    }
+
+    const nextAddress = toAddressFormData(currentAddress);
+    if (areAddressesEqual(nextAddress, toAddressFormData(value))) return;
+
+    lastEmittedAddress.current = nextAddress;
+    onChange(nextAddress);
+  }, [currentAddress, onChange, value]);
+
+  return (
+    <AddressFormController
+      name="address"
+      control={control}
+      setValue={setValue}
+      disabled={disabled}
+    />
+  );
+}
+
 /**
  * Interactive credit card payment form with a live card preview
  * (cardholder, formatted number, expiration, detected brand) and billing fields.
@@ -149,20 +232,8 @@ const CreditCardPaymentForm = ({
 }: Readonly<CreditCardPaymentFormProps>): JSX.Element => {
   const brand = detectBrand(value.cardNumber);
   const brandLabel = CARD_BRAND_LABELS[brand];
-  const countryListId = useId();
-  const billingAddress: CreditCardBillingAddress = {
-    streetAddress: value.billingAddress?.streetAddress ?? "",
-    streetAddress2: value.billingAddress?.streetAddress2 ?? "",
-    city: value.billingAddress?.city ?? "",
-    state: value.billingAddress?.state ?? "",
-    postalCode: value.billingAddress?.postalCode ?? "",
-    country: value.billingAddress?.country ?? "",
-  };
   const update = (patch: Partial<CreditCardPaymentFormValue>): void => {
     onChange({ ...value, ...patch });
-  };
-  const updateBillingAddress = (patch: Partial<CreditCardBillingAddress>): void => {
-    update({ billingAddress: { ...billingAddress, ...patch } });
   };
 
   return (
@@ -342,109 +413,11 @@ const CreditCardPaymentForm = ({
             {showBillingAddress && (
               <>
                 <div className={styles.billingAddressTitle}>Billing address</div>
-                <div className={styles.billingAddressGrid}>
-                  <div className={`${styles.billingAddressField} ${styles.billingAddressFieldWide}`}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-street-address`}>
-                      Street address <span className={styles.requiredMark}>*</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-street-address`}
-                      type="text"
-                      autoComplete="address-line1"
-                      disabled={disabled}
-                      required
-                      value={billingAddress.streetAddress}
-                      onChange={(e) => updateBillingAddress({ streetAddress: e.target.value })}
-                      placeholder="123 Market Street"
-                      className={styles.billingAddressInput}
-                    />
-                  </div>
-                  <div className={`${styles.billingAddressField} ${styles.billingAddressFieldWide}`}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-street-address-2`}>
-                      Apartment, suite, etc. <span className={styles.optionalMark}>(optional)</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-street-address-2`}
-                      type="text"
-                      autoComplete="address-line2"
-                      disabled={disabled}
-                      value={billingAddress.streetAddress2}
-                      onChange={(e) => updateBillingAddress({ streetAddress2: e.target.value })}
-                      placeholder="Apt 4B, Suite 200"
-                      className={styles.billingAddressInput}
-                    />
-                  </div>
-                  <div className={styles.billingAddressField}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-city`}>
-                      City <span className={styles.requiredMark}>*</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-city`}
-                      type="text"
-                      autoComplete="address-level2"
-                      disabled={disabled}
-                      required
-                      value={billingAddress.city}
-                      onChange={(e) => updateBillingAddress({ city: e.target.value })}
-                      placeholder="San Francisco"
-                      className={styles.billingAddressInput}
-                    />
-                  </div>
-                  <div className={styles.billingAddressField}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-state`}>
-                      State / Province <span className={styles.requiredMark}>*</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-state`}
-                      type="text"
-                      autoComplete="address-level1"
-                      disabled={disabled}
-                      required
-                      value={billingAddress.state}
-                      onChange={(e) => updateBillingAddress({ state: e.target.value })}
-                      placeholder="California"
-                      className={styles.billingAddressInput}
-                    />
-                  </div>
-                  <div className={styles.billingAddressField}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-postal-code`}>
-                      Postal / ZIP code <span className={styles.requiredMark}>*</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-postal-code`}
-                      type="text"
-                      autoComplete="postal-code"
-                      disabled={disabled}
-                      required
-                      value={billingAddress.postalCode}
-                      onChange={(e) => updateBillingAddress({ postalCode: e.target.value })}
-                      placeholder="94105"
-                      className={styles.billingAddressInput}
-                    />
-                  </div>
-                  <div className={styles.billingAddressField}>
-                    <label className={styles.billingAddressLabel} htmlFor={`${countryListId}-country`}>
-                      Country <span className={styles.requiredMark}>*</span>
-                    </label>
-                    <input
-                      id={`${countryListId}-country`}
-                      type="text"
-                      autoComplete="country-name"
-                      list={countryListId}
-                      disabled={disabled}
-                      required
-                      value={billingAddress.country}
-                      onChange={(e) => updateBillingAddress({ country: e.target.value })}
-                      placeholder="Search for a country"
-                      className={styles.billingAddressInput}
-                    />
-                    <datalist id={countryListId}>
-                      {BILLING_COUNTRIES.map((country) => (
-                        <option key={country} value={country} />
-                      ))}
-                    </datalist>
-                  </div>
-                </div>
+                <BillingAddressFields
+                  value={value.billingAddress}
+                  disabled={disabled}
+                  onChange={(billingAddress) => update({ billingAddress })}
+                />
               </>
             )}
           </>

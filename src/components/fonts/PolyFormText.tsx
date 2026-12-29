@@ -1,6 +1,6 @@
 import { forwardRef, type CSSProperties, type ElementType, type ReactNode } from "react";
-import DOMPurify from "dompurify";
 import Typography, { type TypographyProps } from "@mui/material/Typography";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 import fontFamilyData from "../../data/font-families.json";
 import fieldLabelStyles from "./FieldLabel.module.scss";
@@ -98,7 +98,7 @@ const PolyFormText = forwardRef<HTMLElement, PolyFormTextProps>(
 
     const preset = TYPOGRAPHY_PRESETS[variant];
     const isHtml = enableHtml && typeof content === "string";
-    const htmlContent = isHtml ? DOMPurify.sanitize(content) : undefined;
+    const htmlContent = isHtml ? sanitizeHtml(content) : undefined;
     const resolvedHtml =
       isHtml && variant === "fieldLabel" && required
         ? `${htmlContent}<span class="${styles.requiredAsterisk}">*</span>`

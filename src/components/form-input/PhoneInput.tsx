@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import countryCallingCodes from "../../data/country-calling-codes.json";
 
 import {
   ArrowDropDown as ArrowDropDownIcon,
@@ -23,12 +24,6 @@ import {
   AppTypography,
   type TextFieldProps,
 } from "../material-ui-component-wrappers";
-import {
-  getCountries,
-  getCountryCallingCode,
-  type CountryCode,
-} from "libphonenumber-js";
-import { IMaskInput } from "react-imask";
 
 import styles from "../../styles/FormInput.module.scss";
 
@@ -38,6 +33,8 @@ export interface CountryOption {
   dialCode: string;
   flag: string;
 }
+
+export type CountryCode = keyof typeof countryCallingCodes;
 
 const PRIORITY_COUNTRIES: CountryCode[] = [
   "US",
@@ -59,24 +56,15 @@ const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 // Pre-compute country list with flags and dial codes
 export const ALL_COUNTRIES: CountryOption[] = (() => {
-  const raw = getCountries()
-    .map((code): CountryOption | null => {
-      try {
-        const name = regionNames.of(code) || code;
-        const dialCode = getCountryCallingCode(code);
-        const flag = code
-          .toUpperCase()
-          .split("")
-          .map((char) =>
-            String.fromCodePoint(127397 + (char.codePointAt(0) ?? 0)),
-          )
-          .join("");
-        return { code, name, dialCode, flag };
-      } catch {
-        return null;
-      }
-    })
-    .filter((c): c is CountryOption => c !== null);
+  const raw = Object.entries(countryCallingCodes).map(([code, dialCode]): CountryOption => ({
+    code: code as CountryCode,
+    name: regionNames.of(code) || code,
+    dialCode,
+    flag: code
+      .split("")
+      .map((char) => String.fromCodePoint(127397 + (char.codePointAt(0) ?? 0)))
+      .join(""),
+  }));
 
   const priorityItems = PRIORITY_COUNTRIES.map((code) =>
     raw.find((c) => c.code === code),
@@ -112,71 +100,46 @@ export const parsePhoneInput = (
   const digitsOnly = str.replace(/\D/g, "");
 
   if (str.startsWith("+")) {
-    // Check priority countries first for matching dial code
-    for (const c of ALL_COUNTRIES) {
-      if (digitsOnly.startsWith(c.dialCode)) {
-        const remaining = digitsOnly.slice(c.dialCode.length);
-        return { country: c, digits: remaining.slice(0, 10) };
-      }
+    const matchingCodes = ALL_COUNTRIES
+      .filter((country) => digitsOnly.startsWith(country.dialCode))
+      .sort((a, b) => b.dialCode.length - a.dialCode.length);
+    const longestDialCode = matchingCodes[0]?.dialCode;
+    const matches = matchingCodes.filter((country) => country.dialCode === longestDialCode);
+    const country = matches.find((item) => item.code === defaultCountryCode) ?? matches[0];
+    if (country) {
+      return {
+        country,
+        digits: digitsOnly.slice(country.dialCode.length).slice(0, 15),
+      };
     }
   }
 
   // If 10 digits without +
-  if (digitsOnly.length <= 10) {
+  if (digitsOnly.length <= 15) {
     return { country: defaultCountry, digits: digitsOnly };
   }
 
-  return { country: defaultCountry, digits: digitsOnly.slice(-10) };
+  return { country: defaultCountry, digits: digitsOnly.slice(0, 15) };
 };
 
-type MaskedInputProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "value"
-> & {
-  value?: string | number;
-  inputRef?: React.Ref<HTMLInputElement>;
+/** Format common national numbering plans without pulling a phone library. */
+export const formatNationalPhoneDigits = (countryCode: CountryCode, digits: string): string => {
+  if (countryCode === "US" || countryCode === "CA") {
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  if (countryCode === "FR" && digits.length > 1) {
+    return `(${digits[0]}) ${digits.slice(1, 3)}-${digits.slice(3, 5)}-${digits.slice(5, 7)}-${digits.slice(7)}`.replace(/-+$/g, "");
+  }
+
+  if (countryCode === "IN" && digits.length > 5) {
+    return `${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+
+  return digits.replace(/(\d{3})(?=\d)/g, "$1 ");
 };
-
-// Stable masked input component using react-imask
-const Masked10DigitInput = forwardRef<HTMLInputElement, MaskedInputProps>(
-  (props, ref) => {
-    const {
-      onChange,
-      onBlur,
-      onFocus,
-      inputRef: providedInputRef,
-      ...other
-    } = props;
-    const inputRef = providedInputRef ?? ref;
-
-    return (
-      <IMaskInput
-        {...other}
-        value={other.value == null ? "" : String(other.value)}
-        mask="(000) 000-0000"
-        definitions={{
-          "0": /\d/,
-        }}
-        unmask={false}
-        inputRef={inputRef}
-        onAccept={(val: string) => {
-          const currentVal = other.value ?? "";
-          if (onChange && val !== currentVal) {
-            const event = {
-              target: { value: val, name: other.name ?? "" },
-              currentTarget: { value: val },
-            } as React.ChangeEvent<HTMLInputElement>;
-            onChange(event);
-          }
-        }}
-        onBlur={onBlur}
-        onFocus={onFocus}
-      />
-    );
-  },
-);
-
-Masked10DigitInput.displayName = "Masked10DigitInput";
 
 export interface PhoneInputProps extends Omit<
   TextFieldProps,
@@ -312,7 +275,7 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
       (e: React.ChangeEvent<HTMLInputElement>) => {
         const maskedText = e.target.value ?? "";
         // Extract raw digits (up to 10)
-        const digits = maskedText.replace(/\D/g, "").slice(0, 10);
+        const digits = maskedText.replace(/\D/g, "").slice(0, 15);
         setDisplayDigits(digits);
         emitChange(selectedCountry, digits);
       },
@@ -340,7 +303,7 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
           name={name}
           placeholder={placeholder}
           className={`${styles["filled-input"]} ${className ?? ""}`.trim()}
-          value={displayDigits}
+          value={formatNationalPhoneDigits(selectedCountry.code, displayDigits)}
           onChange={handleMaskedInputChange}
           InputLabelProps={{
             shrink: true,
@@ -348,7 +311,6 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
           }}
           InputProps={{
             disableUnderline: variant === "filled",
-            inputComponent: Masked10DigitInput,
             startAdornment: (
               <AppInputAdornment
                 position="start"
@@ -384,6 +346,7 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
             ...InputProps,
           }}
           inputProps={{
+            maxLength: 22,
             ...inputProps,
           }}
           {...props}

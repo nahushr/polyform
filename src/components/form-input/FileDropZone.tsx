@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-import { toast } from "react-toastify";
+import { toast } from "../toast";
 
 import {
   CloudUpload as CloudUploadIcon,

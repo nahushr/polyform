@@ -1,0 +1,233 @@
+.sidebar {
+  --feature-accent: #087d70;
+  --feature-text: #324b3f;
+  --feature-muted: #71817b;
+  --feature-border: #dce9df;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--feature-text);
+  background: #fff;
+  font: 13.5px/1.4 Inter, ui-sans-serif, system-ui, sans-serif;
+  scrollbar-width: thin;
+}
+
+.sidebar,
+.sidebar * {
+  box-sizing: border-box;
+}
+
+.introduction {
+  flex: 0 0 auto;
+  padding: 18px 10px 0;
+}
+
+.heading {
+  flex: 0 0 auto;
+  padding: 15px 18px 12px;
+  color: var(--feature-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sections {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 8px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.section + .section {
+  padding-top: 6px;
+  border-top: 1px solid var(--feature-border);
+}
+
+.sectionLabel {
+  margin: 0;
+  padding: 7px 10px 3px;
+  color: var(--feature-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.entry {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--feature-text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.entry:hover:not(:disabled) {
+  background: #f4f8f5;
+}
+
+.entry:focus-visible,
+.quickLink:focus-visible {
+  outline: 3px solid rgb(8 125 112 / 28%);
+  outline-offset: 2px;
+}
+
+.entry:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.entryActive,
+.entryActive:hover {
+  padding-left: 7px;
+  border-color: #b9dac7;
+  border-left: 4px solid var(--feature-accent);
+  color: #087d70;
+  background: linear-gradient(100deg, #e1f3e9 0%, #f0f8f3 100%);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(8 125 112 / 10%);
+}
+
+.reviewed,
+.reviewedSpacer,
+.statusIcon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.reviewed {
+  border-radius: 50%;
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.statusIcon > svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+}
+
+.icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: #668875;
+}
+
+.icon > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.entryActive .icon {
+  color: var(--feature-accent);
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  display: inline-flex;
+  min-width: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border: 1px solid #d8e5dc;
+  border-radius: 10px;
+  color: #5a7163;
+  background: #f7faf8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.entryActive .count {
+  border-color: #93cbb1;
+  color: #087d70;
+  background: #fff;
+}
+
+.quickLinks {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--feature-border);
+}
+
+.quickLinksTitle {
+  margin: 0 0 8px;
+  color: var(--feature-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.quickLinks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quickLink {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  color: #5d7466;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  transition: color 150ms ease, background 150ms ease, padding 150ms ease;
+}
+
+.quickLink:hover {
+  padding-left: 12px;
+  color: #0f4a3c;
+  background: #f4f8f5;
+}

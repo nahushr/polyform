@@ -1,19 +1,10 @@
 import { forwardRef } from "react";
-
-import { type TextFieldProps } from "../material-ui-component-wrappers";
-import {
-  AppAdapterDateFns,
-  AppLocalizationProvider,
-  AppTimePicker,
-} from "../material-ui-component-wrappers/date-time";
-
+import { AppTextField, type TextFieldProps } from "../material-ui-component-wrappers";
 import styles from "../../styles/FormInput.module.scss";
 import layoutStyles from "./TimePickerInput.module.scss";
+import { toLocalDateTimeInputValue } from "../../utils/dateFormat";
 
-export interface TimePickerInputProps extends Omit<
-  TextFieldProps,
-  "value" | "onChange" | "variant" | "margin"
-> {
+export interface TimePickerInputProps extends Omit<TextFieldProps, "value" | "onChange" | "variant" | "margin"> {
   value: Date | null | undefined;
   onChange: (value: Date | null) => void;
   label?: string;
@@ -26,70 +17,64 @@ export interface TimePickerInputProps extends Omit<
   margin?: "none" | "dense" | "normal";
 }
 
-const TimePickerInput = forwardRef<HTMLDivElement, TimePickerInputProps>(
-  (
-    {
-      value,
-      onChange,
-      label = "Time",
-      minTime,
-      maxTime,
-      format,
-      ampm = true,
-      minutesStep = 1,
-      variant = "outlined",
-      margin = "none",
-      disabled = false,
-      error = false,
-      helperText,
-      required = false,
-      placeholder,
-      ...props
-    },
-    ref,
-  ) => (
-    <AppLocalizationProvider dateAdapter={AppAdapterDateFns}>
-      <AppTimePicker
-        ref={ref}
-        label={label}
-        value={value ?? null}
-        onChange={(nextValue) => onChange(nextValue)}
-        minTime={minTime}
-        maxTime={maxTime}
-        format={format}
-        ampm={ampm}
-        minutesStep={minutesStep}
-        disabled={disabled}
-        slotProps={{
-          textField: {
-            variant,
-            margin,
-            size: "small",
-            fullWidth: true,
-            required,
-            error,
-            helperText,
-            placeholder,
-            className: `${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]} ${layoutStyles.root}`.trim(),
-            InputLabelProps: { shrink: true },
-            InputProps: {
-              ...(variant === "filled" ? { disableUnderline: true } : {}),
-              ...props.InputProps,
-            },
-            ...props,
-          },
-          popper: {
-            className: styles["date-picker-popper"],
-          },
-          desktopPaper: {
-            className: styles["date-picker-paper"],
-          },
-        }}
-      />
-    </AppLocalizationProvider>
-  ),
-);
+const timeValue = (date: Date | null | undefined): string => {
+  const local = toLocalDateTimeInputValue(date);
+  return local ? local.slice(11, 16) : "";
+};
+
+const TimePickerInput = forwardRef<HTMLDivElement, TimePickerInputProps>(({
+  value,
+  onChange,
+  label = "Time",
+  minTime,
+  maxTime,
+  minutesStep = 1,
+  variant = "outlined",
+  margin = "none",
+  disabled = false,
+  error = false,
+  helperText,
+  required = false,
+  placeholder,
+  ...props
+}, ref) => (
+  <AppTextField
+    ref={ref}
+    type="time"
+    label={label}
+    value={timeValue(value)}
+    onChange={(event) => {
+      const [hours, minutes] = event.target.value.split(":").map(Number);
+      if (!event.target.value) {
+        onChange(null);
+        return;
+      }
+      const next = value ? new Date(value) : new Date();
+      next.setHours(hours ?? 0, minutes ?? 0, 0, 0);
+      onChange(next);
+    }}
+    disabled={disabled}
+    error={error}
+    helperText={helperText}
+    required={required}
+    placeholder={placeholder}
+    variant={variant}
+    margin={margin}
+    size="small"
+    fullWidth
+    className={`${variant === "outlined" ? styles["outlined-input"] : styles["filled-input"]} ${styles["date-picker-input"]} ${layoutStyles.root}`.trim()}
+    InputLabelProps={{ shrink: true, ...props.InputLabelProps }}
+    InputProps={{ ...(variant === "filled" ? { disableUnderline: true } : {}), ...props.InputProps }}
+    inputProps={{
+      ...props.inputProps,
+      min: minTime ? timeValue(minTime) : props.inputProps?.min,
+      max: maxTime ? timeValue(maxTime) : props.inputProps?.max,
+      step: Math.max(1, minutesStep) * 60,
+      "aria-label": label,
+    }}
+    {...props}
+  />
+));
 
 TimePickerInput.displayName = "TimePickerInput";
-
 export default TimePickerInput;

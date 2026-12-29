@@ -1,6 +1,6 @@
 {
   "name": "@simplishelf/polyform",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Config driven React forms built from reusable field components.",
   "type": "module",
   "license": "MIT",
@@ -44,13 +44,13 @@
       "import": "./dist/icons.js"
     },
     "./data/font-families.json": "./src/data/font-families.json",
-    "./storefront": {
-      "types": "./dist/types/storefront/index.d.ts",
-      "import": "./dist/storefront.js"
-    },
     "./tables": {
       "types": "./dist/types/tables.d.ts",
       "import": "./dist/tables.js"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation.d.ts",
+      "import": "./dist/navigation.js"
     },
     "./style.css": "./dist/style.css"
   },
@@ -71,73 +71,15 @@
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
-    "@mui/x-date-pickers": "^7.0.0",
-    "@simplishelf/opscards": "^0.2.6",
-    "@simplishelf/threadcraft": "^0.2.9",
     "react": ">=18.2.0",
     "react-dom": ">=18.2.0",
-    "react-hook-form": "^7.49.0",
-    "react-native": ">=0.74"
-  },
-  "peerDependenciesMeta": {
-    "@simplishelf/threadcraft": {
-      "optional": true
-    },
-    "react-native": {
-      "optional": true
-    }
-  },
-  "dependencies": {
-    "@codemirror/lang-cpp": "^6.0.3",
-    "@codemirror/lang-css": "^6.3.1",
-    "@codemirror/lang-go": "^6.0.1",
-    "@codemirror/lang-html": "^6.4.12",
-    "@codemirror/lang-java": "^6.0.3",
-    "@codemirror/lang-javascript": "^6.2.5",
-    "@codemirror/lang-json": "^6.0.2",
-    "@codemirror/lang-markdown": "^6.5.3",
-    "@codemirror/lang-php": "^6.0.2",
-    "@codemirror/lang-python": "^6.2.1",
-    "@codemirror/lang-rust": "^6.0.2",
-    "@codemirror/lang-sass": "^6.0.2",
-    "@codemirror/lang-sql": "^6.10.0",
-    "@codemirror/lang-xml": "^6.1.0",
-    "@codemirror/lang-yaml": "^6.1.4",
-    "@codemirror/view": "^6.43.13",
-    "@tiptap/extension-color": "^3.14.0",
-    "@tiptap/extension-font-family": "^3.14.0",
-    "@tiptap/extension-highlight": "^3.14.0",
-    "@tiptap/extension-image": "^3.14.0",
-    "@tiptap/extension-link": "^3.14.0",
-    "@tiptap/extension-placeholder": "^3.14.0",
-    "@tiptap/extension-subscript": "^3.14.0",
-    "@tiptap/extension-superscript": "^3.14.0",
-    "@tiptap/extension-table": "^3.14.0",
-    "@tiptap/extension-table-cell": "^3.14.0",
-    "@tiptap/extension-table-header": "^3.14.0",
-    "@tiptap/extension-table-row": "^3.14.0",
-    "@tiptap/extension-text-align": "^3.14.0",
-    "@tiptap/extension-text-style": "^3.14.0",
-    "@tiptap/extension-underline": "^3.14.0",
-    "@tiptap/markdown": "^3.31.4",
-    "@tiptap/react": "^3.14.0",
-    "@tiptap/starter-kit": "^3.14.0",
-    "@uiw/react-codemirror": "^4.25.12",
-    "date-fns": "^2.30.0",
-    "dompurify": "^3.4.14",
-    "libphonenumber-js": "^1.13.11",
-    "mui-tiptap": "^1.28.1",
-    "prettier": "^3.9.10",
-    "react-imask": "^7.6.1",
-    "react-toastify": "^10.0.4"
+    "react-hook-form": "^7.49.0"
   },
   "devDependencies": {
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
-    "@mui/x-date-pickers": "^7.0.0",
-    "@simplishelf/opscards": "^0.2.6",
     "@types/node": "^22.0.0",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",

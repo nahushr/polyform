@@ -28,19 +28,69 @@
   color: var(--app-text-muted, #64748b);
 }
 
-.calendar {
-  width: 100%;
-
-  :global(.MuiDateCalendar-root) {
-    width: 100%;
-  }
-
-  :global(.MuiDayCalendar-weekContainer) {
-    margin: 0;
-  }
+.monthNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0.625rem;
+  color: var(--app-text, #173e2c);
 }
 
 .rangeDay {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  color: var(--app-text, #173e2c);
+
+  &:hover:not(:disabled) {
+    background-color: #eaf5f2;
+    color: #087d70;
+  }
+
+  &:disabled {
+    color: #b8c1bb;
+  }
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(2.25rem, 1fr));
+  justify-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+}
+
+.weekday {
+  padding: 0.35rem 0;
+  color: var(--app-text-muted, #64748b);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.otherMonth {
+  color: #a6b2aa;
+}
+
+.rangeDaySelected {
+  border-radius: 8px !important;
+  background: #087d70 !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.rangeDayInRange {
+  border-radius: 6px;
+  background: #eaf5f2;
+  color: #087d70;
+  font-weight: 600;
+}
+
+/* legacy names retained for package consumers with local overrides */
+.calendar {
+  width: 100%;
+}
+
+.legacyRangeDay {
   border-radius: 6px;
 
   &:hover {

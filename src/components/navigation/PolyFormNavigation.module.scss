@@ -1,0 +1,460 @@
+.navigationLayout {
+  --nav-accent: #087d70;
+  --nav-accent-soft: #e8f5ed;
+  --nav-text: #243b39;
+  --nav-muted: #71817b;
+  --nav-border: #dce7dd;
+  --nav-surface: #fff;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--nav-border);
+  border-radius: 16px;
+  color: var(--nav-text);
+  background: var(--nav-surface);
+  box-shadow: 0 8px 24px rgb(20 45 39 / 6%);
+  font: 14px/1.4 Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.navigationLayout,
+.navigationLayout * {
+  box-sizing: border-box;
+}
+
+.navigationBody {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.navigationBody > .sidebar {
+  flex: 0 0 280px;
+  align-self: flex-start;
+  max-width: 280px;
+  min-height: 0;
+  max-height: min(70vh, 640px);
+  border: 0;
+  border-right: 1px solid var(--nav-border);
+  border-radius: 0 0 0 16px;
+  box-shadow: none;
+}
+
+.navigationBody > .sidebarCollapsed {
+  flex-basis: 72px;
+  max-width: 72px;
+}
+
+.navigationContent {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+}
+
+.navigationLayout > .topNavigation {
+  border-radius: 16px 16px 0 0;
+}
+
+.sidebar {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 520px;
+  max-width: 320px;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--nav-text);
+  background: var(--nav-surface);
+}
+
+.sidebarCollapsed {
+  max-width: 72px;
+}
+
+.sidebarNav {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  padding: 14px 10px;
+  scrollbar-width: thin;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionLabel {
+  display: block;
+  margin: 3px 10px 5px;
+  color: var(--nav-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sectionDivider {
+  height: 1px;
+  margin: 10px 8px 0;
+  background: var(--nav-border);
+}
+
+.entry {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--nav-text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.entry:hover:not(:disabled) {
+  background: #f5f9f6;
+}
+
+.entry:focus-visible,
+.topAction:focus-visible,
+.topMenuItem:focus-visible,
+.topBrand:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--nav-accent) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.entryIcon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  color: var(--nav-muted);
+}
+
+.entryIcon svg {
+  display: block;
+}
+
+.entryLabel {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryBadge,
+.entryCount {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 21px;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  color: var(--nav-muted);
+  background: #f7faf8;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.entryBadge {
+  border-color: transparent;
+  color: var(--nav-accent);
+  background: var(--nav-accent-soft);
+}
+
+.entryActive,
+.entryActive:hover {
+  padding-left: 8px;
+  border-color: color-mix(in srgb, var(--nav-accent) 40%, var(--nav-border));
+  border-left: 3px solid var(--nav-accent);
+  color: var(--nav-accent);
+  background: var(--nav-accent-soft);
+  font-weight: 700;
+}
+
+.entryActive .entryIcon {
+  color: var(--nav-accent);
+}
+
+.entryDisabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sidebarFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--nav-border);
+}
+
+.sidebarCollapsed .sectionLabel,
+.sidebarCollapsed .sectionDivider,
+.sidebarCollapsed .entryLabel,
+.sidebarCollapsed .entryBadge,
+.sidebarCollapsed .entryCount {
+  display: none;
+}
+
+.sidebarCollapsed .entry {
+  justify-content: center;
+  padding-inline: 8px;
+}
+
+.topNavigation {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--nav-border);
+  color: var(--nav-text);
+  background: var(--nav-surface);
+  box-shadow: 0 2px 6px rgb(20 45 39 / 5%);
+}
+
+.topBrand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+}
+
+button.topBrand {
+  cursor: pointer;
+}
+
+.topBrandMark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--nav-accent);
+  background: var(--nav-accent-soft);
+  font-weight: 700;
+}
+
+.topBrandLogo {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.topBrandName {
+  overflow: hidden;
+  padding: 5px 11px;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  color: var(--nav-text);
+  background: color-mix(in srgb, var(--nav-accent-soft) 55%, var(--nav-surface));
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.topAction {
+  position: relative;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--nav-accent);
+  background: color-mix(in srgb, var(--nav-accent-soft) 55%, var(--nav-surface));
+  cursor: pointer;
+}
+
+.topAction:hover:not(:disabled),
+.topAction[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--nav-accent) 25%, var(--nav-border));
+  background: var(--nav-accent-soft);
+}
+
+.topAction:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.topBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  padding: 1px 4px;
+  border: 1px solid var(--nav-surface);
+  border-radius: 999px;
+  color: #fff;
+  background: var(--nav-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.topAccount {
+  position: relative;
+  display: flex;
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--nav-border);
+}
+
+.topAccount > .topAction {
+  border-radius: 50%;
+}
+
+.topMenu {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: min(280px, 80vw);
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--nav-border);
+  border-radius: 12px;
+  background: var(--nav-surface);
+  box-shadow: 0 12px 30px rgb(20 45 39 / 14%);
+}
+
+.topMenuIdentity {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  padding: 10px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.topMenuIdentity span,
+.topMenuCopy small {
+  color: var(--nav-muted);
+  font-size: 12px;
+}
+
+.topMenuItem {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--nav-text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.topMenuItem:hover:not(:disabled) {
+  background: var(--nav-accent-soft);
+}
+
+.topMenuItem:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.topMenuIcon {
+  display: flex;
+  color: var(--nav-accent);
+}
+
+.topMenuCopy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.topMenuCopy strong {
+  font-weight: 600;
+}
+
+.topMenuCheck {
+  color: var(--nav-accent);
+  font-weight: 700;
+}
+
+.topMenuDanger,
+.topMenuDanger .topMenuIcon {
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .navigationBody > .sidebar {
+    flex-basis: 160px;
+    max-width: 160px;
+  }
+
+  .navigationBody > .sidebarCollapsed {
+    flex-basis: 52px;
+    max-width: 52px;
+  }
+
+  .navigationContent {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 540px) {
+  .topNavigation {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .topActions {
+    gap: 3px;
+  }
+
+  .topAccount {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+
+  .topBrandName {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}

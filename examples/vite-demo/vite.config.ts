@@ -58,10 +58,6 @@ export default defineConfig({
       "@emotion/styled",
       "@mui/material",
       "@mui/icons-material",
-      "@mui/x-date-pickers",
-      "@tiptap/core",
-      "@tiptap/react",
-      "mui-tiptap",
     ],
   },
 });

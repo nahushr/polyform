@@ -5,7 +5,6 @@ import type {
   UseFormSetValue,
   UseFormTrigger,
 } from "react-hook-form";
-import { format } from "date-fns";
 import { get } from "react-hook-form";
 
 import { FieldType } from "../../constants/appConstants";
@@ -18,6 +17,7 @@ import type {
 } from "./PolyForm";
 import { isCustomFormItemConfig } from "./PolyForm";
 import type { PolyFormTestFillResult } from "./testFillRegistry";
+import { toLocalDateInputValue } from "../../utils/dateFormat";
 
 const SKIP = Symbol("skip-test-value");
 const names = ["Avery", "Jordan", "Morgan", "Riley"];
@@ -307,7 +307,7 @@ const getDateTestValue = (
 ): unknown => {
   if (type === FieldType.Date) {
     const value = fitDate(addDays(today, 1), field.minDate, field.maxDate);
-    return typeof currentValue === "string" ? format(value, "yyyy-MM-dd") : value;
+    return typeof currentValue === "string" ? toLocalDateInputValue(value) : value;
   }
   if (type === FieldType.DateRange) {
     const start = fitDate(addDays(today, 1), field.minDate, field.maxDate);

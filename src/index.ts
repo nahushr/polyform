@@ -8,6 +8,8 @@ export * from "./components/chip";
 export * from "./components/buttons";
 export * from "./components/pagination";
 export * from "./components/tables";
+export * from "./components/payments";
+export * from "./components/navigation";
 export { default } from "./components/form";
 export * from "./components/form";
 export * from "./components/fonts";

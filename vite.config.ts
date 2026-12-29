@@ -6,23 +6,11 @@ const packageRoot = fileURLToPath(new URL(".", import.meta.url));
 const externalPackages = [
   "react",
   "react-dom",
-  "react-native",
   "react-hook-form",
   "@mui/material",
   "@mui/icons-material",
-  "@mui/x-date-pickers",
   "@emotion/react",
   "@emotion/styled",
-  "@codemirror",
-  "@uiw/react-codemirror",
-  "@tiptap",
-  "mui-tiptap",
-  "date-fns",
-  "libphonenumber-js",
-  "react-imask",
-  "react-toastify",
-  "@simplishelf/opscards",
-  "@simplishelf/threadcraft",
 ];
 
 export default defineConfig({
@@ -41,8 +29,8 @@ export default defineConfig({
         inputs: `${packageRoot}src/inputs.ts`,
         mui: `${packageRoot}src/components/admin-ui/mui.ts`,
         icons: `${packageRoot}src/components/admin-ui/icons.ts`,
-        storefront: `${packageRoot}src/storefront/index.ts`,
         tables: `${packageRoot}src/tables.ts`,
+        navigation: `${packageRoot}src/navigation.ts`,
       },
       formats: ["es"],
       fileName: (_format, entryName) => entryName === "polyform" ? "polyform.js" : `${entryName}.js`,

@@ -1,10 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@simplishelf/polyform";
 import App from "./App";
 import "./styles.scss";
-import "react-toastify/dist/ReactToastify.css";
 
 const theme = createTheme({
   palette: {

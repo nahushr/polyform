@@ -38,7 +38,7 @@ export interface ToastRecord {
 
 export interface ToastContainerProps {
   /** Required accessible name for each toast close control. */
-  closeButtonAriaLabel: string;
+  closeButtonAriaLabel?: string;
   position?: ToastPosition;
   autoClose?: number | false;
   hideProgressBar?: boolean;

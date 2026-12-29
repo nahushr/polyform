@@ -1,0 +1,30 @@
+.sidebar { display: flex; width: 100%; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid #dce9df; border-radius: 14px; color: #243b39; background: #fff; box-shadow: 0 8px 22px rgb(15 23 42 / 5%); font: 14px/1.4 Inter, ui-sans-serif, system-ui, sans-serif; }
+.header { display: flex; min-height: 62px; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; background: linear-gradient(180deg, #fff, #fbfdfb); }
+.heading { display: grid; min-width: 0; gap: 4px; }
+.eyebrow { color: #82918a; font-size: 9px; font-weight: 800; letter-spacing: .12em; line-height: 1; }
+.title { margin: 0; color: #233a32; font-size: 14px; font-weight: 750; line-height: 1.25; }
+.headerEnd, .actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.actions { gap: 3px; }
+.count { padding: 4px 8px; border: 1px solid #e0ece4; border-radius: 999px; color: #61736a; background: #f6faf7; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.action { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; border-radius: 8px; color: #64748b; background: transparent; cursor: pointer; }
+.action:hover:not(:disabled) { border-color: #cfe7d8; color: #087d70; background: #eaf6f0; }
+.action:focus-visible { outline: 2px solid rgb(15 118 110 / 38%); outline-offset: 1px; }
+.action:disabled { cursor: not-allowed; opacity: .45; }
+.action > svg { display: block; width: 18px; height: 18px; }
+.tree { min-height: 0; flex: 1 1 auto; overflow: auto; padding: 8px; scrollbar-width: thin; }
+.treeNode { min-width: 0; }
+.treeItem { display: flex; width: 100%; min-width: 0; min-height: 34px; align-items: center; gap: 7px; padding: 5px 8px 5px 5px; border: 1px solid transparent; border-radius: 8px; color: #46574f; background: transparent; cursor: pointer; font: inherit; font-size: 12px; line-height: 1.35; text-align: left; }
+.treeItem:hover:not(:disabled) { border-color: #e1eee5; color: #176856; background: #f5faf6; }
+.treeItem:focus-visible { outline: 2px solid rgb(15 118 110 / 38%); outline-offset: 1px; }
+.treeItemSelected, .treeItemSelected:hover { border-color: #d4eadc; color: #0f5c52; background: #eaf6f0; font-weight: 700; }
+.treeItem:disabled { cursor: default; opacity: .55; }
+.treeIcon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; align-items: center; justify-content: center; color: #668875; }
+.treeIcon svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.5; }
+.fileGlyph { display: grid; width: 17px; height: 17px; place-items: center; border: 1px solid #d2ded7; border-radius: 4px; color: #527263; background: #f7faf8; font-size: 5px; font-weight: 800; letter-spacing: -.03em; }
+.treeName { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chevron { width: 7px; height: 7px; flex: 0 0 7px; margin-left: auto; border-top: 1.5px solid #85958d; border-right: 1.5px solid #85958d; transform: rotate(45deg); transition: transform 140ms ease; }
+.chevronOpen { transform: rotate(135deg); }
+.treeChildren { margin-left: 20px; border-left: 1px solid #e0ebe4; padding-left: 4px; }
+.customBody { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden; }
+.footer { flex: 0 0 auto; }
+.empty { margin: 0; padding: 14px; color: #74837c; font-size: 12px; line-height: 1.5; }

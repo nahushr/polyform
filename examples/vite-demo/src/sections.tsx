@@ -41,6 +41,9 @@ import {
   DateTimePickerInput,
   EmojiPickerInput,
   EmojiTextInput,
+  EmailTemplateSidebarNavigation,
+  ExpressCheckout,
+  FeatureSidebarNavigation,
   FileUploadCards,
   GroupedCheckboxList,
   GroupedChoiceListInput,
@@ -53,6 +56,7 @@ import {
   LogoButtonGrid,
   LogoUploadInput,
   MultiSelectInput,
+  HorizontalTabsNavigation,
   MultipleFileUploadInput,
   MultipleImageUploadInput,
   NavTabButtons,
@@ -64,6 +68,7 @@ import {
   PasswordInput,
   PhoneInput,
   PolyForm,
+  PolyFormNavigation,
   PolyFormButton,
   PolyFormTestFillButton,
   PolyFormText,
@@ -80,6 +85,7 @@ import {
   SliderInput,
   TextFieldInput,
   TimePickerInput,
+  WebsiteProjectSidebarNavigation,
   ToastContainer,
   toast,
   FieldType,
@@ -90,6 +96,7 @@ import {
   type FilterSqlColumn,
   type FilterSqlJoin,
   type FilterSqlSource,
+  type ExpressCheckoutSavedPaymentMethod,
   type KeyValueEntry,
   type LazyFetchResult,
   type LogoButtonItem,
@@ -99,12 +106,15 @@ import {
   type PolyFormSavedView,
   type UploadedFileCardItem,
   type FormCardConfig,
+  type HorizontalTabsNavigationItem,
+  type WebsiteProjectSidebarNavigationData,
 } from "@simplishelf/polyform";
 import type { ShowcaseSection } from "./components/PolyFormShowcaseShell";
 import { ButtonsShowcase } from "./components/ButtonsShowcase";
 import { RawJsonDataViewer } from "./components/RawJsonDataViewer";
 import savedViewsDemoStyles from "./components/SavedViewsDemo.module.scss";
 import formWorkflowStyles from "./components/FormWorkflowDemo.module.scss";
+import navigationDemoStyles from "./components/NavigationDemo.module.scss";
 
 const loadEmojiData = (): Promise<unknown> =>
   import("../../../src/data/emoji-data.json").then((mod) => mod.default);
@@ -744,6 +754,128 @@ function NavTabButtonsDemo() {
   );
 }
 
+const navigationTabs: readonly HorizontalTabsNavigationItem[] = [
+  { id: "overview", label: "Overview", icon: <AppsOutlinedIcon fontSize="small" /> },
+  { id: "members", label: "Members", icon: <BusinessOutlinedIcon fontSize="small" />, badge: 8 },
+  { id: "activity", label: "Activity", icon: <CalendarMonthOutlinedIcon fontSize="small" /> },
+  { id: "security", label: "Security", icon: <SecurityOutlinedIcon fontSize="small" /> },
+];
+
+function PolyFormNavigationDemo() {
+  const [active, setActive] = useState("home");
+  return (
+    <PolyFormNavigation
+      brand={{ name: "Northstar", mark: "N" }}
+      labels={{ navigation: "Workspace navigation", collapse: "Collapse navigation", expand: "Expand navigation", brandMarkAlt: "Northstar" }}
+      activeEntryId={active}
+      sections={[
+        { id: "workspace", label: "Workspace", entries: [
+          { id: "home", label: "Overview", icon: "dashboard" },
+          { id: "customers", label: "Customers", icon: "users", count: 24 },
+          { id: "orders", label: "Orders", icon: "orders", badge: "New" },
+        ] },
+        { id: "manage", label: "Manage", entries: [
+          { id: "products", label: "Products", icon: "products" },
+          { id: "settings", label: "Settings", icon: "settings" },
+        ] },
+      ]}
+      footerEntries={[{ id: "help", label: "Help center", icon: "help" }]}
+      onNavigate={(entry) => setActive(entry.id)}
+      topBar={{
+        actions: [{ id: "messages", label: "Messages", icon: "messages", count: 3 }],
+        profile: { name: "Avery Morgan", email: "avery@northstar.example", role: "Workspace admin", items: [
+          { id: "profile", label: "Profile", icon: "profile" },
+          { id: "account-settings", label: "Account settings", icon: "settings" },
+        ] },
+      }}
+    >
+      <div className={navigationDemoStyles.shellContent}>
+        <strong>Workspace overview</strong>
+        <span>Navigation controls stay configurable; your application owns each page and route.</span>
+      </div>
+    </PolyFormNavigation>
+  );
+}
+
+function FeatureSidebarNavigationDemo() {
+  const [active, setActive] = useState("introduction");
+  return (
+    <FeatureSidebarNavigation
+      introduction={{ id: "introduction", label: "Introduction", icon: <InfoOutlinedIcon fontSize="small" />, reviewed: true, count: 2 }}
+      sections={[
+        { id: "forms", label: "Form controls", entries: [
+          { id: "text", label: "Text & basic inputs", icon: <TextFieldsOutlinedIcon fontSize="small" />, reviewed: true, count: 4 },
+          { id: "selection", label: "Selection & dropdowns", icon: <CheckBoxOutlinedIcon fontSize="small" />, count: 13 },
+        ] },
+        { id: "data", label: "Data", entries: [
+          { id: "payments", label: "Payments", icon: <CreditCardOutlinedIcon fontSize="small" />, reviewed: true, count: 2 },
+        ] },
+      ]}
+      activeEntryId={active}
+      quickLinks={[{ id: "install", label: "Installation" }, { id: "examples", label: "Examples" }]}
+      labels={{ navigation: "Component catalog", featureModules: "Components", inThisFeature: "Quick links", reviewed: "Reviewed" }}
+      onNavigate={(entry) => setActive(entry.id)}
+    />
+  );
+}
+
+function EmailTemplateSidebarNavigationDemo() {
+  const [selected, setSelected] = useState("order-confirmation");
+  return (
+    <EmailTemplateSidebarNavigation
+      data={{ groups: [
+        { id: "orders", label: "Orders", templates: [
+          { id: "order-confirmation", label: "Order confirmation" },
+          { id: "shipping-update", label: "Shipping update" },
+        ] },
+        { id: "account", label: "Account", templates: [
+          { id: "welcome", label: "Welcome email" },
+          { id: "password-reset", label: "Password reset" },
+        ] },
+      ] }}
+      labels={{ title: "Email templates", navigation: "Email template navigation", empty: "No templates yet." }}
+      selectedId={selected}
+      onSelect={setSelected}
+    />
+  );
+}
+
+const websiteProjectData: WebsiteProjectSidebarNavigationData = {
+  folders: ["src", "src/components", "src/pages", "public", "public/images"],
+  files: [
+    { path: "src/App.tsx" },
+    { path: "src/main.tsx" },
+    { path: "src/components/Header.tsx" },
+    { path: "src/components/Footer.tsx" },
+    { path: "src/pages/Home.tsx" },
+    { path: "public/images/brand-mark.svg" },
+    { path: "package.json" },
+  ],
+};
+
+function WebsiteProjectSidebarNavigationDemo() {
+  const [selected, setSelected] = useState<string | null>("src/App.tsx");
+  return (
+    <WebsiteProjectSidebarNavigation
+      data={websiteProjectData}
+      labels={{ title: "Project files", navigation: "Website project files", empty: "No files in this project.", eyebrow: "EDITOR", files: "files", actions: "Project actions" }}
+      selectedPath={selected}
+      defaultExpandedFolders={["src", "src/components"]}
+      showFileCount
+      actions={[
+        { id: "new-file", label: "New file", icon: <span aria-hidden="true">＋</span>, onClick: () => undefined },
+        { id: "new-folder", label: "New folder", icon: <span aria-hidden="true">▣</span>, onClick: () => undefined },
+      ]}
+      onSelect={setSelected}
+    />
+  );
+}
+
+function HorizontalTabsNavigationDemo() {
+  const [selected, setSelected] = useState("overview");
+  return <HorizontalTabsNavigation tabs={navigationTabs} ariaLabel="Workspace sections" selectedId={selected} onSelect={setSelected} />;
+}
+
 function SearchBarFieldDemo() {
   const [query, setQuery] = useState("");
   return (
@@ -835,6 +967,81 @@ function CreditCardPaymentFormDemo() {
     <CreditCardPaymentForm
       value={card}
       onChange={setCard}
+    />
+  );
+}
+
+function ExpressCheckoutDemo(): JSX.Element {
+  const [selectedId, setSelectedId] = useState<number | string | null>("visa-primary");
+  const [card, setCard] = useState<CreditCardPaymentFormValue>({
+    cardholderName: "Alex Vance",
+    cardNumber: "",
+    expiration: "",
+    cvc: "",
+    firstName: "Alex",
+    lastName: "Vance",
+    billingAddress: {
+      streetAddress: "123 Market Street",
+      city: "San Francisco",
+      state: "California",
+      postalCode: "94105",
+      country: "United States",
+    },
+  });
+  const methods: ExpressCheckoutSavedPaymentMethod[] = [
+    {
+      id: "visa-primary",
+      cardBrand: "VISA",
+      brandLabel: "Visa",
+      last4: "4242",
+      cardholderName: "Alex Vance",
+      expiryMonth: 8,
+      expiryYear: 2028,
+      isDefault: true,
+      billingAddress: {
+        name: "Alex Vance",
+        line1: "123 Market Street",
+        city: "San Francisco",
+        region: "California",
+        postalCode: "94105",
+        country: "United States",
+      },
+    },
+    {
+      id: "mastercard-work",
+      cardBrand: "MASTERCARD",
+      brandLabel: "Mastercard",
+      last4: "8106",
+      cardholderName: "Alex Vance",
+      expiryMonth: 11,
+      expiryYear: 2027,
+    },
+  ];
+
+  return (
+    <ExpressCheckout
+      heading="Choose a payment method"
+      description="These labels and saved payment details are supplied by the application."
+      savedPaymentMethodsLabel="Available methods"
+      savedPaymentMethods={methods}
+      selectedSavedPaymentMethodId={selectedId}
+      savedPaymentMethodLabels={{
+        groupAriaLabel: "Checkout payment methods",
+        savedPaymentMethodsAriaLabel: "Saved cards",
+        defaultBadge: "Preferred",
+        expiresLabel: "Expires",
+        billingAddressLabel: "Billing address",
+      }}
+      onPaymentMethodChange={(method) => setSelectedId(method ? method.id ?? method.savedPaymentMethodId ?? null : null)}
+      newPaymentMethodLabel="Enter a different card"
+      newPaymentMethodContent={(
+        <CreditCardPaymentForm
+          value={card}
+          onChange={setCard}
+          showBillingName
+          showBillingAddress
+        />
+      )}
     />
   );
 }
@@ -2706,6 +2913,157 @@ export function ShippingAddressForm() {
       ],
     },
     {
+      id: "navigation",
+      group: "UI & Commerce",
+      label: "Navigation",
+      description: "Reusable application shells, sidebars, project trees, and responsive tab navigation.",
+      icon: <AppsOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
+      items: [
+        {
+          id: "polyform-navigation",
+          name: "PolyFormNavigation",
+          description: "Configurable application header and collapsible sidebar with route callbacks, profile actions, badges, and theme tokens.",
+          tags: ["Application shell", "Sidebar", "Header", "Responsive"],
+          code: `import { PolyFormNavigation } from "@simplishelf/polyform/navigation";
+
+export function WorkspaceLayout() {
+  return (
+    <PolyFormNavigation
+      brand={{ name: "Northstar", mark: "N" }}
+      labels={{ navigation: "Workspace", collapse: "Collapse navigation", expand: "Expand navigation", brandMarkAlt: "Northstar" }}
+      sections={[{ id: "workspace", label: "Workspace", entries: [
+        { id: "home", label: "Overview", icon: "dashboard" },
+        { id: "customers", label: "Customers", icon: "users", count: 24 },
+      ] }]}
+      activeEntryId="home"
+      onNavigate={(entry) => console.log("Navigate to", entry.id)}
+      topBar={{ actions: [{ id: "messages", label: "Messages", icon: "messages", count: 3 }] }}
+    >
+      <main>Page content</main>
+    </PolyFormNavigation>
+  );
+}`,
+          render: () => <PolyFormNavigationDemo />,
+        },
+        {
+          id: "feature-sidebar-navigation",
+          name: "FeatureSidebarNavigation",
+          description: "Grouped feature navigation with an optional introduction item, reviewed status, counts, and quick links.",
+          tags: ["Sidebar", "Grouped", "Status"],
+          code: `import { useState } from "react";
+import { FeatureSidebarNavigation } from "@simplishelf/polyform/navigation";
+
+export function ComponentSidebar() {
+  const [active, setActive] = useState("text-inputs");
+  return (
+    <FeatureSidebarNavigation
+      introduction={{ id: "intro", label: "Introduction", reviewed: true }}
+      sections={[{ id: "forms", label: "Form controls", entries: [
+        { id: "text-inputs", label: "Text inputs", count: 4, reviewed: true },
+        { id: "selection", label: "Selection controls", count: 13 },
+      ] }]}
+      activeEntryId={active}
+      labels={{ navigation: "Components", featureModules: "Components", inThisFeature: "Quick links" }}
+      onNavigate={(entry) => setActive(entry.id)}
+    />
+  );
+}`,
+          render: () => <FeatureSidebarNavigationDemo />,
+        },
+        {
+          id: "email-template-sidebar-navigation",
+          name: "EmailTemplateSidebarNavigation",
+          description: "Accessible grouped navigation for caller-provided email or receipt templates.",
+          tags: ["Sidebar", "Templates", "Grouped"],
+          code: `import { useState } from "react";
+import { EmailTemplateSidebarNavigation } from "@simplishelf/polyform/navigation";
+
+export function TemplateNavigation() {
+  const [selectedId, setSelectedId] = useState("welcome");
+  return (
+    <EmailTemplateSidebarNavigation
+      data={{ groups: [{ id: "account", label: "Account", templates: [
+        { id: "welcome", label: "Welcome email" },
+        { id: "reset", label: "Password reset" },
+      ] }] }}
+      labels={{ title: "Templates", navigation: "Email templates", empty: "No templates." }}
+      selectedId={selectedId}
+      onSelect={setSelectedId}
+    />
+  );
+}`,
+          render: () => <EmailTemplateSidebarNavigationDemo />,
+        },
+        {
+          id: "website-project-sidebar-navigation",
+          name: "WebsiteProjectSidebarNavigation",
+          description: "Builds a selectable file tree from folder and file paths, with controlled expansion, custom icons, actions, and footer content.",
+          tags: ["Sidebar", "File tree", "Project"],
+          code: `import { useState } from "react";
+import { WebsiteProjectSidebarNavigation } from "@simplishelf/polyform/navigation";
+
+export function ProjectFiles() {
+  const [selectedPath, setSelectedPath] = useState<string | null>("src/App.tsx");
+  return (
+    <WebsiteProjectSidebarNavigation
+      data={{ folders: ["src", "src/components"], files: [
+        { path: "src/App.tsx" },
+        { path: "src/components/Header.tsx" },
+      ] }}
+      labels={{ title: "Project files", navigation: "Project files", empty: "No files." }}
+      selectedPath={selectedPath}
+      defaultExpandedFolders={["src"]}
+      onSelect={setSelectedPath}
+      actions={[{ id: "new-file", label: "New file", icon: <span aria-hidden="true">＋</span>, onClick: () => console.log("Create file") }]}
+    />
+  );
+}`,
+          render: () => <WebsiteProjectSidebarNavigationDemo />,
+        },
+        {
+          id: "horizontal-tabs-navigation",
+          name: "HorizontalTabsNavigation",
+          description: "Evenly fills available width, scrolls horizontally when tabs overflow, and supports arrow-key tab navigation.",
+          tags: ["Tabs", "Icons", "Scrollable", "Keyboard"],
+          code: `import { useState } from "react";
+import { HorizontalTabsNavigation } from "@simplishelf/polyform/navigation";
+
+const tabs = [
+  { id: "overview", label: "Overview" },
+  { id: "members", label: "Members", badge: 8 },
+  { id: "security", label: "Security" },
+];
+
+export function WorkspaceTabs() {
+  const [selectedId, setSelectedId] = useState("overview");
+  return <HorizontalTabsNavigation tabs={tabs} ariaLabel="Workspace sections" selectedId={selectedId} onSelect={setSelectedId} />;
+}`,
+          render: () => <HorizontalTabsNavigationDemo />,
+        },
+        {
+          id: "nav-tab-buttons",
+          name: "NavTabButtons",
+          description: "Full-width tab buttons with optional icons and badges and horizontal scrolling when the row overflows.",
+          tags: ["Tabs", "Navigation", "Icons", "Scrollable"],
+          code: `import { useState } from "react";
+import { NavTabButtons, type NavTabItem } from "@simplishelf/polyform";
+
+const items: readonly NavTabItem[] = [
+  { id: "integrations", label: "Integrations", badge: "6/18" },
+  { id: "company", label: "Company profile" },
+  { id: "security", label: "Security" },
+];
+
+export function SettingsTabs() {
+  const [active, setActive] = useState("integrations");
+  return <NavTabButtons ariaLabel="Workspace settings" activeId={active} onChange={setActive} items={items} />;
+}`,
+          render: () => <NavTabButtonsDemo />,
+        },
+      ],
+    },
+    {
       id: "table-components",
       group: "UI & Commerce",
       label: "Table Components",
@@ -2938,44 +3296,16 @@ export function ProviderPicker() {
 }`,
           render: () => <LogoButtonGridDemo />,
         },
-        {
-          id: "nav-tab-buttons",
-          name: "NavTabButtons",
-          description: "Full-width tabs with evenly spaced items, optional icons and badges, and horizontal scrolling when the row overflows.",
-          tags: ["Tabs", "Navigation", "Icons", "Scrollable"],
-          code: `import { useState } from "react";
-import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
-import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
-import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
-import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import { NavTabButtons, type NavTabItem } from "@simplishelf/polyform";
-
-const items: readonly NavTabItem[] = [
-  { id: "integrations", label: "Integrations", icon: <AppsOutlinedIcon fontSize="small" />, badge: "6/18" },
-  { id: "company", label: "Company profile", icon: <BusinessOutlinedIcon fontSize="small" /> },
-  { id: "addresses", label: "Addresses", icon: <PublicOutlinedIcon fontSize="small" />, badge: 2 },
-  { id: "features", label: "Features", icon: <TuneOutlinedIcon fontSize="small" />, badge: "5/7" },
-  { id: "tickets", label: "Support tickets", icon: <SupportAgentOutlinedIcon fontSize="small" /> },
-  { id: "billing", label: "Billing", icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
-  { id: "security", label: "Security", icon: <SecurityOutlinedIcon fontSize="small" /> },
-];
-
-export function SettingsTabs() {
-  const [active, setActive] = useState("integrations");
-  return (
-    <NavTabButtons
-      ariaLabel="Workspace settings"
-      activeId={active}
-      onChange={setActive}
-      items={items}
-    />
-  );
-}`,
-          render: () => <NavTabButtonsDemo />,
-        },
+      ],
+    },
+    {
+      id: "payments",
+      group: "UI & Commerce",
+      label: "Payments",
+      description: "Interactive payment components for collecting card details and selecting saved payment methods.",
+      icon: <CreditCardOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
+      items: [
         {
           id: "credit-card-payment-form",
           name: "CreditCardPaymentForm",
@@ -3004,6 +3334,55 @@ export function PaymentMethodForm() {
   return <CreditCardPaymentForm value={card} onChange={setCard} />;
 }`,
           render: () => <CreditCardPaymentFormDemo />,
+        },
+        {
+          id: "express-checkout",
+          name: "ExpressCheckout",
+          description: "Composable saved-payment selection with caller-supplied data, labels, and new-method content.",
+          tags: ["Payments", "Saved Methods", "Composable"],
+          code: `import { useState } from "react";
+import {
+  CreditCardPaymentForm,
+  ExpressCheckout,
+  type CreditCardPaymentFormValue,
+  type ExpressCheckoutSavedPaymentMethod,
+} from "@simplishelf/polyform";
+
+const savedMethods: ExpressCheckoutSavedPaymentMethod[] = [
+  { id: "visa-42", cardBrand: "VISA", brandLabel: "Visa", last4: "4242", isDefault: true },
+  { id: "amex-06", cardBrand: "AMEX", brandLabel: "American Express", last4: "8106" },
+];
+
+export function PaymentMethodSelector() {
+  const [selectedId, setSelectedId] = useState<number | string | null>("visa-42");
+  const [card, setCard] = useState<CreditCardPaymentFormValue>({
+    cardholderName: "", cardNumber: "", expiration: "", cvc: "",
+    billingAddress: {
+      streetAddress: "", city: "", state: "", postalCode: "", country: "United States",
+    },
+  });
+
+  return (
+    <ExpressCheckout
+      heading="Payment method"
+      description="Select a saved method or enter different details."
+      savedPaymentMethodsLabel="Available methods"
+      savedPaymentMethods={savedMethods}
+      selectedSavedPaymentMethodId={selectedId}
+      savedPaymentMethodLabels={{
+        groupAriaLabel: "Checkout methods",
+        defaultBadge: "Preferred",
+        expiresLabel: "Expires",
+      }}
+      onPaymentMethodChange={(method) => setSelectedId(method?.id ?? null)}
+      newPaymentMethodLabel="Enter another card"
+      newPaymentMethodContent={
+        <CreditCardPaymentForm value={card} onChange={setCard} showBillingAddress />
+      }
+    />
+  );
+}`,
+          render: () => <ExpressCheckoutDemo />,
         },
       ],
     },
@@ -3505,7 +3884,7 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     {
       id: "data-payments",
       group: "Data",
-      label: "Payments",
+      label: "Payment Data",
       description: "Payment platforms, accepted payment methods, and global credit/debit card network metadata.",
       icon: <CreditCardOutlinedIcon sx={{ fontSize: 18 }} />,
       verified: true,

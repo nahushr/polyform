@@ -1,7 +1,7 @@
 import { useCallback, useId } from "react";
 import type { ReactNode } from "react";
 
-import { toast } from "react-toastify";
+import { toast } from "../toast";
 
 import AddPhotoAlternateIcon from "../material-ui-component-wrappers/icons/AddPhotoAlternate";
 import CancelOutlinedIcon from "../material-ui-component-wrappers/icons/CancelOutlined";

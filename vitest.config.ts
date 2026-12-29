@@ -34,7 +34,6 @@ export default defineConfig({
         inline: [
           "@mui/x-data-grid",
           "@mui/x-charts",
-          "@simplishelf/opscards",
           "@simplishelf/super-data-grid",
         ],
       },

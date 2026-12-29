@@ -16,6 +16,60 @@
   box-sizing: border-box;
 }
 
+.rich-text-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid #dce9df;
+  background: #f7faf8;
+}
+
+.rich-text-toolbar-button {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #244b3a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &:hover:not(:disabled) { border-color: #c6e2d5; background: #eaf5f2; color: #087d70; }
+  &:disabled { cursor: not-allowed; opacity: 0.5; }
+}
+
+.rich-text-color-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #557063;
+  font-size: 0.72rem;
+
+  input { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; }
+}
+
+.rich-text-editor-component {
+  display: block;
+  min-height: 15rem;
+  height: auto;
+  padding: 1rem;
+  overflow: auto;
+  color: #173e2c;
+  line-height: 1.6;
+  outline: 0;
+  white-space: pre-wrap;
+
+  &:focus { box-shadow: inset 0 0 0 2px rgba(8, 125, 112, 0.15); }
+  &:empty::before { content: attr(data-placeholder); color: #88968e; pointer-events: none; }
+  img { max-width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #d5e5d9; padding: 0.4rem; }
+}
+
 .outlined-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input),
 .filled-input :global(.MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input) {
   padding-top: 0 !important;
@@ -133,6 +187,25 @@
     cursor: not-allowed;
     opacity: 0.65;
   }
+}
+
+/* Local contentEditable surface replaces the previous rich-text vendor editor. */
+.rich-text-editor-component {
+  display: block !important;
+  min-height: 15rem;
+  height: auto !important;
+  padding: 1rem;
+  overflow: auto;
+  color: #173e2c;
+  line-height: 1.6;
+  outline: 0;
+  white-space: pre-wrap;
+
+  &:focus { box-shadow: inset 0 0 0 2px rgba(8, 125, 112, 0.15); }
+  &:empty::before { content: attr(data-placeholder); color: #88968e; pointer-events: none; }
+  img { max-width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #d5e5d9; padding: 0.4rem; }
 }
 
 .choice-chip-group__option--selected {
@@ -2167,4 +2240,23 @@ html[data-app-theme="dark"] {
       }
     }
   }
+}
+
+/* Local contentEditable surface replaces the previous rich-text vendor editor. */
+.rich-text-editor-component {
+  display: block !important;
+  min-height: 15rem;
+  height: auto !important;
+  padding: 1rem;
+  overflow: auto;
+  color: #173e2c;
+  line-height: 1.6;
+  outline: 0;
+  white-space: pre-wrap;
+
+  &:focus { box-shadow: inset 0 0 0 2px rgba(8, 125, 112, 0.15); }
+  &:empty::before { content: attr(data-placeholder); color: #88968e; pointer-events: none; }
+  img { max-width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #d5e5d9; padding: 0.4rem; }
 }

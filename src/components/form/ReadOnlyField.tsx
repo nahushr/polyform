@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { format as formatDate, isValid } from "date-fns";
-import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { get } from "react-hook-form";
 
 import { FieldType } from "../../constants/appConstants";
@@ -13,6 +11,12 @@ import type { FieldConfig, FieldOption } from "./PolyForm";
 import type { LeadLabelOption } from "../form-input/LeadLabels";
 import type { LazyOption } from "../form-input";
 import styles from "./ReadOnlyField.module.scss";
+import { formatDatePattern, isValidDate } from "../../utils/dateFormat";
+import {
+  formatNationalPhoneDigits,
+  parsePhoneInput,
+  type CountryCode,
+} from "../form-input/PhoneInput";
 
 type DataRecord = Record<string, unknown>;
 
@@ -45,9 +49,9 @@ const displayDate = (value: unknown, pattern: string): string => {
     return asString(value);
   }
   const date = value instanceof Date ? value : new Date(value);
-  if (!isValid(date)) return asString(value);
+  if (!isValidDate(date)) return asString(value);
   try {
-    return formatDate(date, pattern);
+    return formatDatePattern(date, pattern);
   } catch {
     return asString(value);
   }
@@ -111,20 +115,6 @@ const formatBytes = (size: number): string => {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const formatMaskedPhone = (phone: NonNullable<ReturnType<typeof parsePhoneNumberFromString>>): string => {
-  const international = phone.formatInternational();
-  const callingCode = `+${phone.countryCallingCode}`;
-  const nationalPart = international.startsWith(callingCode)
-    ? international.slice(callingCode.length)
-    : "";
-  const groups = nationalPart.match(/\d+/g) ?? [];
-  const extension = phone.ext ? ` ext. ${phone.ext}` : "";
-  if (!groups.length) return `${international}${extension}`;
-
-  const maskedNational = `(${groups[0]})${groups.length > 1 ? ` ${groups.slice(1).join("-")}` : ""}`;
-  return `${callingCode} ${maskedNational}${extension}`;
-};
-
 const PhoneValue = ({
   value,
   defaultCountry = "US",
@@ -133,14 +123,17 @@ const PhoneValue = ({
   defaultCountry?: CountryCode;
 }) => {
   const rawValue = asString(value);
-  const phone = parsePhoneNumberFromString(rawValue, defaultCountry);
-  const telephone = phone?.number ?? rawValue.replace(/[^\d+]/g, "");
-  const display = phone ? formatMaskedPhone(phone) : rawValue;
-  const flagCountry = phone?.country
-    ?? (phone?.countryCallingCode === "1" ? defaultCountry : undefined);
+  const parsed = parsePhoneInput(rawValue, defaultCountry);
+  if (!parsed.digits) return <>{rawValue}</>;
+  const rawDigits = rawValue.replace(/\D/g, "");
+  const telephone = rawValue.trim().startsWith("+")
+    ? `+${rawDigits}`
+    : `+${parsed.country.dialCode}${parsed.digits}`;
+  const national = formatNationalPhoneDigits(parsed.country.code, parsed.digits);
+  const display = `+${parsed.country.dialCode} ${national}`.trim();
   return (
-    <a className={styles["contact-link"]} href={telephone ? `tel:${telephone}` : undefined}>
-      {flagCountry && <span className={styles.flag}>{flagForCountry(flagCountry)}</span>}
+    <a className={styles["contact-link"]} href={`tel:${telephone}`}>
+      {parsed.country.flag && <span className={styles.flag}>{parsed.country.flag}</span>}
       <span>{display}</span>
     </a>
   );

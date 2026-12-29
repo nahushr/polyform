@@ -1,89 +1,10 @@
-import { Color } from "@tiptap/extension-color";
-import { FontFamily } from "@tiptap/extension-font-family";
-import { Highlight } from "@tiptap/extension-highlight";
-import { Image } from "@tiptap/extension-image";
-import { Link } from "@tiptap/extension-link";
-import { Placeholder } from "@tiptap/extension-placeholder";
-import { Subscript } from "@tiptap/extension-subscript";
-import { Superscript } from "@tiptap/extension-superscript";
-import { Table } from "@tiptap/extension-table";
-import { TableCell } from "@tiptap/extension-table-cell";
-import { TableHeader } from "@tiptap/extension-table-header";
-import { TableRow } from "@tiptap/extension-table-row";
-import { TextAlign } from "@tiptap/extension-text-align";
-import { TextStyle } from "@tiptap/extension-text-style";
-import { Underline } from "@tiptap/extension-underline";
-import { Markdown } from "@tiptap/markdown";
-import StarterKit from "@tiptap/starter-kit";
-import { html as htmlLanguage } from "@codemirror/lang-html";
-import { markdown as markdownLanguage } from "@codemirror/lang-markdown";
-import CodeMirror from "@uiw/react-codemirror";
-import DOMPurify from "dompurify";
-import {
-  FontSize,
-  MenuButtonAddImage,
-  MenuButtonAddTable,
-  MenuButtonAlignCenter,
-  MenuButtonAlignJustify,
-  MenuButtonAlignLeft,
-  MenuButtonAlignRight,
-  MenuButtonBlockquote,
-  MenuButtonBold,
-  MenuButtonBulletedList,
-  MenuButtonCode,
-  MenuButtonHighlightColor,
-  MenuButtonItalic,
-  MenuButtonOrderedList,
-  MenuButtonRedo,
-  MenuButtonStrikethrough,
-  MenuButtonSubscript,
-  MenuButtonSuperscript,
-  MenuButtonTextColor,
-  MenuButtonUnderline,
-  MenuButtonUndo,
-  MenuControlsContainer,
-  MenuDivider,
-  MenuSelectFontFamily,
-  MenuSelectFontSize,
-  MenuSelectHeading,
-  RichTextEditor,
-  useRichTextEditorContext,
-  type RichTextEditorRef,
-} from "mui-tiptap";
-import type React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
-import {
-  AppBox,
-  AppButton,
-  AppFormHelperText,
-  AppInputLabel,
-} from "../material-ui-component-wrappers";
-import { formatCodeSource } from "../form-input/CodeEditorInput";
-
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { AppBox, AppButton, AppFormHelperText, AppInputLabel } from "../material-ui-component-wrappers";
+import CodeEditorInput, { formatCodeSource } from "../form-input/CodeEditorInput";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import styles from "../../styles/FormInput.module.scss";
 
 type RichTextEditorMode = "visual" | "html" | "markdown";
-
-const isHtmlContent = (content: string): boolean =>
-  /^\s*(?:<!doctype\s+html|<!--|<[a-z][\w:-]*(?:\s|\/?>))/i.test(content);
-
-// Component for adding images (needs editor context)
-const ImageButton: React.FC = () => {
-  const editor = useRichTextEditorContext();
-  return (
-    <MenuButtonAddImage
-      onClick={() => {
-        const url = window.prompt("Enter image URL:");
-        if (url && editor) {
-          editor.chain().focus().setImage({ src: url }).run();
-        }
-      }}
-    />
-  );
-};
-
 export interface RichTextEditorProps {
   className?: string;
   value: string;
@@ -96,24 +17,64 @@ export interface RichTextEditorProps {
   placeholder?: string;
 }
 
-/**
- * Rich Text Editor Component
- * Comprehensive MUI-based rich text editor with extensive formatting options
- * Features:
- * - Text formatting: Bold, Italic, Underline, Strikethrough, Code, Subscript, Superscript
- * - Headings (H1-H6)
- * - Font family and size selection
- * - Text and highlight colors
- * - Lists (bulleted, numbered)
- * - Text alignment (left, center, right, justify)
- * - Blockquotes
- * - Links
- * - Images
- * - Tables
- * - Undo/Redo
- * - Outputs HTML for storage
- */
-const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
+const isHtmlContent = (content: string): boolean => /^\s*(?:<!doctype\s+html|<!--|<[a-z][\w:-]*(?:\s|\/?>))/i.test(content);
+const escapeHtml = (value: string): string => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const markdownToHtml = (source: string): string => {
+  const lines = source.split(/\r?\n/);
+  const result: string[] = [];
+  let listType: "ul" | "ol" | null = null;
+  const closeList = (): void => { if (listType) result.push(`</${listType}>`); listType = null; };
+  for (const line of lines) {
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+\.\s+(.+)$/);
+    if (!line.trim()) { closeList(); continue; }
+    if (heading) { closeList(); const depth = heading[1]?.length ?? 1; result.push(`<h${depth}>${inlineMarkdown(heading[2] ?? "")}</h${depth}>`); continue; }
+    if (bullet || numbered) {
+      const nextType = bullet ? "ul" : "ol";
+      if (listType !== nextType) { closeList(); result.push(`<${nextType}>`); listType = nextType; }
+      result.push(`<li>${inlineMarkdown((bullet?.[1] ?? numbered?.[1]) ?? "")}</li>`);
+      continue;
+    }
+    closeList();
+    if (/^>\s?/.test(line)) result.push(`<blockquote><p>${inlineMarkdown(line.replace(/^>\s?/, ""))}</p></blockquote>`);
+    else result.push(`<p>${inlineMarkdown(line)}</p>`);
+  }
+  closeList();
+  return result.join("");
+};
+
+const inlineMarkdown = (value: string): string => escapeHtml(value)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+  .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+  .replace(/_([^_]+)_/g, "<em>$1</em>")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+
+const htmlToMarkdown = (html: string): string => {
+  if (typeof DOMParser === "undefined") return html.replace(/<[^>]*>/g, "").trim();
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const block = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+    if (!(node instanceof Element)) return Array.from(node.childNodes).map(block).join("");
+    const content = Array.from(node.childNodes).map(block).join("");
+    const tag = node.tagName.toLowerCase();
+    if (/^h[1-6]$/.test(tag)) return `${"#".repeat(Number(tag[1]))} ${content}\n\n`;
+    if (tag === "p" || tag === "div") return `${content}\n\n`;
+    if (tag === "strong" || tag === "b") return `**${content}**`;
+    if (tag === "em" || tag === "i") return `*${content}*`;
+    if (tag === "code") return `\`${content}\``;
+    if (tag === "li") return `- ${content}\n`;
+    if (tag === "br") return "\n";
+    if (tag === "a") return `[${content}](${node.getAttribute("href") ?? ""})`;
+    return content;
+  };
+  return Array.from(doc.body.childNodes).map(block).join("").trim();
+};
+
+const RichTextEditorComponent = ({
   className,
   value,
   onChange,
@@ -123,497 +84,151 @@ const RichTextEditorComponent: React.FC<RichTextEditorProps> = ({
   disabled = false,
   required = false,
   placeholder = "Enter text...",
-}) => {
-  const editorRef = useRef<RichTextEditorRef>(null);
-  const hasSyncedValueRef = useRef(false);
-  const lastEmittedValueRef = useRef<string | undefined>();
+}: RichTextEditorProps): JSX.Element => {
+  const editorRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<RichTextEditorMode>("visual");
-  const [htmlSource, setHtmlSource] = useState(value ?? "");
+  const [htmlSource, setHtmlSource] = useState("");
   const [markdownSource, setMarkdownSource] = useState("");
-  const [markdownDirty, setMarkdownDirty] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState(value ?? "");
   const [formatting, setFormatting] = useState(false);
+  const lastEmittedRef = useRef<string | null>(null);
+  const initialHtml = useMemo(() => isHtmlContent(value ?? "") ? value ?? "" : markdownToHtml(value ?? ""), [value]);
+  const preview = useMemo(() => sanitizeHtml(htmlSource || initialHtml), [htmlSource, initialHtml]);
 
+  useEffect(() => {
+    if (lastEmittedRef.current === value) {
+      lastEmittedRef.current = null;
+      return;
+    }
+    const incoming = isHtmlContent(value ?? "") ? value ?? "" : markdownToHtml(value ?? "");
+    setHtmlSource(incoming);
+    setMarkdownSource(isHtmlContent(value ?? "") ? htmlToMarkdown(incoming) : value ?? "");
+    if (editorRef.current && editorRef.current.innerHTML !== sanitizeHtml(incoming)) {
+      editorRef.current.innerHTML = sanitizeHtml(incoming);
+    }
+  }, [value]);
+
+  const emitHtml = useCallback((html: string): void => {
+    setHtmlSource(html);
+    lastEmittedRef.current = html;
+    onChange(html);
+  }, [onChange]);
+
+  const handleVisualInput = (): void => {
+    const html = editorRef.current?.innerHTML ?? "";
+    setMarkdownSource(htmlToMarkdown(html));
+    emitHtml(html);
+  };
+
+  const runCommand = (command: string, argument?: string): void => {
+    if (disabled || !editorRef.current) return;
+    editorRef.current.focus();
+    document.execCommand(command, false, argument);
+    handleVisualInput();
+  };
+
+  const runToolbarAction = (event: MouseEvent<HTMLButtonElement>, command: string, argument?: string): void => {
+    event.preventDefault();
+    runCommand(command, argument);
+  };
+
+  const setModeValue = (nextMode: RichTextEditorMode): void => {
+    if (nextMode === mode) return;
+    const currentHtml = editorRef.current?.innerHTML ?? htmlSource ?? initialHtml;
+    setHtmlSource(currentHtml);
+    setMarkdownSource(htmlToMarkdown(currentHtml));
+    setMode(nextMode);
+    if (nextMode === "visual" && editorRef.current) editorRef.current.innerHTML = sanitizeHtml(currentHtml);
+  };
+
+  const handleHtmlChange = (source: string): void => {
+    setHtmlSource(source);
+    emitHtml(source);
+  };
+  const handleMarkdownChange = (source: string): void => {
+    setMarkdownSource(source);
+    const html = markdownToHtml(source);
+    setHtmlSource(html);
+    emitHtml(html);
+  };
   const handleFormatHtml = async (): Promise<void> => {
     if (disabled || formatting) return;
     setFormatting(true);
     try {
-      const source = mode === "html" ? htmlSource : (value ?? "");
-      if (!source.trim()) return;
-      const formatted = await formatCodeSource(source, "html");
+      const formatted = await formatCodeSource(mode === "html" ? htmlSource : initialHtml, "html");
       setHtmlSource(formatted);
-      setPreviewHtml(formatted);
-      if (mode !== "html") {
-        setMode("html");
-      }
-      if (formatted !== value) {
-        lastEmittedValueRef.current = formatted;
-        onChange(formatted);
-      }
-    } finally {
-      setFormatting(false);
-    }
+      emitHtml(formatted);
+      if (mode !== "html") setMode("html");
+    } finally { setFormatting(false); }
   };
 
-  const emitHtml = useCallback((html: string) => {
-    lastEmittedValueRef.current = html;
-    onChange(html);
-  }, [onChange]);
-
-  const sanitizedPreview = useMemo(
-    () => DOMPurify.sanitize(previewHtml, { USE_PROFILES: { html: true } }),
-    [previewHtml],
+  const toolbarButton = (title: string, command: string, argument?: string) => (
+    <AppButton key={title} type="button" size="small" variant="text" aria-label={title} title={title} disabled={disabled} onMouseDown={(event) => runToolbarAction(event, command, argument)} className={styles["rich-text-toolbar-button"]}>{title}</AppButton>
   );
-
-  // Configure all extensions
-  const extensions = useMemo(
-    () => [
-      StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3, 4, 5, 6],
-        },
-        link: false, // Exclude from StarterKit since we're adding it separately
-        underline: false, // Exclude from StarterKit since we're adding it separately
-      }),
-      Underline,
-      Link.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: "rich-text-link",
-        },
-      }),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      TextStyle,
-      FontSize,
-      Color,
-      FontFamily,
-      Highlight,
-      Subscript,
-      Superscript,
-      Image,
-      Table,
-      TableRow,
-      TableHeader,
-      TableCell,
-      Markdown,
-      Placeholder.configure({
-        placeholder,
-      }),
-    ],
-    [placeholder],
-  );
-
-  // Keep HTML as the form value. Plain text/Markdown supplied by a caller is
-  // upgraded once so the visual editor always receives equivalent HTML.
-  useEffect(() => {
-    const editor = editorRef.current?.editor;
-    if (!editor || editor.isDestroyed) {
-      return;
-    }
-
-    const incoming = value ?? "";
-    if (hasSyncedValueRef.current && incoming === lastEmittedValueRef.current) {
-      return;
-    }
-
-    hasSyncedValueRef.current = true;
-    const contentType = incoming.trim() && !isHtmlContent(incoming)
-      ? "markdown"
-      : "html";
-    editor.commands.setContent(incoming, {
-      emitUpdate: false,
-      contentType,
-    });
-
-    const html = contentType === "markdown" ? editor.getHTML() : incoming;
-    lastEmittedValueRef.current = incoming;
-    setHtmlSource(html);
-    setMarkdownSource(contentType === "markdown" ? incoming : editor.getMarkdown());
-    setMarkdownDirty(false);
-    setPreviewHtml(html);
-
-    if (contentType === "markdown" && incoming.trim()) {
-      emitHtml(html);
-    }
-  }, [emitHtml, value]);
-
-  const handleModeChange = (nextMode: RichTextEditorMode) => {
-    if (nextMode === mode) return;
-
-    const editor = editorRef.current?.editor;
-    if (!editor || editor.isDestroyed) {
-      setMode(nextMode);
-      return;
-    }
-
-    if (mode === "visual") {
-      const currentHtml = editor.getHTML();
-      setHtmlSource(currentHtml);
-      setPreviewHtml(currentHtml);
-
-      if (nextMode === "markdown") {
-        setMarkdownSource(editor.getMarkdown());
-        setMarkdownDirty(false);
-      }
-    } else if (mode === "html") {
-      editor.commands.setContent(htmlSource, {
-        emitUpdate: false,
-        contentType: "html",
-      });
-      const currentHtml = editor.getHTML();
-      setPreviewHtml(htmlSource);
-
-      if (nextMode === "markdown") {
-        setMarkdownSource(editor.getMarkdown());
-        setMarkdownDirty(false);
-      } else {
-        emitHtml(htmlSource);
-      }
-
-      // Preserve the exact HTML draft until Markdown is actually edited.
-      if (!htmlSource.trim()) setPreviewHtml("");
-      else setPreviewHtml(nextMode === "markdown" ? currentHtml : htmlSource);
-    } else {
-      const currentHtml = editor.getHTML();
-      if (markdownDirty) {
-        setHtmlSource(currentHtml);
-        setPreviewHtml(currentHtml);
-      } else {
-        editor.commands.setContent(htmlSource, {
-          emitUpdate: false,
-          contentType: "html",
-        });
-        setPreviewHtml(htmlSource);
-      }
-
-      if (nextMode === "html") {
-        setHtmlSource(markdownDirty ? currentHtml : htmlSource);
-      } else {
-        emitHtml(markdownDirty ? currentHtml : htmlSource);
-      }
-    }
-
-    setMode(nextMode);
+  const makeLink = (event: MouseEvent<HTMLButtonElement>): void => {
+    event.preventDefault();
+    const url = window.prompt("Enter a link URL");
+    if (url && /^https?:\/\//i.test(url)) runCommand("createLink", url);
   };
-
-  const handleSourceChange = (source: string) => {
-    if (mode === "html") {
-      setHtmlSource(source);
-      setPreviewHtml(source);
-      // Keep the HTML exactly as authored. Only the preview is sanitized.
-      emitHtml(source);
-      return;
-    }
-
-    setMarkdownSource(source);
-    setMarkdownDirty(true);
-    const editor = editorRef.current?.editor;
-    if (!editor || editor.isDestroyed) return;
-
-    editor.commands.setContent(source, {
-      emitUpdate: false,
-      contentType: "markdown",
-    });
-    const html = source.trim() ? editor.getHTML() : "";
-    setHtmlSource(html);
-    setPreviewHtml(html);
-    emitHtml(html);
+  const addImage = (event: MouseEvent<HTMLButtonElement>): void => {
+    event.preventDefault();
+    const url = window.prompt("Enter an image URL");
+    if (url && /^https?:\/\//i.test(url)) runCommand("insertImage", url);
   };
 
   return (
     <AppBox className={`${styles["rich-text-editor-wrapper"]} ${styles["outlined-input"]} ${className ?? ""}`.trim()}>
-      {label && (
-        <AppInputLabel
-          shrink
-          disableAnimation
-          required={required}
-          error={error}
-          className={`${styles["rich-text-editor-label"]} ${error ? styles["rich-text-editor-label--error"] : ""}`}
-        >
-          {label}
-        </AppInputLabel>
-      )}
-      <AppBox
-        className={`${styles["rich-text-editor"]} ${error ? styles["rich-text-editor--error"] : ""} ${disabled ? styles["rich-text-editor--disabled"] : ""}`}
-      >
+      {label && <AppInputLabel shrink disableAnimation required={required} error={error} className={`${styles["rich-text-editor-label"]} ${error ? styles["rich-text-editor-label--error"] : ""}`}>{label}</AppInputLabel>}
+      <AppBox className={`${styles["rich-text-editor"]} ${error ? styles["rich-text-editor--error"] : ""} ${disabled ? styles["rich-text-editor--disabled"] : ""}`}>
         <div className={styles["rich-text-editor-modebar"]}>
           <div className={styles["rich-text-editor-modebar__controls"]}>
             <span className={styles["rich-text-editor-modebar__label"]}>EDITING MODE</span>
-            <div
-              className={styles["rich-text-editor-mode-switch"]}
-              role="group"
-              aria-label={`${label ?? "Rich text editor"} editing mode`}
-            >
-              {([
-                ["visual", "Visual editor"],
-                ["html", "HTML source"],
-                ["markdown", "Markdown"],
-              ] as const).map(([nextMode, title]) => (
-                <button
-                  key={nextMode}
-                  type="button"
-                  className={`${styles["rich-text-editor-mode-switch__button"]} ${mode === nextMode ? styles["rich-text-editor-mode-switch__button--active"] : ""}`}
-                  aria-pressed={mode === nextMode}
-                  disabled={disabled}
-                  onClick={() => handleModeChange(nextMode)}
-                >
-                  {title}
-                </button>
+            <div className={styles["rich-text-editor-mode-switch"]} role="group" aria-label={`${label ?? "Rich text editor"} editing mode`}>
+              {([["visual", "Visual editor"], ["html", "HTML source"], ["markdown", "Markdown"]] as const).map(([nextMode, title]) => (
+                <button key={nextMode} type="button" className={`${styles["rich-text-editor-mode-switch__button"]} ${mode === nextMode ? styles["rich-text-editor-mode-switch__button--active"] : ""}`} aria-pressed={mode === nextMode} disabled={disabled} onClick={() => setModeValue(nextMode)}>{title}</button>
               ))}
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <AppButton
-              type="button"
-              variant="outlined"
-              size="small"
-              startIcon={<AutoFixHighOutlinedIcon fontSize="small" />}
-              disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()}
-              onClick={() => void handleFormatHtml()}
-              className={styles["rich-text-editor-prettier-button"]}
-            >
-              {formatting ? "Formatting…" : "Prettier"}
-            </AppButton>
-            <span className={styles["rich-text-editor-modebar__note"]}>
-              Saved as HTML · switch modes without losing your text
-            </span>
-          </div>
+          <AppButton type="button" variant="outlined" size="small" disabled={disabled || formatting || !(mode === "html" ? htmlSource : value)?.trim()} onClick={() => void handleFormatHtml()} className={styles["rich-text-editor-prettier-button"]}>{formatting ? "Formatting…" : "Format HTML"}</AppButton>
         </div>
 
-        <div
-          className={styles["rich-text-editor-visual"]}
-          hidden={mode !== "visual"}
-          aria-hidden={mode !== "visual"}
-        >
-          <RichTextEditor
+        {mode === "visual" && <>
+          <div className={styles["rich-text-toolbar"]} role="toolbar" aria-label="Text formatting">
+            {toolbarButton("Bold", "bold")}{toolbarButton("Italic", "italic")}{toolbarButton("Underline", "underline")}{toolbarButton("Strike", "strikeThrough")}
+            {toolbarButton("H2", "formatBlock", "h2")}{toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "blockquote")}
+            {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}
+            <button type="button" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={makeLink}>Link</button>
+            <button type="button" className={styles["rich-text-toolbar-button"]} disabled={disabled} onMouseDown={addImage}>Image</button>
+            <label className={styles["rich-text-color-control"]}>Text color<input type="color" disabled={disabled} onChange={(event) => runCommand("foreColor", event.target.value)} /></label>
+          </div>
+          <div
             ref={editorRef}
-            extensions={extensions}
-            content={isHtmlContent(value ?? "") ? value ?? "" : ""}
-            onUpdate={({ editor }) => {
-              const html = editor.getHTML();
-              setHtmlSource(html);
-              setPreviewHtml(html);
-              emitHtml(html);
-            }}
-            editable={!disabled}
             className={styles["rich-text-editor-component"]}
-            renderControls={(editor) => {
-              if (!editor || editor.isDestroyed) {
-                return null;
-              }
-
-              return (
-                <MenuControlsContainer>
-                {/* Headings and Font Controls */}
-                <MenuSelectHeading />
-                <MenuSelectFontFamily
-                  options={[
-                    // Sans-serif fonts
-                    { label: "Arial", value: "Arial" },
-                    { label: "Helvetica", value: "Helvetica" },
-                    { label: "Verdana", value: "Verdana" },
-                    { label: "Trebuchet MS", value: "Trebuchet MS" },
-                    { label: "Tahoma", value: "Tahoma" },
-                    { label: "Geneva", value: "Geneva" },
-                    { label: "Lucida Grande", value: "Lucida Grande" },
-                    {
-                      label: "Lucida Sans Unicode",
-                      value: "Lucida Sans Unicode",
-                    },
-                    { label: "Century Gothic", value: "Century Gothic" },
-                    {
-                      label: "Franklin Gothic Medium",
-                      value: "Franklin Gothic Medium",
-                    },
-                    { label: "Gill Sans", value: "Gill Sans" },
-                    { label: "Impact", value: "Impact" },
-                    { label: "Optima", value: "Optima" },
-                    { label: "Segoe UI", value: "Segoe UI" },
-                    { label: "Calibri", value: "Calibri" },
-                    { label: "Candara", value: "Candara" },
-                    { label: "Corbel", value: "Corbel" },
-                    { label: "Myriad Pro", value: "Myriad Pro" },
-                    { label: "Futura", value: "Futura" },
-                    { label: "Roboto", value: "Roboto" },
-                    { label: "Open Sans", value: "Open Sans" },
-                    { label: "Lato", value: "Lato" },
-                    { label: "Montserrat", value: "Montserrat" },
-                    { label: "Raleway", value: "Raleway" },
-                    { label: "Ubuntu", value: "Ubuntu" },
-                    { label: "Source Sans Pro", value: "Source Sans Pro" },
-                    { label: "PT Sans", value: "PT Sans" },
-                    { label: "Nunito", value: "Nunito" },
-                    { label: "Poppins", value: "Poppins" },
-                    { label: "Inter", value: "Inter" },
-                    // Serif fonts
-                    { label: "Times New Roman", value: "Times New Roman" },
-                    { label: "Georgia", value: "Georgia" },
-                    { label: "Palatino", value: "Palatino" },
-                    { label: "Garamond", value: "Garamond" },
-                    { label: "Book Antiqua", value: "Book Antiqua" },
-                    { label: "Baskerville", value: "Baskerville" },
-                    { label: "Bodoni MT", value: "Bodoni MT" },
-                    { label: "Cambria", value: "Cambria" },
-                    { label: "Constantia", value: "Constantia" },
-                    { label: "Didot", value: "Didot" },
-                    { label: "Hoefler Text", value: "Hoefler Text" },
-                    { label: "Lucida Bright", value: "Lucida Bright" },
-                    { label: "Minion Pro", value: "Minion Pro" },
-                    { label: "Perpetua", value: "Perpetua" },
-                    { label: "Rockwell", value: "Rockwell" },
-                    { label: "Times", value: "Times" },
-                    { label: "Playfair Display", value: "Playfair Display" },
-                    { label: "Merriweather", value: "Merriweather" },
-                    { label: "Lora", value: "Lora" },
-                    { label: "Crimson Text", value: "Crimson Text" },
-                    { label: "PT Serif", value: "PT Serif" },
-                    { label: "Libre Baskerville", value: "Libre Baskerville" },
-                    // Monospace fonts
-                    { label: "Courier New", value: "Courier New" },
-                    { label: "Courier", value: "Courier" },
-                    { label: "Monaco", value: "Monaco" },
-                    { label: "Consolas", value: "Consolas" },
-                    { label: "Lucida Console", value: "Lucida Console" },
-                    { label: "Menlo", value: "Menlo" },
-                    { label: "Monaco", value: "Monaco" },
-                    { label: "Source Code Pro", value: "Source Code Pro" },
-                    { label: "Roboto Mono", value: "Roboto Mono" },
-                    { label: "Fira Code", value: "Fira Code" },
-                    { label: "Inconsolata", value: "Inconsolata" },
-                    // Decorative/Display fonts
-                    { label: "Comic Sans MS", value: "Comic Sans MS" },
-                    { label: "Brush Script MT", value: "Brush Script MT" },
-                    { label: "Papyrus", value: "Papyrus" },
-                    { label: "Chalkduster", value: "Chalkduster" },
-                    { label: "Marker Felt", value: "Marker Felt" },
-                    { label: "Bradley Hand", value: "Bradley Hand" },
-                    { label: "Snell Roundhand", value: "Snell Roundhand" },
-                    { label: "Zapfino", value: "Zapfino" },
-                    { label: "Dancing Script", value: "Dancing Script" },
-                    { label: "Pacifico", value: "Pacifico" },
-                    { label: "Lobster", value: "Lobster" },
-                    { label: "Bebas Neue", value: "Bebas Neue" },
-                    { label: "Oswald", value: "Oswald" },
-                    { label: "Anton", value: "Anton" },
-                    { label: "Righteous", value: "Righteous" },
-                  ]}
-                />
-                <MenuSelectFontSize />
-                <MenuDivider />
-  
-                {/* Text Formatting */}
-                <MenuButtonBold />
-                <MenuButtonItalic />
-                <MenuButtonUnderline />
-                <MenuButtonStrikethrough />
-                <MenuButtonCode />
-                <MenuButtonSubscript />
-                <MenuButtonSuperscript />
-                <MenuDivider />
-  
-                {/* Colors */}
-                <MenuButtonTextColor />
-                <MenuButtonHighlightColor />
-                <MenuDivider />
-  
-                {/* Lists and Alignment */}
-                <MenuButtonBulletedList />
-                <MenuButtonOrderedList />
-                <MenuButtonBlockquote />
-                <MenuButtonAlignLeft />
-                <MenuButtonAlignCenter />
-                <MenuButtonAlignRight />
-                <MenuButtonAlignJustify />
-                <MenuDivider />
-  
-                {/* Media and Tables */}
-                <ImageButton />
-                <MenuButtonAddTable />
-  
-                {/* Undo/Redo */}
-                <MenuButtonUndo />
-                <MenuButtonRedo />
-                </MenuControlsContainer>
-              );
-            }}
+            contentEditable={!disabled}
+            suppressContentEditableWarning
+            data-placeholder={placeholder}
+            aria-label={label ?? "Rich text editor"}
+            onInput={handleVisualInput}
           />
-        </div>
+        </>}
 
-        {mode !== "visual" && (
-          <div className={styles["rich-text-editor-source"]}>
-            <div className={styles["rich-text-editor-source__header"]}>
-              <div>
-                <span className={styles["rich-text-editor-source__eyebrow"]}>
-                  {mode === "html" ? "HTML SOURCE" : "MARKDOWN SOURCE"}
-                </span>
-                <span className={styles["rich-text-editor-source__hint"]}>
-                  {mode === "html"
-                    ? "Write HTML directly. The preview updates as you type."
-                    : "Write Markdown. It converts to HTML as you type."}
-                </span>
-              </div>
-              <span className={styles["rich-text-editor-source__format"]}>FORMATS TO HTML</span>
-            </div>
-
-            <div className={styles["rich-text-editor-source__panels"]}>
-              <section className={styles["rich-text-editor-source__panel"]}>
-                <div className={styles["rich-text-editor-source__panel-title"]}>
-                  <span>Source</span>
-                  <span>{mode === "html" ? "HTML" : "Markdown"}</span>
-                </div>
-                <div className={styles["rich-text-editor-code-frame"]}>
-                  <CodeMirror
-                    value={mode === "html" ? htmlSource : markdownSource}
-                    onChange={handleSourceChange}
-                    extensions={[
-                      mode === "html" ? htmlLanguage() : markdownLanguage(),
-                    ]}
-                    editable={!disabled}
-                    className={styles["rich-text-editor-code"]}
-                    aria-label={`${label} ${mode} source`}
-                    basicSetup={{
-                      lineNumbers: true,
-                      foldGutter: true,
-                      highlightActiveLine: true,
-                      bracketMatching: true,
-                      closeBrackets: true,
-                    }}
-                  />
-                </div>
-              </section>
-
-              <section className={styles["rich-text-editor-source__panel"]}>
-                <div className={styles["rich-text-editor-source__panel-title"]}>
-                  <span>Live preview</span>
-                  <span className={styles["rich-text-editor-source__safe-label"]}>
-                    Safe render
-                  </span>
-                </div>
-                <div className={styles["rich-text-editor-preview"]}>
-                  {sanitizedPreview ? (
-                    <div dangerouslySetInnerHTML={{ __html: sanitizedPreview }} />
-                  ) : (
-                    <div className={styles["rich-text-editor-preview__empty"]}>
-                      <span aria-hidden="true">✦</span>
-                      <span>Your rendered content will appear here</span>
-                    </div>
-                  )}
-                </div>
-              </section>
-            </div>
+        {mode !== "visual" && <div className={styles["rich-text-editor-source"]}>
+          <div className={styles["rich-text-editor-source__header"]}>
+            <div><span className={styles["rich-text-editor-source__eyebrow"]}>{mode === "html" ? "HTML SOURCE" : "MARKDOWN SOURCE"}</span><span className={styles["rich-text-editor-source__hint"]}>{mode === "html" ? "Write HTML directly. The preview updates as you type." : "Write Markdown. It converts to HTML as you type."}</span></div>
+            <span className={styles["rich-text-editor-source__format"]}>FORMATS TO HTML</span>
           </div>
-        )}
+          <div className={styles["rich-text-editor-source__panels"]}>
+            <section className={styles["rich-text-editor-source__panel"]}>
+              <div className={styles["rich-text-editor-source__panel-title"]}><span>Source</span><span>{mode === "html" ? "HTML" : "Markdown"}</span></div>
+              {mode === "html" ? <CodeEditorInput value={htmlSource || initialHtml} language="html" showLanguageSelector={false} onChange={handleHtmlChange} disabled={disabled} /> : <CodeEditorInput value={markdownSource} language="markdown" showLanguageSelector={false} onChange={handleMarkdownChange} disabled={disabled} />}
+            </section>
+            <section className={styles["rich-text-editor-source__panel"]}>
+              <div className={styles["rich-text-editor-source__panel-title"]}><span>Live preview</span><span className={styles["rich-text-editor-source__safe-label"]}>Safe render</span></div>
+              <div className={styles["rich-text-editor-preview"]}>{preview ? <div dangerouslySetInnerHTML={{ __html: preview }} /> : <div className={styles["rich-text-editor-preview__empty"]}><span aria-hidden="true">✦</span><span>Your rendered content will appear here</span></div>}</div>
+            </section>
+          </div>
+        </div>}
       </AppBox>
-      {helperText && (
-        <AppFormHelperText
-          error={error}
-          className={styles["rich-text-editor-helper-text"]}
-        >
-          {helperText}
-        </AppFormHelperText>
-      )}
+      {helperText && <AppFormHelperText error={error} className={styles["rich-text-editor-helper-text"]}>{helperText}</AppFormHelperText>}
     </AppBox>
   );
 };

@@ -25,7 +25,7 @@
 
 | Example                   | Fixture                                                                                                                                    | Features                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Component catalogue       | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Standalone form controls, buttons, editors, uploads, payment inputs, and table components                    |
+| Component catalogue       | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Standalone form controls, navigation, buttons, editors, uploads, payment inputs, and table components         |
 | Interactive form workflow | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | Fill sample data, edit values, submit current values as JSON, and switch to the formatted view mode          |
 | Additional components     | [`examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx`](examples/vite-demo/src/components/AdditionalComponentsShowcase.tsx) | Standalone controls, product sections, website editor, messaging, buttons, and pagination                    |
 | Shared UI                 | [`examples/vite-demo/src/sections.tsx`](examples/vite-demo/src/sections.tsx)                                                              | OpsChip variants, modal behavior, and PolyForm toast notifications                                           |
@@ -34,14 +34,10 @@
 ## Install and import
 
 ```sh
-npm install @simplishelf/polyform react react-dom react-hook-form @mui/material @mui/icons-material @mui/x-date-pickers @emotion/react @emotion/styled react-toastify
+npm install @simplishelf/polyform react react-dom react-hook-form @mui/material @mui/icons-material @emotion/react @emotion/styled
 ```
 
-PolyForm also installs its field-specific dependencies for rich text and phone input. If you use the `Address` field with the built-in country/state/city lookup, install the optional dataset package:
-
-```sh
-npm install country-state-city
-```
+PolyForm's code editor, rich text editor, phone controls, date controls, upload feedback, and field formatting are implemented in the package. They do not require editor, phone-formatting, date-formatting, or toast packages.
 
 Import the package stylesheet once in your app entry:
 
@@ -92,7 +88,7 @@ For Tailwind v3, use the usual `@tailwind base;`, `@tailwind components;`, and
 important modifier on a utility when it needs to override a more specific MUI
 or inline style.
 
-Mount a `ToastContainer` from `react-toastify` if you use the included file or image upload controls; those controls use it for upload validation and status messages. PolyForm also exports its own `ToastContainer` and `toast` API for application notifications.
+Mount PolyForm's `ToastContainer` if you want upload validation and status messages. The file and image controls use PolyForm's own `toast` API.
 
 ## One configuration for multiple cards
 
@@ -289,10 +285,28 @@ These controls are exported from the package root for screens that need a focuse
 | `ProductBasicInfoSection`, `ProductVariantsSection`                    | Focused product cards that accept the same field sections and React Hook Form state as `PolyForm`.               |
 | `AndOrFilterBuilder`                                                   | Nested AND/OR condition editor that emits a `PolyFormFilterModel`.                                               |
 | `SavedViewsNavigation`                                                 | Saved-view sidebar with selection, all-data view, filter-aware add/edit dialog, and delete callbacks.             |
+| `ExpressCheckout`                                                      | Saved-payment selector with caller-supplied method data, labels, row rendering, and new-method content.          |
 | `buildFilterSql`                                                       | Build SQL from a filter model with caller-defined base table, projections, and required join paths.               |
 | `PaginationComponent`                                                  | Item count and page navigation.                                                                                  |
 | `FileDropZone`, `CurrencyNumberInput`, `ColorSwatch`                   | Standalone file, currency amount, and color display controls.                                                    |
 | `PolyFormContentCard`, `PolyFormCardGrid`, `PolyFormActionRow`, `PolyFormActionButton`, `PolyFormCheckboxOption` | Composable card, layout, action, and checkbox building blocks. |
+
+### Navigation components
+
+PolyForm also owns reusable application and content navigation components. Import them from the focused navigation entry point:
+
+```tsx
+import {
+  EmailTemplateSidebarNavigation,
+  FeatureSidebarNavigation,
+  HorizontalTabsNavigation,
+  NavTabButtons,
+  PolyFormNavigation,
+  WebsiteProjectSidebarNavigation,
+} from "@simplishelf/polyform/navigation";
+```
+
+`PolyFormNavigation` composes a configurable header, profile menu, and collapsible sidebar. The feature and template sidebars take caller-owned items and callbacks; the project sidebar builds a selectable tree from file paths; horizontal tabs support icons, badges, keyboard navigation, and overflow scrolling. OpsCards now imports these components from PolyForm for its remaining screens.
 
 The Vite demo includes interactive samples of these components, including async hierarchical options, controlled product sections, package images, pickup inventory, and a live website project editor.
 
@@ -374,4 +388,4 @@ The package root and `@simplishelf/polyform/buttons` entry point export the butt
 | Pressable adapters | `PolyFormPressable`, `OpsPressable`, `StorefrontPressable` |
 | Wallet buttons | `ApplePayButton`, `GooglePayButton`, `PayPalButton`, `KlarnaButton`, `RazorpayButton`, `PaymentWalletGroup` |
 
-The demo groups these by use and provides working click feedback for each. Storefront components use the separate `@simplishelf/polyform/storefront` entry point and require `react-native` and `@simplishelf/threadcraft` in the consuming app.
+The demo groups these by use and provides working click feedback for each.

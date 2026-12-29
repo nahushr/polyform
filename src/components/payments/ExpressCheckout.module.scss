@@ -1,0 +1,204 @@
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d8e4dd;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+
+.header {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.125rem 1.25rem;
+  border-bottom: 1px solid #e5ece7;
+}
+
+.heading {
+  color: #18392b;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.description {
+  color: #62756a;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.content {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+}
+
+.savedMethods {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.savedMethodsLabel {
+  color: #294338;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.options {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.option,
+.newMethod {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d8e4dd;
+  border-radius: 0.75rem;
+  background: #fff;
+  transition: border-color 140ms ease, background-color 140ms ease;
+
+  &[data-selected="true"] {
+    border-color: #72bda0;
+    background: #f5fbf7;
+  }
+}
+
+.optionButton,
+.newMethodButton {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #078b69;
+    outline-offset: -2px;
+  }
+}
+
+.radio {
+  display: grid;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 1.125rem;
+  place-items: center;
+  border: 1.5px solid #85958a;
+  border-radius: 50%;
+
+  > span {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 50%;
+    background: #078b69;
+  }
+}
+
+.option[data-selected="true"] .radio,
+.newMethod[data-selected="true"] .radio {
+  border-color: #078b69;
+}
+
+.methodContent,
+.customMethodContent {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.3rem;
+}
+
+.methodTitle,
+.methodMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.methodTitle {
+  color: #203a2d;
+  font-size: 0.9rem;
+
+  strong {
+    font-weight: 650;
+  }
+}
+
+.lastFour {
+  color: #52665a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+}
+
+.methodMeta {
+  color: #65776b;
+  font-size: 0.78rem;
+}
+
+.defaultBadge {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  color: #146846;
+  background: #e5f5eb;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.addressToggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-top: 1px solid #e6eee9;
+  color: #557064;
+  background: transparent;
+  font: inherit;
+  font-size: 0.77rem;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: #087a5d;
+    background: #f7fbf8;
+  }
+}
+
+.address {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 0.875rem 0.75rem;
+  color: #62756a;
+  font-size: 0.78rem;
+}
+
+.newMethodContent {
+  padding: 0 0.875rem 0.875rem;
+}
+
+.additionalContent {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 0.875rem;
+  }
+
+  .optionButton,
+  .newMethodButton {
+    gap: 0.6rem;
+    padding: 0.75rem;
+  }
+}
