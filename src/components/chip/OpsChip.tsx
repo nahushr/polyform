@@ -374,317 +374,189 @@ function AddressPopoverContent({
   );
 }
 
-/** One configurable chip for labels, status, counts, lists, paired counts, accounts, and addresses. */
-export function OpsChip({
-  kind = "label",
-  label,
-  value,
-  color,
-  leadingIcon,
-  onClick,
-  onMouseDown,
-  tone = "cyan",
-  variant = "soft",
-  size = "small",
-  disabled = false,
-  testId = "super-data-grid-chip",
-  className,
-  title,
-  style,
-  "aria-label": ariaLabel,
-  "aria-haspopup": ariaHasPopup,
-  "aria-expanded": ariaExpanded,
-  labels,
-  colors,
-  fontColors,
-  icons,
-  fallbackLabel,
-  fallbackIcon,
-  fallbackColor,
-  fallbackFontColor,
-  items,
-  labelField,
-  titleField,
-  maxItems = 4,
-  row = {},
-  onItemClick,
-  countLabel,
-  zeroLabel,
-  moreItemsTitleTemplate,
-  segments = [],
-  addresses,
-  emptyText,
-  formattedLastLogin,
-  accountStatusLabels,
-  addressLabels,
-}: Readonly<GridChipProps>): JSX.Element {
-  const renderLabelChip = (chipLabel: React.ReactNode, props: Partial<GridChipProps> = {}): JSX.Element => {
-    const chipTone = props.tone ?? tone;
-    const chipColor = props.color ?? color ?? chipTone;
-    const chipVariant = props.variant ?? variant;
-    const toneClass = TONE_CLASSES[resolveTone(chipColor, chipTone)];
-    const variantClass = (() => {
-    if (chipVariant === "outlined") {
-        return styles.gridChipOutlined;
-    }
-    else if (chipVariant === "solid") {
-            return styles.gridChipSolid;
-        }
-        else {
-            return "";
-        }
-})();
-    const sizeClass = (props.size ?? size) === "medium" ? styles.gridChipMedium : "";
-    const itemTestId = props.testId ?? testId;
+type LabelChipRenderer = (label: React.ReactNode, overrides?: Partial<GridChipProps>) => JSX.Element;
+
+function createLabelChipRenderer(defaults: Readonly<GridChipProps>): LabelChipRenderer {
+  return (chipLabel, props = {}) => {
+    const chipTone = props.tone ?? defaults.tone ?? "cyan";
+    const chipColor = props.color ?? defaults.color ?? chipTone;
+    const chipVariant = props.variant ?? defaults.variant ?? "soft";
+    const variantClass = chipVariant === "outlined"
+      ? styles.gridChipOutlined
+      : chipVariant === "solid" ? styles.gridChipSolid : "";
+    const itemTestId = props.testId ?? defaults.testId ?? "super-data-grid-chip";
+    const itemClassName = props.className ?? defaults.className ?? "";
+    const leadingIcon = props.leadingIcon ?? defaults.leadingIcon;
     const content = (
       <>
-        {(props.leadingIcon ?? leadingIcon) != null && (
-          <ChipText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true" data-test-id={`${itemTestId}-icon`} data-testid={`${itemTestId}-icon`}>
-            {props.leadingIcon ?? leadingIcon}
-          </ChipText>
-        )}
-        <span data-test-id={`${itemTestId}-label`} data-testid={`${itemTestId}-label`}>
-          {chipLabel}
-        </span>
+        {leadingIcon != null && <ChipText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true" data-test-id={`${itemTestId}-icon`}>{leadingIcon}</ChipText>}
+        <span data-test-id={`${itemTestId}-label`}>{chipLabel}</span>
       </>
     );
+    const className = `${styles.listChip} ${TONE_CLASSES[resolveTone(chipColor, chipTone)]} ${variantClass} ${(props.size ?? defaults.size) === "medium" ? styles.gridChipMedium : ""} ${itemClassName}`.trim();
     const sharedProps = {
-      className: `${styles.listChip} ${toneClass} ${variantClass} ${sizeClass} ${props.className ?? className ?? ""}`.trim(),
+      className,
       "data-test-id": itemTestId,
-      "data-testid": itemTestId,
-      "aria-label": props["aria-label"] ?? ariaLabel,
-      "aria-haspopup": props["aria-haspopup"] ?? ariaHasPopup,
-      "aria-expanded": props["aria-expanded"] ?? ariaExpanded,
-      title: props.title ?? title,
-      style: chipInlineStyle(chipColor, chipVariant, props.style ?? style),
+      "aria-label": props["aria-label"] ?? defaults["aria-label"],
+      "aria-haspopup": props["aria-haspopup"] ?? defaults["aria-haspopup"],
+      "aria-expanded": props["aria-expanded"] ?? defaults["aria-expanded"],
+      title: props.title ?? defaults.title,
+      style: chipInlineStyle(chipColor, chipVariant, props.style ?? defaults.style),
     };
-    const clickHandler = props.onClick ?? onClick;
+    const clickHandler = props.onClick ?? defaults.onClick;
     return clickHandler ? (
-      <button
-        {...sharedProps}
-        type="button"
-        className={`${styles.gridChipButton} ${sharedProps.className}`}
-        onClick={clickHandler}
-        onMouseDown={props.onMouseDown ?? onMouseDown}
-        disabled={props.disabled ?? disabled}
-      >
+      <button {...sharedProps} type="button" className={`${styles.gridChipButton} ${className}`} onClick={clickHandler} onMouseDown={props.onMouseDown ?? defaults.onMouseDown} disabled={props.disabled ?? defaults.disabled}>
         {content}
       </button>
-    ) : (
-      <ChipText kind="inherit" component="span" {...sharedProps}>
-        {content}
-      </ChipText>
-    );
+    ) : <ChipText kind="inherit" component="span" {...sharedProps}>{content}</ChipText>;
   };
+}
 
-  if (kind === "status") {
-    const record = asRecord(value);
-    const raw = record?.status ?? record?.value ?? value;
-    const key = getValueText(raw);
-    const statusLabel = labels?.[key] || readText(record, ["label"]) || key || fallbackLabel || "";
-    if (!String(statusLabel).trim()) return emptyText ? <ChipText kind="secondary" component="span">{emptyText}</ChipText> : <></>;
-    const selectedColor = colors?.[key] ?? (readText(record, ["color"]) || color || fallbackColor || tone);
-    const selectedIcon = icons?.[key] ?? fallbackIcon;
-    const fontColor = fontColors?.[key] ?? fallbackFontColor;
-    return renderLabelChip(String(statusLabel), {
-      color: selectedColor,
-      leadingIcon: selectedIcon,
-      testId: testId === "super-data-grid-chip" ? "grid-status-badge" : testId,
-      style: (() => {
-    if (fontColor) {
-        return { color: toneSet.has(fontColor) ? TONE_COLORS[fontColor as GridChipTone] : fontColor };
-    }
-    else {
-        return undefined;
-    }
-})(),
-    });
-  }
+function renderStatusChip(props: Readonly<GridChipProps>, renderChip: LabelChipRenderer): JSX.Element {
+  const record = asRecord(props.value);
+  const raw = record?.status ?? record?.value ?? props.value;
+  const key = getValueText(raw);
+  const label = props.labels?.[key] || readText(record, ["label"]) || key || props.fallbackLabel || "";
+  if (!String(label).trim()) return props.emptyText ? <ChipText kind="secondary" component="span">{props.emptyText}</ChipText> : <></>;
+  const fontColor = props.fontColors?.[key] ?? props.fallbackFontColor;
+  const selectedFontColor = fontColor && toneSet.has(fontColor) ? TONE_COLORS[fontColor as GridChipTone] : fontColor;
+  return renderChip(String(label), {
+    color: props.colors?.[key] ?? readText(record, ["color"]) ?? props.color ?? props.fallbackColor ?? props.tone,
+    leadingIcon: props.icons?.[key] ?? props.fallbackIcon,
+    testId: props.testId === "super-data-grid-chip" ? "grid-status-badge" : props.testId,
+    style: selectedFontColor ? { color: selectedFontColor } : undefined,
+  });
+}
 
-  if (kind === "count") {
-    const record = asRecord(value);
-    const numeric = typeof value === "number" ? value : Number(record?.count ?? record?.value ?? value);
-    const count = Number.isFinite(numeric) ? numeric : 0;
-    const noun = countLabel?.trim();
-    const countText = (() => {
-    if (count <= 0 && zeroLabel) {
-        return zeroLabel;
-    }
-    else if (noun) {
-            return `${noun} ${count.toLocaleString()}`;
-        }
-        else {
-            return count.toLocaleString();
-        }
-})();
-    const chipContent = (() => {
-    if (count <= 0 && zeroLabel) {
-        return countText;
-    }
-    else if (noun) {
-            return (<span className={styles.gridChipCount}>
-          <ChipText kind="inherit" component="span" data-test-id={`${testId}-count-label`} data-testid={`${testId}-count-label`}>{noun}</ChipText>
-          <ChipText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${testId}-count-value`} data-testid={`${testId}-count-value`}>{count.toLocaleString()}</ChipText>
-        </span>);
-        }
-        else {
-            return countText;
-        }
-})();
-    return renderLabelChip(chipContent, {
-      leadingIcon,
-      disabled: disabled || count <= 0,
-      "aria-label": ariaLabel ?? countText,
-      testId: testId === "super-data-grid-chip" ? "grid-count-chip" : testId,
-    });
-  }
+function renderCountChip(props: Readonly<GridChipProps>, renderChip: LabelChipRenderer): JSX.Element {
+  const record = asRecord(props.value);
+  const numeric = typeof props.value === "number" ? props.value : Number(record?.count ?? record?.value ?? props.value);
+  const count = Number.isFinite(numeric) ? numeric : 0;
+  const noun = props.countLabel?.trim();
+  const countText = count <= 0 && props.zeroLabel ? props.zeroLabel : noun ? `${noun} ${count.toLocaleString()}` : count.toLocaleString();
+  const content = count <= 0 && props.zeroLabel
+    ? countText
+    : noun ? <span className={styles.gridChipCount}>
+      <ChipText kind="inherit" component="span" data-test-id={`${props.testId}-count-label`}>{noun}</ChipText>
+      <ChipText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${props.testId}-count-value`}>{count.toLocaleString()}</ChipText>
+    </span> : countText;
+  return renderChip(content, {
+    leadingIcon: props.leadingIcon,
+    disabled: (props.disabled ?? false) || count <= 0,
+    "aria-label": props["aria-label"] ?? countText,
+    testId: props.testId === "super-data-grid-chip" ? "grid-count-chip" : props.testId,
+  });
+}
 
-  if (kind === "list") {
-    const normalized = normalizeItems(value, items);
-    const badges = normalized.map((item) => ({ item, label: recordLabel(asRecord(item)?.[labelField ?? ""] ?? item, labelField) }))
-      .filter((badge) => badge.label);
-    if (!badges.length) return emptyText ? <ChipText kind="secondary" component="span">{emptyText}</ChipText> : <></>;
-    const visible = badges.slice(0, Math.max(0, maxItems));
-    const remaining = badges.length - visible.length;
-    return (
-      <span className={`${styles.gridBadgeList} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-badge-list" : testId}>
-        {visible.map(({ item, label: itemLabel }, index) => {
-          const record = asRecord(item);
-          const itemColor = readText(record, ["color"]) || color;
-          const itemTone = resolveTone(readText(record, ["tone"]), tone);
-          const itemTitle = readText(record, [titleField ?? "title", "description"]);
-          const itemIcon = record?.icon ?? record?.leadingIcon;
-          return (
-            <React.Fragment key={getStableRecordKey(record?.id, `${itemLabel}-${index}`)}>
-              {renderLabelChip(itemLabel, {
-                color: itemColor,
-                tone: itemTone,
-                leadingIcon: itemIcon as React.ReactNode,
-                title: itemTitle || undefined,
-                "aria-label": itemLabel,
-                onClick: onItemClick ? (event) => {
-                  event.stopPropagation();
-                  onItemClick(item, row);
-                } : onClick,
-                testId: `${testId === "super-data-grid-chip" ? "grid-badge-list" : testId}-${index}`,
-              })}
-            </React.Fragment>
-          );
-        })}
-        {remaining > 0 && renderLabelChip(`+${remaining}`, {
-          color: "slate",
-          title: applyTemplate(moreItemsTitleTemplate, { count: String(remaining) }),
-          testId: `${testId}-more`,
-        })}
+function renderListChip(props: Readonly<GridChipProps>, renderChip: LabelChipRenderer): JSX.Element {
+  const normalized = normalizeItems(props.value, props.items);
+  const badges = normalized.map((item) => ({ item, label: recordLabel(asRecord(item)?.[props.labelField ?? ""] ?? item, props.labelField) })).filter((badge) => badge.label);
+  if (!badges.length) return props.emptyText ? <ChipText kind="secondary" component="span">{props.emptyText}</ChipText> : <></>;
+  const maxItems = props.maxItems ?? 4;
+  const visible = badges.slice(0, Math.max(0, maxItems));
+  const remaining = badges.length - visible.length;
+  const listTestId = props.testId === "super-data-grid-chip" ? "grid-badge-list" : props.testId;
+  return (
+    <span className={`${styles.gridBadgeList} ${props.className ?? ""}`.trim()} data-test-id={listTestId}>
+      {visible.map(({ item, label }, index) => {
+        const record = asRecord(item);
+        const itemTitle = readText(record, [props.titleField ?? "title", "description"]);
+        const onClick = props.onItemClick ? (event: React.MouseEvent<HTMLButtonElement>) => {
+          event.stopPropagation();
+          props.onItemClick?.(item, props.row ?? {});
+        } : props.onClick;
+        return <React.Fragment key={getStableRecordKey(record?.id, `${label}-${index}`)}>{renderChip(label, {
+          color: readText(record, ["color"]) || props.color,
+          tone: resolveTone(readText(record, ["tone"]), props.tone ?? "cyan"),
+          leadingIcon: (record?.icon ?? record?.leadingIcon) as React.ReactNode,
+          title: itemTitle || undefined,
+          "aria-label": label,
+          onClick,
+          testId: `${listTestId}-${index}`,
+        })}</React.Fragment>;
+      })}
+      {remaining > 0 && renderChip(`+${remaining}`, {
+        color: "slate",
+        title: applyTemplate(props.moreItemsTitleTemplate, { count: String(remaining) }),
+        testId: `${props.testId}-more`,
+      })}
+    </span>
+  );
+}
+
+function renderDualChip(props: Readonly<GridChipProps>): JSX.Element {
+  const segments = props.segments ?? [];
+  const content = segments.map((segment, index) => {
+    const segmentColor = segment.color ?? (segment.tone ? TONE_COLORS[segment.tone] : undefined) ?? props.color ?? TONE_COLORS.slate;
+    return <React.Fragment key={`${segment.label}-${index}`}>
+      {index > 0 && <span className={styles.gridSplitChipDivider} aria-hidden="true" />}
+      <span className={styles.gridSplitChipSegment} style={{ "--grid-split-tone": segmentColor } as React.CSSProperties}>
+        {segment.icon && <span className={styles.gridSplitChipIcon} aria-hidden="true">{segment.icon}</span>}
+        <span>{segment.label}</span><strong>{segment.value}</strong>
       </span>
-    );
-  }
+    </React.Fragment>;
+  });
+  const accessibleName = props["aria-label"] ?? segments.map((segment) => `${getValueText(segment.value)} ${segment.label}`).join(", ");
+  const className = `${styles.gridSplitChip} ${props.className ?? ""}`.trim();
+  return props.onClick ? (
+    <button type="button" className={className} onClick={props.onClick} onMouseDown={props.onMouseDown} disabled={props.disabled} aria-label={accessibleName} data-test-id={props.testId === "super-data-grid-chip" ? "grid-split-count-chip" : props.testId} style={props.style}>{content}</button>
+  ) : (
+    <span className={`${className} ${styles.gridSplitChipStatic}`} aria-label={accessibleName} data-test-id={props.testId} style={props.style}>{content}</span>
+  );
+}
 
-  if (kind === "dual") {
-    const content = segments.map((segment, index) => {
-      const segmentColor = segment.color ?? (segment.tone ? TONE_COLORS[segment.tone] : undefined) ?? color ?? TONE_COLORS.slate;
-      return (
-        <React.Fragment key={`${segment.label}-${index}`}>
-          {index > 0 && <span className={styles.gridSplitChipDivider} aria-hidden="true" />}
-          <span className={styles.gridSplitChipSegment} style={{ "--grid-split-tone": segmentColor } as React.CSSProperties}>
-            {segment.icon && <span className={styles.gridSplitChipIcon} aria-hidden="true">{segment.icon}</span>}
-            <span>{segment.label}</span>
-            <strong>{segment.value}</strong>
-          </span>
-        </React.Fragment>
-      );
-    });
-    const name = ariaLabel ?? segments.map((segment) => `${getValueText(segment.value)} ${segment.label}`).join(", ");
-    const sharedClass = `${styles.gridSplitChip} ${className ?? ""}`.trim();
-    return (() => {
-    if (onClick) {
-        return (<button type="button" className={sharedClass} onClick={onClick} onMouseDown={onMouseDown} disabled={disabled} aria-label={name} data-test-id={testId === "super-data-grid-chip" ? "grid-split-count-chip" : testId} style={style}>
-        {content}
-      </button>);
-    }
-    else {
-        return (<span className={`${sharedClass} ${styles.gridSplitChipStatic}`} aria-label={name} data-test-id={testId} style={style}>
-        {content}
-      </span>);
-    }
-})();
-  }
+function renderAccountStatusChip(props: Readonly<GridChipProps>, renderChip: LabelChipRenderer): JSX.Element {
+  const account = asRecord(props.value) ?? {};
+  const isDeleted = account.isDeleted === true;
+  const isConfirmed = account.emailConfirmed === true;
+  const isLocked = account.locked === true;
+  const labels = props.accountStatusLabels;
+  const accountLabel = isDeleted ? labels?.inactive : isConfirmed ? labels?.active : labels?.pending;
+  const lockedLabel = isLocked ? labels?.locked : labels?.unlocked;
+  const lastLogin = props.formattedLastLogin || getValueText(account.lastLoginAt);
+  const loginTitle = applyTemplate(labels?.lastLoginTitleTemplate, { value: lastLogin });
+  const statusColor = isDeleted ? "slate" : isConfirmed ? "green" : "amber";
+  return <span className={`${styles.gridUserStatus} ${props.className ?? ""}`.trim()} data-test-id={props.testId === "super-data-grid-chip" ? "grid-user-status-chips" : props.testId}>
+    <span className={styles.gridBadgeList}>
+      {accountLabel && renderChip(accountLabel, { color: props.colors?.[accountLabel] ?? props.color ?? statusColor, testId: `${props.testId}-account` })}
+      {lockedLabel && renderChip(lockedLabel, { color: props.colors?.[lockedLabel] ?? props.color ?? (isLocked ? "rose" : "slate"), variant: "outlined", leadingIcon: isLocked ? <LockOutlinedIcon /> : <LockOpenOutlinedIcon />, testId: `${props.testId}-lock` })}
+    </span>
+    {lastLogin && <ChipText kind="secondary" component="span" className={styles.gridUserLastLogin} title={loginTitle}><AccessTimeOutlinedIcon aria-hidden="true" />{labels?.lastLoginPrefix}{lastLogin}</ChipText>}
+  </span>;
+}
 
-  if (kind === "account-status") {
-    const account = asRecord(value) ?? {};
-    const isDeleted = account.isDeleted === true;
-    const isConfirmed = account.emailConfirmed === true;
-    const isLocked = account.locked === true;
-    const accountLabel = (() => {
-    if (isDeleted) {
-        return accountStatusLabels?.inactive;
-    }
-    else if (isConfirmed) {
-            return accountStatusLabels?.active;
-        }
-        else {
-            return accountStatusLabels?.pending;
-        }
-})();
-    const lockedLabel = isLocked ? accountStatusLabels?.locked : accountStatusLabels?.unlocked;
-    const lastLogin = formattedLastLogin || getValueText(account.lastLoginAt);
-    const loginTitle = applyTemplate(accountStatusLabels?.lastLoginTitleTemplate, { value: lastLogin });
-    return (
-      <span className={`${styles.gridUserStatus} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-user-status-chips" : testId}>
-        <span className={styles.gridBadgeList}>
-          {accountLabel && renderLabelChip(accountLabel, {
-            color: colors?.[accountLabel] ?? color ?? ((() => {
-    if (isDeleted) {
-        return "slate";
-    }
-    else if (isConfirmed) {
-            return "green";
-        }
-        else {
-            return "amber";
-        }
-})()),
-            testId: `${testId}-account`,
-          })}
-          {lockedLabel && renderLabelChip(lockedLabel, {
-            color: colors?.[lockedLabel] ?? color ?? (isLocked ? "rose" : "slate"),
-            variant: "outlined",
-            leadingIcon: isLocked ? <LockOutlinedIcon /> : <LockOpenOutlinedIcon />,
-            testId: `${testId}-lock`,
-          })}
-        </span>
-        {lastLogin && <ChipText kind="secondary" component="span" className={styles.gridUserLastLogin} title={loginTitle}>
-          <AccessTimeOutlinedIcon aria-hidden="true" />
-          {accountStatusLabels?.lastLoginPrefix}{lastLogin}
-        </ChipText>}
-      </span>
-    );
-  }
+function renderAddressChipList(props: Readonly<GridChipProps>): JSX.Element {
+  const records = normalizeItems(props.value ?? props.addresses).map(asRecord).filter((item): item is Record<string, unknown> => item != null)
+    .map((address, index) => ({ address, index }))
+    .sort((left, right) => Number(right.address.isPrimary === true || right.address.primary === true) - Number(left.address.isPrimary === true || left.address.primary === true));
+  const testId = props.testId === "super-data-grid-chip" ? "grid-address-chips" : props.testId ?? "grid-address-chips";
+  if (!records.length) return props.emptyText ? <ChipText kind="secondary" component="span" data-test-id={props.testId}>{props.emptyText}</ChipText> : <></>;
+  return <span className={`${styles.gridAddressChips} ${props.className ?? ""}`.trim()} data-test-id={testId}>
+    {records.map(({ address, index }) => <AddressPopoverChip
+      key={getStableRecordKey(address.addressId ?? address.id, String(index))}
+      address={address}
+      index={index}
+      testId={testId}
+      color={readText(address, ["color"]) || props.color}
+      variant={props.variant ?? "soft"}
+      addressLabels={props.addressLabels}
+    />)}
+  </span>;
+}
 
-  if (kind === "addresses") {
-    const records = normalizeItems(value ?? addresses).map(asRecord).filter((item): item is Record<string, unknown> => item != null)
-      .map((address, index) => ({ address, index }))
-      .sort((a, b) => Number(b.address.isPrimary === true || b.address.primary === true) - Number(a.address.isPrimary === true || a.address.primary === true));
-    if (!records.length) return emptyText ? <ChipText kind="secondary" component="span" data-test-id={testId}>{emptyText}</ChipText> : <></>;
-    return (
-      <span className={`${styles.gridAddressChips} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}>
-        {records.map(({ address, index }) => (
-          <AddressPopoverChip
-            key={getStableRecordKey(address.addressId ?? address.id, String(index))}
-            address={address}
-            index={index}
-            testId={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}
-            color={readText(address, ["color"]) || color}
-            variant={variant}
-            addressLabels={addressLabels}
-          />
-        ))}
-      </span>
-    );
+/** One configurable chip for labels, status, counts, lists, paired counts, accounts, and addresses. */
+export function OpsChip(props: Readonly<GridChipProps>): JSX.Element {
+  const kind = props.kind ?? "label";
+  const renderChip = createLabelChipRenderer(props);
+  switch (kind) {
+    case "status": return renderStatusChip(props, renderChip);
+    case "count": return renderCountChip(props, renderChip);
+    case "list": return renderListChip(props, renderChip);
+    case "dual": return renderDualChip(props);
+    case "account-status": return renderAccountStatusChip(props, renderChip);
+    case "addresses": return renderAddressChipList(props);
+    default: return renderChip(props.label ?? getValueText(props.value));
   }
-
-  const singleLabel = label ?? getValueText(value);
-  return renderLabelChip(singleLabel);
 }
 
 export type OpsChipProps = GridChipProps;

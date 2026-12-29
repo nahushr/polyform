@@ -37,12 +37,8 @@ export default function SegmentedTabsInput<Value extends string>({
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ): void => {
-    let nextIndex = index;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % options.length;
-    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + options.length) % options.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = options.length - 1;
-    else return;
+    const nextIndex = getKeyboardTargetIndex(event.key, index, options.length);
+    if (nextIndex === undefined) return;
 
     event.preventDefault();
     const nextOption = options[nextIndex];
@@ -50,6 +46,14 @@ export default function SegmentedTabsInput<Value extends string>({
     onChange(nextOption.value);
     tabRefs.current[nextIndex]?.focus();
   };
+
+function getKeyboardTargetIndex(key: string, index: number, length: number): number | undefined {
+  if (key === "ArrowRight") return (index + 1) % length;
+  if (key === "ArrowLeft") return (index - 1 + length) % length;
+  if (key === "Home") return 0;
+  if (key === "End") return length - 1;
+  return undefined;
+}
 
   return (
     <div

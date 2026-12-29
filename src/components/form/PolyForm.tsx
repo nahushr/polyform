@@ -85,6 +85,27 @@ export const AddressFormController = AddressFormControllerComponent;
 export const RichTextEditor = RichTextEditorComponent;
 const LazyCodeEditorInput = lazy(() => import("../form-input/CodeEditorInput"));
 
+function requireLazyFetcher(fetchOptions: LazyFetchFunction | undefined, fieldName: string): LazyFetchFunction {
+  if (fetchOptions) return fetchOptions;
+  throw new Error(`LazyAutocomplete field "${fieldName}" requires fetchOptions.`);
+}
+
+function dateFieldValue(nextDate: Date | null, currentValue: unknown): Date | string | null {
+  if (!nextDate) return typeof currentValue === "string" ? "" : null;
+  if (typeof currentValue !== "string") return nextDate;
+  const year = nextDate.getFullYear();
+  const month = String(nextDate.getMonth() + 1).padStart(2, "0");
+  const day = String(nextDate.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function sliderFieldValue(type: FieldType, nextValue: number | number[]): number | number[] {
+  if (type === FieldType.RangeSlider) {
+    return Array.isArray(nextValue) ? nextValue : [nextValue, nextValue];
+  }
+  return Array.isArray(nextValue) ? nextValue[0] ?? 0 : nextValue;
+}
+
 export { FieldType };
 export type { LazyFetchFunction, LazyOption };
 
@@ -668,12 +689,6 @@ export const PolyForm = <
 
                   // Lazy Autocomplete field (server-side search with pagination)
                   case FieldType.LazyAutocomplete: {
-                  if (!fetchOptions) {
-                    throw new Error(
-                      "LazyAutocomplete fields require fetchOptions to be provided in the field configuration.",
-                    );
-                  }
-
                   // Cast value to the expected type for LazyAutocomplete
                   const rawValue = fieldProps.value as
                     string | number | null | undefined;
@@ -685,7 +700,7 @@ export const PolyForm = <
                       disabled={isFieldDisabled}
                       error={!!fieldError}
                       helperText={fieldError?.message}
-                      fetchOptions={fetchOptions}
+                      fetchOptions={requireLazyFetcher(fetchOptions, String(name))}
                       pageSize={lazyPageSize}
                       debounceMs={lazyDebounceMs}
                       maxHeight={maxHeight}
@@ -707,21 +722,7 @@ export const PolyForm = <
                         fieldProps.value as Date | string | null | undefined
                       }
                       onChange={(newDate: Date | null) => {
-                        if (!newDate) {
-                          fieldProps.onChange(
-                            typeof fieldProps.value === "string" ? "" : null,
-                          );
-                        } else if (typeof fieldProps.value === "string") {
-                          const y = newDate.getFullYear();
-                          const m = String(newDate.getMonth() + 1).padStart(
-                            2,
-                            "0",
-                          );
-                          const d = String(newDate.getDate()).padStart(2, "0");
-                          fieldProps.onChange(`${y}-${m}-${d}`);
-                        } else {
-                          fieldProps.onChange(newDate);
-                        }
+                        fieldProps.onChange(dateFieldValue(newDate, fieldProps.value));
                       }}
                       label={label}
                       variant={variant}
@@ -988,15 +989,7 @@ export const PolyForm = <
                       label={label}
                       value={fieldProps.value as number | number[] | undefined}
                       onChange={(nextValue) => {
-                        if (type === FieldType.RangeSlider) {
-                          fieldProps.onChange(
-                            Array.isArray(nextValue) ? nextValue : [nextValue, nextValue],
-                          );
-                        } else {
-                          fieldProps.onChange(
-                            Array.isArray(nextValue) ? nextValue[0] : nextValue,
-                          );
-                        }
+                        fieldProps.onChange(sliderFieldValue(type, nextValue));
                       }}
                       range={type === FieldType.RangeSlider}
                       min={sliderMin}

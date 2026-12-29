@@ -22,6 +22,8 @@ const severityMap: Record<string, AlertColor> = {
 
 const CloseIcon = (): JSX.Element => (
   <svg
+    aria-hidden="true"
+    focusable="false"
     width="16"
     height="16"
     viewBox="0 0 24 24"
@@ -141,8 +143,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
 
   return (
     <div
-      role={isCloseOnClick ? "button" : "alert"}
-      tabIndex={isCloseOnClick ? 0 : undefined}
+      role="alert"
       aria-live="polite"
       data-test-id={opts.dataTestId || `toast-item-${id}`}
       data-toast-type={type}
@@ -150,7 +151,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -10px, 0) scale(0.95)",
-        cursor: isCloseOnClick ? "pointer" : "default",
+        cursor: "default",
         position: "relative",
         overflow: "hidden",
         borderRadius: 12,
@@ -160,12 +161,6 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         color: "#ffffff",
         pointerEvents: "auto",
         transition: "opacity 180ms ease, transform 180ms ease",
-      }}
-      onClick={isCloseOnClick ? handleClick : undefined}
-      onKeyDown={(event) => {
-        if (!isCloseOnClick || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        handleClick();
       }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -208,7 +203,16 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
           },
         }}
       >
-        {content || (toast as any)?.message}
+        {isCloseOnClick ? (
+          <button
+            type="button"
+            className="tw-w-full tw-border-0 tw-bg-transparent tw-p-0 tw-text-left tw-text-inherit"
+            aria-label={closeButtonAriaLabel}
+            onClick={handleClick}
+          >
+            {content || (toast as any)?.message}
+          </button>
+        ) : content || (toast as any)?.message}
       </Alert>
 
       {/* Tailwind CSS progress countdown bar */}

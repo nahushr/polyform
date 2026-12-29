@@ -5,7 +5,7 @@ type Listener = () => void;
 
 class ToastStore {
   private toasts: ToastRecord[] = [];
-  private listeners = new Set<Listener>();
+  private readonly listeners = new Set<Listener>();
   private defaultOptions: ToastOptions = {
     position: "top-right",
     autoClose: 5000,

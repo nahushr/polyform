@@ -364,10 +364,10 @@ const getSliderTestValue = (
   ];
 };
 
-const getSafeAddressTestValue = async (
+const getSafeAddressTestValue = (
   field: FieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
-): Promise<unknown> => {
+): unknown => {
   try {
     return getAddressTestValue(field, identity);
   } catch {

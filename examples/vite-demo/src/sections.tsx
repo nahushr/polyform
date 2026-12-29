@@ -64,6 +64,7 @@ import {
   NumberStepperInput,
   OpsChip,
   OpsModal,
+  OpsModalContent,
   PaginationComponent,
   PasswordInput,
   PhoneInput,
@@ -202,10 +203,11 @@ function OpsModalDemo(): JSX.Element {
         title="Shipment details"
         subtitle="Order ORD-2048 · carrier pickup scheduled"
         closeButtonLabel="Close shipment details"
-        wrapContent
         actions={<PolyFormButton onClick={() => setOpen(false)}>Done</PolyFormButton>}
       >
-        <p style={{ margin: 0 }}>Your shipment is packed and ready for pickup at the Northstar warehouse.</p>
+        <OpsModalContent>
+          <p style={{ margin: 0 }}>Your shipment is packed and ready for pickup at the Northstar warehouse.</p>
+        </OpsModalContent>
       </OpsModal>
     </>
   );
@@ -3436,7 +3438,7 @@ export function InventoryBadges() {
           description: "Accessible modal with a focus trap, escape and backdrop handling, optional tabs, and caller-owned actions.",
           tags: ["Modal", "Dialog", "Accessible"],
           code: `import { useState } from "react";
-import { OpsModal } from "@simplishelf/polyform";
+import { OpsModal, OpsModalContent } from "@simplishelf/polyform";
 
 export function DetailsDialog() {
   const [open, setOpen] = useState(false);
@@ -3448,9 +3450,8 @@ export function DetailsDialog() {
         onClose={() => setOpen(false)}
         title="Shipment details"
         closeButtonLabel="Close details"
-        wrapContent
       >
-        <p>Your shipment is ready for pickup.</p>
+        <OpsModalContent><p>Your shipment is ready for pickup.</p></OpsModalContent>
       </OpsModal>
     </>
   );

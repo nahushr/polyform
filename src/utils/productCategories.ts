@@ -11,96 +11,108 @@ export interface ProductCategoryOption {
   isEnd: boolean;
 }
 
-const buildProductCategoryTree = (
-  paths: readonly string[],
-): { categories: ProductCategoryOption[]; childrenByParent: Map<number | null, ProductCategoryOption[]> } => {
-  interface PendingCategory {
-    name: string;
-    fullPath: string;
-    parentPath: string | null;
-    isEnd: boolean;
-    databaseCategoryId?: number;
-  }
+interface PendingCategory {
+  name: string;
+  fullPath: string;
+  parentPath: string | null;
+  isEnd: boolean;
+  databaseCategoryId?: number;
+}
 
-  const pendingCategories: PendingCategory[] = [];
-  const categoryByPath = new Map<string, PendingCategory>();
-  const databaseIdByLeafName = new Map(
-    ULTIMATE_COMPANY_PRODUCT_CATEGORY_LEAVES.map(({ categoryId, name }) => [name, categoryId]),
-  );
-
+function addTaxonomyPaths(paths: readonly string[], byPath: Map<string, PendingCategory>, pending: PendingCategory[]): void {
   for (const rawPath of paths) {
     const segments = rawPath.split(">").map((segment) => segment.trim()).filter(Boolean);
     let parentPath: string | null = null;
     let fullPath = "";
-
     for (const segment of segments) {
       fullPath = fullPath ? `${fullPath} > ${segment}` : segment;
-      let category = categoryByPath.get(fullPath);
-
+      let category = byPath.get(fullPath);
       if (!category) {
-        category = {
-          name: segment,
-          fullPath,
-          parentPath,
-          isEnd: true,
-        };
-        categoryByPath.set(fullPath, category);
-        pendingCategories.push(category);
+        category = { name: segment, fullPath, parentPath, isEnd: true };
+        byPath.set(fullPath, category);
+        pending.push(category);
       }
-
       if (parentPath !== null) {
-        const parent = categoryByPath.get(parentPath);
+        const parent = byPath.get(parentPath);
         if (parent) parent.isEnd = false;
       }
       parentPath = category.fullPath;
     }
   }
+}
 
-  // The test export includes exact database IDs for leaf nodes, but not the
-  // intermediate parent records. Keep those IDs and allocate collision-free
-  // local IDs only for parent nodes and path-only categories.
-  const representedLeafNames = new Set(
-    pendingCategories.filter((category) => category.isEnd).map((category) => category.name),
-  );
+function addUnrepresentedLeaves(
+  byPath: Map<string, PendingCategory>,
+  pending: PendingCategory[],
+): void {
+  const representedLeafNames = new Set(pending.filter((category) => category.isEnd).map((category) => category.name));
   for (const leaf of ULTIMATE_COMPANY_PRODUCT_CATEGORY_LEAVES) {
-    if (!representedLeafNames.has(leaf.name) && !categoryByPath.has(leaf.name)) {
-      const category: PendingCategory = {
-        name: leaf.name,
-        fullPath: leaf.name,
-        parentPath: null,
-        isEnd: true,
-        databaseCategoryId: leaf.categoryId,
-      };
-      categoryByPath.set(category.fullPath, category);
-      pendingCategories.push(category);
-    }
+    if (representedLeafNames.has(leaf.name) || byPath.has(leaf.name)) continue;
+    const category: PendingCategory = {
+      name: leaf.name,
+      fullPath: leaf.name,
+      parentPath: null,
+      isEnd: true,
+      databaseCategoryId: leaf.categoryId,
+    };
+    byPath.set(category.fullPath, category);
+    pending.push(category);
   }
+}
 
+function buildCategoryIds(pending: readonly PendingCategory[]): Map<string, number> {
+  const databaseIds = new Map(
+    ULTIMATE_COMPANY_PRODUCT_CATEGORY_LEAVES.map(({ categoryId, name }) => [name, categoryId]),
+  );
   const highestDatabaseId = Math.max(
     ...ULTIMATE_COMPANY_PRODUCT_CATEGORY_LEAVES.map(({ categoryId }) => categoryId),
   );
-  let nextLocalCategoryId = highestDatabaseId + 1;
-  const idByPath = new Map<string, number>();
-  for (const category of pendingCategories) {
-    const databaseCategoryId = category.databaseCategoryId
-      ?? (category.isEnd ? databaseIdByLeafName.get(category.name) : undefined);
-    idByPath.set(category.fullPath, databaseCategoryId ?? nextLocalCategoryId++);
+  let nextLocalId = highestDatabaseId + 1;
+  const ids = new Map<string, number>();
+  for (const category of pending) {
+    const databaseId = category.databaseCategoryId
+      ?? (category.isEnd ? databaseIds.get(category.name) : undefined);
+    ids.set(category.fullPath, databaseId ?? nextLocalId++);
   }
+  return ids;
+}
 
-  const categories: ProductCategoryOption[] = pendingCategories.map((category) => ({
-    categoryId: idByPath.get(category.fullPath) ?? nextLocalCategoryId++,
-    name: category.name,
-    fullPath: category.fullPath,
-    parentId: category.parentPath === null ? null : idByPath.get(category.parentPath) ?? null,
-    isEnd: category.isEnd,
-  }));
+function toCategoryOption(
+  category: PendingCategory,
+  ids: ReadonlyMap<string, number>,
+): ProductCategoryOption {
+  const categoryId = ids.get(category.fullPath) ?? 0;
+  const parentId = category.parentPath === null ? null : ids.get(category.parentPath) ?? null;
+  return { categoryId, name: category.name, fullPath: category.fullPath, parentId, isEnd: category.isEnd };
+}
+
+function groupCategoryChildren(
+  categories: readonly ProductCategoryOption[],
+): Map<number | null, ProductCategoryOption[]> {
   const childrenByParent = new Map<number | null, ProductCategoryOption[]>();
   for (const category of categories) {
     const siblings = childrenByParent.get(category.parentId) ?? [];
     siblings.push(category);
     childrenByParent.set(category.parentId, siblings);
   }
+  return childrenByParent;
+}
 
+const buildProductCategoryTree = (
+  paths: readonly string[],
+): { categories: ProductCategoryOption[]; childrenByParent: Map<number | null, ProductCategoryOption[]> } => {
+  const pendingCategories: PendingCategory[] = [];
+  const categoryByPath = new Map<string, PendingCategory>();
+
+  addTaxonomyPaths(paths, categoryByPath, pendingCategories);
+
+  // The test export includes exact database IDs for leaf nodes, but not the
+  // intermediate parent records. Keep those IDs and allocate collision-free
+  // local IDs only for parent nodes and path-only categories.
+  addUnrepresentedLeaves(categoryByPath, pendingCategories);
+  const idByPath = buildCategoryIds(pendingCategories);
+  const categories = pendingCategories.map((category) => toCategoryOption(category, idByPath));
+  const childrenByParent = groupCategoryChildren(categories);
   return { categories, childrenByParent };
 };
 

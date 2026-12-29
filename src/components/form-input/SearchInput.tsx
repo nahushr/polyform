@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 import { AppInputAdornment } from "../material-ui-component-wrappers";
 import { Search as SearchIcon } from "../material-ui-component-wrappers/icons";
@@ -52,15 +52,16 @@ const SearchInput = ({
     onSearch?.();
     onEnter?.();
   }, [onEnter, onSearch, searchDisabled]);
-  const actionAdornment = value && onClear ? (
-    <IconButton className={styles.searchButton} aria-label="Clear search" title="Clear search" onClick={onClear} disabled={disabled} size="small">
+  let actionAdornment: ReactNode = null;
+  if (value && onClear) {
+    actionAdornment = <IconButton className={styles.searchButton} aria-label="Clear search" title="Clear search" onClick={onClear} disabled={disabled} size="small">
       ✕
-    </IconButton>
-  ) : onSearch ? (
-    <IconButton className={styles.searchButton} aria-label={searchButtonLabel} title={searchButtonLabel} data-test-id={`${testId}-submit`} onClick={onSearch} disabled={searchDisabled} size="small">
+    </IconButton>;
+  } else if (onSearch) {
+    actionAdornment = <IconButton className={styles.searchButton} aria-label={searchButtonLabel} title={searchButtonLabel} data-test-id={`${testId}-submit`} onClick={onSearch} disabled={searchDisabled} size="small">
       <SearchIcon fontSize="small" aria-hidden="true" />
-    </IconButton>
-  ) : null;
+    </IconButton>;
+  }
 
   return (
     <TextFieldInput

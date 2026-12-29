@@ -46,69 +46,82 @@ const isIdentifierPart = (character: string): boolean =>
   /[A-Za-z0-9_$]/.test(character);
 const isDigit = (character: string): boolean => character >= "0" && character <= "9";
 
+interface HighlightToken {
+  end: number;
+  className: string;
+}
+
+function findQuotedTokenEnd(code: string, start: number, quote: string): number {
+  let end = start + 1;
+  while (end < code.length) {
+    if (code[end] === "\\") {
+      end += 2;
+      continue;
+    }
+    if (code[end] === quote) return end + 1;
+    end += 1;
+  }
+  return code.length;
+}
+
+function findTagTokenEnd(code: string, start: number): HighlightToken {
+  const closingTag = code[start + 1] === "/";
+  let end = start + (closingTag ? 2 : 1);
+  const nameStart = end;
+  while (end < code.length && /[A-Za-z0-9_.-]/.test(code[end] ?? "")) end += 1;
+  const name = code.slice(nameStart, end);
+  return { end, className: /^[A-Z]/.test(name) ? "pf-tok-comp" : "pf-tok-tag" };
+}
+
+function findIdentifierToken(code: string, start: number): HighlightToken {
+  let end = start + 1;
+  while (end < code.length && isIdentifierPart(code[end] ?? "")) end += 1;
+  const token = code.slice(start, end);
+  if (KEYWORDS.has(token)) return { end, className: "pf-tok-kw" };
+  let next = end;
+  while (next < code.length && /\s/.test(code[next] ?? "")) next += 1;
+  return code[next] === "=" ? { end, className: "pf-tok-prop" } : { end, className: "" };
+}
+
+function findHighlightToken(code: string, index: number): HighlightToken | undefined {
+  const current = code[index] ?? "";
+  if (code.startsWith("//", index)) {
+    const newline = code.indexOf("\n", index);
+    return { end: newline < 0 ? code.length : newline, className: "pf-tok-comment" };
+  }
+  if (code.startsWith("/*", index)) {
+    const close = code.indexOf("*/", index + 2);
+    return { end: close < 0 ? code.length : close + 2, className: "pf-tok-comment" };
+  }
+  if (["\"", "'", "`"].includes(current)) {
+    return { end: findQuotedTokenEnd(code, index, current), className: "pf-tok-str" };
+  }
+  if (current === "<" && (code[index + 1] === "/" || isIdentifierStart(code[index + 1] ?? ""))) {
+    return findTagTokenEnd(code, index);
+  }
+  if (isDigit(current)) {
+    let end = index + 1;
+    while (end < code.length && (isDigit(code[end] ?? "") || code[end] === ".")) end += 1;
+    return { end, className: "pf-tok-num" };
+  }
+  return isIdentifierStart(current) ? findIdentifierToken(code, index) : undefined;
+}
+
 function renderHighlightedTsx(code: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let plainStart = 0;
   let index = 0;
   let key = 0;
   while (index < code.length) {
-    const current = code[index] ?? "";
-    let end = index;
-    let cls = "";
-    if (code.startsWith("//", index)) {
-      end = code.indexOf("\n", index);
-      if (end < 0) end = code.length;
-      cls = "pf-tok-comment";
-    } else if (code.startsWith("/*", index)) {
-      const close = code.indexOf("*/", index + 2);
-      end = close < 0 ? code.length : close + 2;
-      cls = "pf-tok-comment";
-    } else if (current === "\"" || current === "'" || current === "`") {
-      const quote = current;
-      end = index + 1;
-      while (end < code.length) {
-        if (code[end] === "\\") {
-          end += 2;
-          continue;
-        }
-        if (code[end] === quote) {
-          end += 1;
-          break;
-        }
-        end += 1;
-      }
-      cls = "pf-tok-str";
-    } else if (current === "<" && (code[index + 1] === "/" || isIdentifierStart(code[index + 1] ?? ""))) {
-      end = index + (code[index + 1] === "/" ? 2 : 1);
-      const nameStart = end;
-      while (end < code.length && /[A-Za-z0-9_.-]/.test(code[end] ?? "")) end += 1;
-      const name = code.slice(nameStart, end);
-      cls = /^[A-Z]/.test(name) ? "pf-tok-comp" : "pf-tok-tag";
-    } else if (isDigit(current)) {
-      end = index + 1;
-      while (end < code.length && (isDigit(code[end] ?? "") || code[end] === ".")) end += 1;
-      cls = "pf-tok-num";
-    } else if (isIdentifierStart(current)) {
-      end = index + 1;
-      while (end < code.length && isIdentifierPart(code[end] ?? "")) end += 1;
-      const token = code.slice(index, end);
-      if (KEYWORDS.has(token)) {
-        cls = "pf-tok-kw";
-      } else {
-        let next = end;
-        while (next < code.length && /\s/.test(code[next] ?? "")) next += 1;
-        if (code[next] === "=") cls = "pf-tok-prop";
-      }
-    }
-
-    if (!cls || end <= index) {
+    const token = findHighlightToken(code, index);
+    if (!token?.className || token.end <= index) {
       index += 1;
       continue;
     }
     if (index > plainStart) nodes.push(code.slice(plainStart, index));
-    nodes.push(<span key={key++} className={cls}>{code.slice(index, end)}</span>);
-    index = end;
-    plainStart = end;
+    nodes.push(<span key={key++} className={token.className}>{code.slice(index, token.end)}</span>);
+    index = token.end;
+    plainStart = token.end;
   }
   if (plainStart < code.length) nodes.push(code.slice(plainStart));
   return nodes;

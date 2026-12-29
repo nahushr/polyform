@@ -20,35 +20,52 @@ export interface RichTextEditorProps {
 const isHtmlContent = (content: string): boolean => /^\s*(?:<!doctype\s+html|<!--|<[a-z][\w:-]*(?:\s|\/?>))/i.test(content);
 const escapeHtml = (value: string): string => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const markdownToHtml = (source: string): string => {
-  const lines = source.split(/\r?\n/);
-  const result: string[] = [];
-  let listType: "ul" | "ol" | null = null;
-  const closeList = (): void => {
-    if (listType) {
-      result.push(`</${listType}>`);
-    }
-    listType = null;
-  };
-  for (const line of lines) {
-    const heading = /^(#{1,6})\s+/.exec(line);
-    const bullet = /^\s*[-*+]\s+/.exec(line);
-    const numbered = /^\s*\d+\.\s+/.exec(line);
-    if (!line.trim()) { closeList(); continue; }
-    if (heading) { closeList(); const depth = heading[1]?.length ?? 1; result.push(`<h${depth}>${inlineMarkdown(line.slice(heading[0].length))}</h${depth}>`); continue; }
-    if (bullet || numbered) {
-      const nextType = bullet ? "ul" : "ol";
-      if (listType !== nextType) { closeList(); result.push(`<${nextType}>`); listType = nextType; }
-      const prefixLength = bullet?.[0].length ?? numbered?.[0].length ?? 0;
-      result.push(`<li>${inlineMarkdown(line.slice(prefixLength))}</li>`);
-      continue;
-    }
-    closeList();
-    if (/^>\s?/.test(line)) result.push(`<blockquote><p>${inlineMarkdown(line.replace(/^>\s?/, ""))}</p></blockquote>`);
-    else result.push(`<p>${inlineMarkdown(line)}</p>`);
+type MarkdownListType = "ul" | "ol" | null;
+
+function closeMarkdownList(listType: MarkdownListType): string {
+  return listType ? `</${listType}>` : "";
+}
+
+function renderMarkdownLine(
+  line: string,
+  activeList: MarkdownListType,
+): { html: string; listType: MarkdownListType } {
+  const heading = /^(#{1,6})\s+/.exec(line);
+  if (!line.trim()) return { html: closeMarkdownList(activeList), listType: null };
+  if (heading) {
+    const closeList = closeMarkdownList(activeList);
+    const depth = heading[1]?.length ?? 1;
+    const content = inlineMarkdown(line.slice(heading[0].length));
+    return { html: `${closeList}<h${depth}>${content}</h${depth}>`, listType: null };
   }
-  closeList();
-  return result.join("");
+
+  const bullet = /^\s*[-*+]\s+/.exec(line);
+  const numbered = /^\s*\d+\.\s+/.exec(line);
+  if (bullet || numbered) {
+    const nextType = bullet ? "ul" : "ol";
+    const openList = activeList === nextType ? "" : `${closeMarkdownList(activeList)}<${nextType}>`;
+    const prefixLength = bullet?.[0].length ?? numbered?.[0].length ?? 0;
+    return { html: `${openList}<li>${inlineMarkdown(line.slice(prefixLength))}</li>`, listType: nextType };
+  }
+
+  const closeList = closeMarkdownList(activeList);
+  const quote = /^>\s?/.exec(line);
+  const content = quote ? line.slice(quote[0].length) : line;
+  const html = quote
+    ? `<blockquote><p>${inlineMarkdown(content)}</p></blockquote>`
+    : `<p>${inlineMarkdown(content)}</p>`;
+  return { html: `${closeList}${html}`, listType: null };
+}
+
+const markdownToHtml = (source: string): string => {
+  let listType: MarkdownListType = null;
+  const result: string[] = [];
+  for (const line of source.split(/\r?\n/)) {
+    const rendered = renderMarkdownLine(line, listType);
+    result.push(rendered.html);
+    listType = rendered.listType;
+  }
+  return `${result.join("")}${closeMarkdownList(listType)}`;
 };
 
 function linkMarkdown(source: string): string {
@@ -107,6 +124,134 @@ const htmlToMarkdown = (html: string): string => {
   return Array.from(doc.body.childNodes).map(block).join("").trim();
 };
 
+function getEditorRange(editor: HTMLElement): Range | undefined {
+  const selection = editor.ownerDocument.getSelection();
+  if (!selection?.rangeCount) return undefined;
+  const range = selection.getRangeAt(0);
+  return editor.contains(range.commonAncestorContainer) ? range : undefined;
+}
+
+function placeCaretInside(element: HTMLElement, selection: Selection): void {
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  range.collapse(false);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+function applyInlineCommand(editor: HTMLElement, tagName: string, style?: string): void {
+  const selection = editor.ownerDocument.getSelection();
+  if (!selection) return;
+  const range = getEditorRange(editor) ?? editor.ownerDocument.createRange();
+  if (!getEditorRange(editor)) {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  const current = range.commonAncestorContainer instanceof Element
+    ? range.commonAncestorContainer.closest(tagName)
+    : range.commonAncestorContainer.parentElement?.closest(tagName);
+  if (current && editor.contains(current)) {
+    const parent = current.parentNode;
+    if (!parent) return;
+    while (current.firstChild) parent.insertBefore(current.firstChild, current);
+    current.remove();
+    return;
+  }
+  const wrapper = editor.ownerDocument.createElement(tagName);
+  if (style) wrapper.setAttribute("style", style);
+  const fragment = range.extractContents();
+  wrapper.appendChild(fragment);
+  if (!wrapper.hasChildNodes()) wrapper.appendChild(editor.ownerDocument.createElement("br"));
+  range.insertNode(wrapper);
+  placeCaretInside(wrapper, selection);
+}
+
+function applyBlockCommand(editor: HTMLElement, tagName: string): void {
+  const range = getEditorRange(editor);
+  if (!range) return;
+  const container = range.commonAncestorContainer;
+  const parent = container instanceof Element ? container : container.parentElement;
+  const block = parent?.closest("p,div,h1,h2,h3,h4,h5,h6,blockquote,pre");
+  if (block && editor.contains(block)) {
+    const replacement = editor.ownerDocument.createElement(tagName);
+    while (block.firstChild) replacement.appendChild(block.firstChild);
+    if (!replacement.hasChildNodes()) replacement.appendChild(editor.ownerDocument.createElement("br"));
+    block.replaceWith(replacement);
+    return;
+  }
+  const replacement = editor.ownerDocument.createElement(tagName);
+  replacement.appendChild(range.extractContents());
+  if (!replacement.hasChildNodes()) replacement.appendChild(editor.ownerDocument.createElement("br"));
+  range.insertNode(replacement);
+}
+
+function applyListCommand(editor: HTMLElement, tagName: "ul" | "ol"): void {
+  const range = getEditorRange(editor);
+  if (!range) return;
+  const container = range.commonAncestorContainer;
+  const parent = container instanceof Element ? container : container.parentElement;
+  const list = parent?.closest("ul,ol");
+  if (list && editor.contains(list)) {
+    if (list.tagName.toLowerCase() === tagName) {
+      const fragment = editor.ownerDocument.createDocumentFragment();
+      while (list.firstChild) {
+        const paragraph = editor.ownerDocument.createElement("p");
+        while (list.firstChild?.firstChild) paragraph.appendChild(list.firstChild.firstChild);
+        fragment.appendChild(paragraph);
+        list.firstChild?.remove();
+      }
+      list.replaceWith(fragment);
+    } else {
+      const replacement = editor.ownerDocument.createElement(tagName);
+      while (list.firstChild) replacement.appendChild(list.firstChild);
+      list.replaceWith(replacement);
+    }
+    return;
+  }
+  const listElement = editor.ownerDocument.createElement(tagName);
+  const item = editor.ownerDocument.createElement("li");
+  item.appendChild(range.extractContents());
+  if (!item.hasChildNodes()) item.appendChild(editor.ownerDocument.createElement("br"));
+  listElement.appendChild(item);
+  range.insertNode(listElement);
+}
+
+function applyRichTextCommand(editor: HTMLElement, command: string, argument?: string): void {
+  if (["bold", "italic", "underline", "strikeThrough"].includes(command)) {
+    const tagName = command === "bold" ? "strong" : command === "italic" ? "em" : command === "underline" ? "u" : "s";
+    applyInlineCommand(editor, tagName);
+    return;
+  }
+  if (command === "foreColor") {
+    applyInlineCommand(editor, "span", `color: ${argument ?? "inherit"}`);
+    return;
+  }
+  if (command === "formatBlock") {
+    applyBlockCommand(editor, (argument ?? "p").replace(/[<>]/g, ""));
+    return;
+  }
+  if (command === "insertUnorderedList" || command === "insertOrderedList") {
+    applyListCommand(editor, command === "insertUnorderedList" ? "ul" : "ol");
+    return;
+  }
+  const range = getEditorRange(editor);
+  if (!range) return;
+  if (command === "createLink" && argument) {
+    const anchor = editor.ownerDocument.createElement("a");
+    anchor.href = argument;
+    anchor.rel = "noopener noreferrer";
+    anchor.appendChild(range.extractContents());
+    if (!anchor.hasChildNodes()) anchor.textContent = argument;
+    range.insertNode(anchor);
+  }
+  if (command === "insertImage" && argument) {
+    const image = editor.ownerDocument.createElement("img");
+    image.src = argument;
+    image.alt = "";
+    range.insertNode(image);
+  }
+}
+
 const RichTextEditorComponent = ({
   className,
   value,
@@ -124,6 +269,9 @@ const RichTextEditorComponent = ({
   const [markdownSource, setMarkdownSource] = useState("");
   const [formatting, setFormatting] = useState(false);
   const lastEmittedRef = useRef<string | null>(null);
+  const lastVisualHtmlRef = useRef<string | null>(null);
+  const undoStackRef = useRef<string[]>([]);
+  const redoStackRef = useRef<string[]>([]);
   const initialHtml = useMemo(() => isHtmlContent(value ?? "") ? value ?? "" : markdownToHtml(value ?? ""), [value]);
   const preview = useMemo(() => sanitizeHtml(htmlSource || initialHtml), [htmlSource, initialHtml]);
 
@@ -133,11 +281,13 @@ const RichTextEditorComponent = ({
       return;
     }
     const incoming = isHtmlContent(value ?? "") ? value ?? "" : markdownToHtml(value ?? "");
+    const safeIncoming = sanitizeHtml(incoming);
     setHtmlSource(incoming);
     setMarkdownSource(isHtmlContent(value ?? "") ? htmlToMarkdown(incoming) : value ?? "");
-    if (editorRef.current && editorRef.current.innerHTML !== sanitizeHtml(incoming)) {
-      editorRef.current.innerHTML = sanitizeHtml(incoming);
+    if (editorRef.current && editorRef.current.innerHTML !== safeIncoming) {
+      editorRef.current.innerHTML = safeIncoming;
     }
+    lastVisualHtmlRef.current = safeIncoming;
   }, [value]);
 
   const emitHtml = useCallback((html: string): void => {
@@ -146,16 +296,35 @@ const RichTextEditorComponent = ({
     onChange(html);
   }, [onChange]);
 
-  const handleVisualInput = (): void => {
+  const handleVisualInput = (recordHistory = true): void => {
     const html = editorRef.current?.innerHTML ?? "";
+    const previous = lastVisualHtmlRef.current;
+    if (recordHistory && previous != null && previous !== html) {
+      undoStackRef.current.push(previous);
+      if (undoStackRef.current.length > 100) undoStackRef.current.shift();
+      redoStackRef.current = [];
+    }
+    lastVisualHtmlRef.current = html;
     setMarkdownSource(htmlToMarkdown(html));
     emitHtml(html);
   };
 
   const runCommand = (command: string, argument?: string): void => {
     if (disabled || !editorRef.current) return;
-    editorRef.current.focus();
-    document.execCommand(command, false, argument);
+    const editor = editorRef.current;
+    if (command === "undo" || command === "redo") {
+      const source = command === "undo" ? undoStackRef.current : redoStackRef.current;
+      const target = source.pop();
+      if (!target) return;
+      const destination = command === "undo" ? redoStackRef.current : undoStackRef.current;
+      destination.push(editor.innerHTML);
+      editor.innerHTML = target;
+      lastVisualHtmlRef.current = target;
+      handleVisualInput(false);
+      return;
+    }
+    editor.focus();
+    applyRichTextCommand(editor, command, argument);
     handleVisualInput();
   };
 
@@ -241,7 +410,7 @@ const RichTextEditorComponent = ({
             suppressContentEditableWarning
             data-placeholder={placeholder}
             aria-label={label ?? "Rich text editor"}
-            onInput={handleVisualInput}
+            onInput={() => handleVisualInput()}
           />
         </>}
 

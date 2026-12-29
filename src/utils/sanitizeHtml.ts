@@ -10,6 +10,46 @@ const safeUrl = (value: string): boolean => {
   return !/^(?:javascript|vbscript|file):/i.test(trimmed) && !/^data:/i.test(trimmed);
 };
 
+function sanitizeAttributes(element: Element): string[] {
+  const escapeAttribute = (value: string): string => value.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
+  const attributes: string[] = [];
+  for (const attribute of Array.from(element.attributes)) {
+    const name = attribute.name.toLowerCase();
+    const value = attribute.value;
+    if (name === "style") {
+      const styles = value.split(";").map((rule) => rule.trim()).filter(Boolean).flatMap((rule) => {
+        const separator = rule.indexOf(":");
+        if (separator < 0) return [];
+        const property = rule.slice(0, separator).trim().toLowerCase();
+        const styleValue = rule.slice(separator + 1).trim();
+        if (!ALLOWED_STYLE.has(property) || /url\s*\(|expression\s*\(/i.test(styleValue)) return [];
+        return [`${property}: ${styleValue}`];
+      });
+      if (styles.length) attributes.push(`style="${escapeAttribute(styles.join("; "))}"`);
+    } else if (["href", "src"].includes(name) && safeUrl(value)) {
+      attributes.push(`${name}="${escapeAttribute(value)}"`);
+    } else if (["alt", "title", "target", "rel"].includes(name)) {
+      attributes.push(`${name}="${escapeAttribute(value)}"`);
+    }
+  }
+  return attributes;
+}
+
+function serializeSanitizedNode(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return escapeText(node.textContent ?? "");
+  if (!(node instanceof Element)) return Array.from(node.childNodes).map(serializeSanitizedNode).join("");
+  const tag = node.tagName.toLowerCase();
+  const contents = Array.from(node.childNodes).map(serializeSanitizedNode).join("");
+  if (!ALLOWED_TAGS.has(tag)) return contents;
+
+  const attributes = sanitizeAttributes(node);
+  const hasTarget = attributes.some((attribute) => attribute.startsWith("target="));
+  const hasRel = attributes.some((attribute) => attribute.startsWith("rel="));
+  if (tag === "a" && hasTarget && !hasRel) attributes.push('rel="noopener noreferrer"');
+  const openTag = "<" + tag + (attributes.length ? " " + attributes.join(" ") : "") + ">";
+  return VOID_TAGS.has(tag) ? openTag : `${openTag}${contents}</${tag}>`;
+}
+
 /** Small allow-list HTML sanitizer for PolyForm previews and text labels. */
 export const sanitizeHtml = (html: string): string => {
   if (typeof DOMParser === "undefined") {
@@ -17,40 +57,6 @@ export const sanitizeHtml = (html: string): string => {
   }
 
   const documentNode = new DOMParser().parseFromString(html, "text/html");
-  const serialize = (node: Node): string => {
-    if (node.nodeType === Node.TEXT_NODE) return escapeText(node.textContent ?? "");
-    if (!(node instanceof Element)) return Array.from(node.childNodes).map(serialize).join("");
-    const tag = node.tagName.toLowerCase();
-    const contents = Array.from(node.childNodes).map(serialize).join("");
-    if (!ALLOWED_TAGS.has(tag)) return contents;
-
-    const attributes: string[] = [];
-    for (const attribute of Array.from(node.attributes)) {
-      const name = attribute.name.toLowerCase();
-      const value = attribute.value;
-      if (name === "style") {
-        const styles = value.split(";").map((rule) => rule.trim()).filter(Boolean).flatMap((rule) => {
-          const separator = rule.indexOf(":");
-          if (separator < 0) return [];
-          const property = rule.slice(0, separator).trim().toLowerCase();
-          const styleValue = rule.slice(separator + 1).trim();
-          if (!ALLOWED_STYLE.has(property) || /url\s*\(|expression\s*\(/i.test(styleValue)) return [];
-          return [`${property}: ${styleValue}`];
-        });
-        if (styles.length) attributes.push(`style="${styles.join("; ").replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`);
-      } else if (["href", "src"].includes(name) && safeUrl(value)) {
-        attributes.push(`${name}="${value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`);
-      } else if (["alt", "title", "target", "rel"].includes(name)) {
-        attributes.push(`${name}="${value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`);
-      }
-    }
-    if (tag === "a" && attributes.some((attribute) => attribute.startsWith("target=")) && !attributes.some((attribute) => attribute.startsWith("rel="))) {
-      attributes.push('rel="noopener noreferrer"');
-    }
-    const openTag = "<" + tag + (attributes.length ? " " + attributes.join(" ") : "") + ">";
-    return VOID_TAGS.has(tag) ? openTag : `${openTag}${contents}</${tag}>`;
-  };
-
-  return Array.from(documentNode.body.childNodes).map(serialize).join("");
+  return Array.from(documentNode.body.childNodes).map(serializeSanitizedNode).join("");
 };
 

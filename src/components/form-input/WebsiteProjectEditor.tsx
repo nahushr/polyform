@@ -173,39 +173,21 @@ const getFileTypeBadge = (
 ): { extension: string; type: string } => {
   const fileName = path.split("/").pop() ?? path;
   const extension = fileName.includes(".") ? extensionForPath(fileName) : "";
-
-  if (["html", "htm"].includes(extension)) return { extension, type: "html" };
-  if (["js", "jsx", "mjs", "cjs"].includes(extension)) {
-    return { extension, type: "javascript" };
-  }
-  if (["ts", "tsx"].includes(extension))
-    return { extension, type: "typescript" };
-  if (["css", "scss", "sass", "less"].includes(extension)) {
-    return { extension, type: "css" };
-  }
-  if (extension === "json") return { extension, type: "json" };
-  if (extension === "svg") return { extension, type: "svg" };
-  if (
-    ["png", "jpg", "jpeg", "webp", "gif", "ico", "avif"].includes(extension)
-  ) {
-    return { extension, type: "image" };
-  }
-  if (["woff", "woff2", "ttf", "otf"].includes(extension)) {
-    return { extension, type: "font" };
-  }
-  if (extension === "md") return { extension, type: "markdown" };
-  if (extension === "csv") return { extension, type: "data" };
-  if (["txt", "xml", "yml", "yaml", "webmanifest", "map"].includes(extension)) {
-    return { extension, type: "text" };
-  }
-  if (extension === "pdf") return { extension, type: "pdf" };
-  if (["mp4", "webm", "mov", "m4v"].includes(extension))
-    return { extension, type: "video" };
-  if (["mp3", "wav", "ogg", "m4a"].includes(extension))
-    return { extension, type: "audio" };
-  if (["zip", "gz", "tar", "7z", "rar"].includes(extension))
-    return { extension, type: "archive" };
-  return { extension, type: "other" };
+  const typeByExtension: Readonly<Record<string, string>> = {
+    html: "html", htm: "html",
+    js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
+    ts: "typescript", tsx: "typescript",
+    css: "css", scss: "css", sass: "css", less: "css",
+    json: "json", svg: "svg",
+    png: "image", jpg: "image", jpeg: "image", webp: "image", gif: "image", ico: "image", avif: "image",
+    woff: "font", woff2: "font", ttf: "font", otf: "font",
+    md: "markdown", csv: "data",
+    txt: "text", xml: "text", yml: "text", yaml: "text", webmanifest: "text", map: "text",
+    pdf: "pdf", mp4: "video", webm: "video", mov: "video", m4v: "video",
+    mp3: "audio", wav: "audio", ogg: "audio", m4a: "audio",
+    zip: "archive", gz: "archive", tar: "archive", "7z": "archive", rar: "archive",
+  };
+  return { extension, type: typeByExtension[extension] ?? "other" };
 };
 
 const GENERIC_FILE_LABELS: Readonly<Record<string, string>> = {
@@ -315,6 +297,65 @@ const normalizeImportedPaths = (files: Iterable<File>): Map<File, string> => {
   ]));
 };
 
+function validateImportSelection(
+  files: FileList,
+  maxFiles: number,
+  maxUploadBytes: number,
+): string | undefined {
+  if (files.length > maxFiles) return `Choose at most ${maxFiles} files per website project.`;
+  let inputBytes = 0;
+  for (const file of files) inputBytes += file.size;
+  if (inputBytes > maxUploadBytes) {
+    return `The selected project is larger than ${Math.round(maxUploadBytes / 1024 / 1024)} MB.`;
+  }
+  return undefined;
+}
+
+async function readImportedProjectFiles(
+  selectedFiles: FileList,
+): Promise<{ files: WebsiteProjectFile[]; error?: string }> {
+  const importedPaths = normalizeImportedPaths(selectedFiles);
+  const imported: WebsiteProjectFile[] = [];
+  for (const file of selectedFiles) {
+    const path = importedPaths.get(file) ?? normalizeProjectPath(file.name);
+    if (!isSafeProjectPath(path)) {
+      return { files: [], error: `The project contains an unsafe file path: ${path}` };
+    }
+    const contentType = contentTypeForPath(path, file.type);
+    if (!TEXT_FILE_EXTENSIONS.has(extensionForPath(path))) {
+      imported.push({
+        path,
+        content: encodeBase64(await file.arrayBuffer()),
+        contentEncoding: "BASE64",
+        contentType,
+      });
+      continue;
+    }
+    const source = await file.text();
+    const language = getLanguage(path);
+    const content = ["html", "css", "javascript", "typescript"].includes(language)
+      ? formatCodeSource(source, language)
+      : source;
+    imported.push({ path, content, contentEncoding: "UTF-8", contentType });
+  }
+  return { files: imported };
+}
+
+function mergeImportedProjectFiles(
+  project: WebsiteProject,
+  imported: readonly WebsiteProjectFile[],
+  maxFiles: number,
+): { files?: WebsiteProjectFile[]; folders?: string[]; error?: string } {
+  const mergedFiles = new Map(project.files.map((file) => [file.path, file]));
+  for (const file of imported) mergedFiles.set(file.path, file);
+  if (mergedFiles.size > maxFiles) return { error: `This project would contain more than ${maxFiles} files.` };
+  const mergedFolders = new Set(project.folders);
+  for (const file of imported) {
+    for (const folder of collectParentFolders(file.path)) mergedFolders.add(folder);
+  }
+  return { files: [...mergedFiles.values()], folders: [...mergedFolders] };
+}
+
 const collectParentFolders = (path: string): string[] => {
   const parts = normalizeProjectPath(path).split("/").slice(0, -1);
   return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
@@ -327,7 +368,7 @@ const buildFileTree = (
   const folders = new Set(
     project.folders.map(normalizeProjectPath).filter(Boolean),
   );
-  for (const folder of [...folders]) {
+  for (const folder of folders) {
     for (const parent of collectParentFolders(`${folder}/placeholder`))
       folders.add(parent);
   }
@@ -471,6 +512,39 @@ const rewriteFileReference = (
   return `${prefix}${relativePath}${suffix}`;
 };
 
+function findCssUrlEnd(css: string, start: number): number {
+  let index = start + 4;
+  let quote = "";
+  while (index < css.length) {
+    const character = css[index] ?? "";
+    if (character.codePointAt(0) === 92) {
+      index += 2;
+      continue;
+    }
+    if ((character === "'" || character === '"') && !quote) quote = character;
+    else if (character === quote) quote = "";
+    else if (character === ")" && !quote) return index;
+    index += 1;
+  }
+  return -1;
+}
+
+function rewriteCssUrlChunk(inner: string, rewrite: (reference: string) => string): string {
+  const leadingLength = inner.length - inner.trimStart().length;
+  const trailingLength = inner.length - inner.trimEnd().length;
+  const leading = inner.slice(0, leadingLength);
+  const trailing = trailingLength ? inner.slice(inner.length - trailingLength) : "";
+  const rawReference = inner.slice(leadingLength, inner.length - trailingLength);
+  const innerQuote = rawReference.startsWith("'") || rawReference.startsWith('"') ? rawReference[0] ?? "" : "";
+  const hasClosingQuote = innerQuote && rawReference.endsWith(innerQuote);
+  const reference = hasClosingQuote ? rawReference.slice(1, -1) : rawReference;
+  const rewritten = rewrite(reference);
+  const replacement = innerQuote && hasClosingQuote
+    ? leading + innerQuote + rewritten + innerQuote + trailing
+    : leading + rewritten + trailing;
+  return `url(${replacement})`;
+}
+
 function rewriteCssUrlReferences(css: string, rewrite: (reference: string) => string): string {
   const lower = css.toLowerCase();
   let result = "";
@@ -478,62 +552,46 @@ function rewriteCssUrlReferences(css: string, rewrite: (reference: string) => st
   while (cursor < css.length) {
     const start = lower.indexOf("url(", cursor);
     if (start < 0) return result + css.slice(cursor);
-    let end = start + 4;
-    let quote = "";
-    while (end < css.length) {
-      const character = css[end] ?? "";
-      if (character === "\\") {
-        end += 2;
-        continue;
-      }
-      if ((character === "'" || character === '"') && !quote) quote = character;
-      else if (character === quote) quote = "";
-      else if (character === ")" && !quote) break;
-      end += 1;
-    }
-    if (end >= css.length) return result + css.slice(cursor);
-
-    const inner = css.slice(start + 4, end);
-    const leading = inner.match(/^\s*/)?.[0] ?? "";
-    const trailing = inner.match(/\s*$/)?.[0] ?? "";
-    const rawReference = inner.slice(leading.length, inner.length - trailing.length);
-    const innerQuote = rawReference[0] === "'" || rawReference[0] === '"' ? rawReference[0] : "";
-    const reference = innerQuote && rawReference.endsWith(innerQuote)
-      ? rawReference.slice(1, -1)
-      : rawReference;
-    const replacement = innerQuote
-      ? leading + innerQuote + rewrite(reference) + innerQuote + trailing
-      : leading + rewrite(reference) + trailing;
-    result += css.slice(cursor, start) + "url(" + replacement + ")";
+    const end = findCssUrlEnd(css, start);
+    if (end < 0) return result + css.slice(cursor);
+    result += css.slice(cursor, start) + rewriteCssUrlChunk(css.slice(start + 4, end), rewrite);
     cursor = end + 1;
   }
   return result;
+}
+
+function findQuotedReferenceEnd(content: string, start: number, quote: string): number {
+  let index = start + 1;
+  while (index < content.length) {
+    const character = content[index] ?? "";
+    if (character.codePointAt(0) === 92) {
+      index += 2;
+      continue;
+    }
+    if (character === quote) return index;
+    if (character === "\n" || character === "\r") return -1;
+    index += 1;
+  }
+  return -1;
 }
 
 function rewriteQuotedReferences(content: string, rewrite: (reference: string) => string): string {
   let result = "";
   let cursor = 0;
   while (cursor < content.length) {
-    const quoteIndex = content.slice(cursor).search(/["'`]/);
-    if (quoteIndex < 0) return result + content.slice(cursor);
-    const start = cursor + quoteIndex;
+    const quoteMatch = /["'`]/.exec(content.slice(cursor));
+    if (!quoteMatch) return result + content.slice(cursor);
+    const start = cursor + (quoteMatch.index ?? 0);
     const quote = content[start] ?? "";
-    let end = start + 1;
-    while (end < content.length) {
-      if (content[end] === "\\") {
-        end += 2;
-        continue;
-      }
-      if (content[end] === quote) break;
-      if (content[end] === "\n" || content[end] === "\r") break;
-      end += 1;
-    }
-    if (end >= content.length || content[end] !== quote) {
+    const end = findQuotedReferenceEnd(content, start, quote);
+    if (end < 0) {
       result += content.slice(cursor, start + 1);
       cursor = start + 1;
       continue;
     }
-    result += content.slice(cursor, start + 1) + rewrite(content.slice(start + 1, end)) + quote;
+    const reference = content.slice(start + 1, end);
+    const rewritten = rewrite(reference);
+    result += content.slice(cursor, start) + quote + rewritten + quote;
     cursor = end + 1;
   }
   return result;
@@ -565,15 +623,139 @@ const toDataUrl = (file: WebsiteProjectFile): string => {
   return `data:${file.contentType};charset=utf-8,${encodeURIComponent(file.content)}`;
 };
 
+const protectClosingTag = (source: string, tagName: string): string =>
+  source.replace(new RegExp("</" + tagName, "gi"), "<" + String.fromCharCode(92) + "/" + tagName);
+
+const toScriptLiteral = (value: unknown): string =>
+  JSON.stringify(value).replace(/</g, String.fromCharCode(92) + "u003c");
+
 const rewriteCssAssets = (
   css: string,
   cssPath: string,
-  files: Map<string, WebsiteProjectFile>,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
 ): string => rewriteCssUrlReferences(css, (source) => {
   const assetPath = resolveLocalPath(source.trim(), cssPath);
   const asset = files.get(assetPath);
   return asset ? toDataUrl(asset) : source;
 });
+
+function escapePreviewAttribute(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+}
+
+function replacePreviewValues(html: string, values: Record<string, string>): string {
+  return html.replace(/\{\{([A-Z0-9_]+)\}\}/g, (token, key: string) => {
+    const value = values[key];
+    if (value == null) return token;
+    return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  });
+}
+
+function inlineStylesheetTag(
+  tag: string,
+  entryPath: string,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
+): string {
+  if (typeof DOMParser === "undefined") return tag;
+  const link = new DOMParser().parseFromString(tag, "text/html").querySelector("link");
+  if (!link?.getAttribute("rel")?.toLowerCase().includes("stylesheet")) return tag;
+  const href = link.getAttribute("href");
+  if (!href) return tag;
+  const cssPath = resolveLocalPath(href, entryPath);
+  const cssFile = files.get(cssPath);
+  if (!cssFile) return tag;
+  const cssText = cssFile.contentEncoding === "BASE64" ? decodeBase64Text(cssFile.content) : cssFile.content;
+  const media = link.getAttribute("media");
+  const mediaAttribute = media ? ` media="${escapePreviewAttribute(media)}"` : "";
+  return `<style${mediaAttribute}>${protectClosingTag(rewriteCssAssets(cssText, cssPath, files), "style")}</style>`;
+}
+
+function inlineStylesheets(
+  html: string,
+  entryPath: string,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
+): string {
+  return html.replace(/<link\b[^>]*>/gi, (tag) => inlineStylesheetTag(tag, entryPath, files));
+}
+
+function inlineExternalScriptTag(
+  tag: string,
+  entryPath: string,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
+): string {
+  if (typeof DOMParser === "undefined") return tag;
+  const script = new DOMParser().parseFromString(tag, "text/html").querySelector("script");
+  const source = script?.getAttribute("src");
+  if (!script || !source) return tag;
+  const scriptFile = files.get(resolveLocalPath(source, entryPath));
+  if (!scriptFile || scriptFile.contentEncoding === "BASE64") return tag;
+  const attributes = Array.from(script.attributes)
+    .filter((attribute) => attribute.name.toLowerCase() !== "src")
+    .map((attribute) => ` ${attribute.name}="${escapePreviewAttribute(attribute.value)}"`)
+    .join("");
+  return `<script${attributes}>${protectClosingTag(scriptFile.content, "script")}</script>`;
+}
+
+function inlineExternalScripts(
+  html: string,
+  entryPath: string,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
+): string {
+  return html.replace(/<script\b[^>]*>\s*<\/script>/gi, (tag) => inlineExternalScriptTag(tag, entryPath, files));
+}
+
+function isExternalAssetReference(value: string): boolean {
+  return value.startsWith("#") || value.startsWith("//") || /^(?:data|blob|https?):/i.test(value);
+}
+
+function inlinePreviewAssets(
+  html: string,
+  entryPath: string,
+  files: ReadonlyMap<string, WebsiteProjectFile>,
+): string {
+  return html.replace(/\b(src|poster|href)=(['"])([^'"]+)\2/gi, (attribute, name, quote, source) => {
+    const reference = String(source);
+    if (isExternalAssetReference(reference)) return attribute;
+    const resolvedPath = resolveLocalPath(reference, entryPath);
+    if (String(name).toLowerCase() === "href" && /\.html?$/i.test(resolvedPath)) return attribute;
+    const asset = files.get(resolvedPath);
+    return asset ? `${name}=${quote}${toDataUrl(asset)}${quote}` : attribute;
+  });
+}
+
+function addPreviewNavigation(html: string, entryPath: string, pages: readonly string[], values: Record<string, string>): string {
+  const navigationScript = String.raw`<script>(() => {
+    const entry = ${toScriptLiteral(entryPath)};
+    const pages = ${toScriptLiteral(pages)};
+    const storeDomain = ${toScriptLiteral(values.STORE_DOMAIN ?? "")};
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      const link = target instanceof Element ? target.closest("a[href]") : null;
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("//") || /^[a-z]+:/i.test(href)) return;
+      const url = new URL(href, "https://website-project-preview.invalid/" + entry);
+      if (url.pathname === "/products" && storeDomain) {
+        event.preventDefault();
+        window.open("https://" + storeDomain + "/products", "_blank", "noopener");
+        return;
+      }
+      const path = decodeURIComponent(url.pathname.split("/").filter(Boolean).join("/"));
+      if (pages.includes(path)) {
+        event.preventDefault();
+        parent.postMessage({ type: "website-project-navigate", path }, "*");
+      }
+    });
+  })();</script>`;
+  if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `${navigationScript}</body>`);
+  return `${html}${navigationScript}`;
+}
+
+function addPreviewPolicy(html: string): string {
+  const policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self' data: blob: https:; img-src data: blob: https:; style-src 'unsafe-inline' data: blob: https:; script-src 'unsafe-inline' 'unsafe-eval' data: blob: https:; connect-src 'none'; frame-src 'none';\">";
+  if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, (head) => `${head}${policy}`);
+  return `${policy}${html}`;
+}
 
 const buildPreviewDocument = (
   project: WebsiteProject,
@@ -591,68 +773,13 @@ const buildPreviewDocument = (
     project.files.map((file) => [normalizeProjectPath(file.path), file]),
   );
   const htmlPaths = [...files.keys()].filter((path) => path.toLowerCase().endsWith(".html") || path.toLowerCase().endsWith(".htm"));
-  let html =
-    entry.contentEncoding === "BASE64"
-      ? decodeBase64Text(entry.content)
-      : entry.content;
-  html = html.replace(/\{\{([A-Z0-9_]+)\}\}/g, (token, key: string) => {
-    const value = previewValues[key];
-    if (value == null) return token;
-    return value
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;");
-  });
-
-  html = html.replace(
-    /<link\b(?=[^>]*\brel\s*=\s*["']?stylesheet)([^>]*?)\bhref\s*=\s*(["'])([^"']+)\2([^>]*)>/gi,
-    (tag, before, _quote, href, after) => {
-      const cssPath = resolveLocalPath(String(href), normalizedEntryPath);
-      const cssFile = files.get(cssPath);
-      if (!cssFile) return tag;
-      const cssText =
-        cssFile.contentEncoding === "BASE64"
-          ? decodeBase64Text(cssFile.content)
-          : cssFile.content;
-      return `<style${before}${after}>${rewriteCssAssets(cssText, cssPath, files).replace(/<\/style/gi, "<\\/style")}</style>`;
-    },
-  );
-  html = html.replace(
-    /<script\b([^>]*?)\bsrc\s*=\s*(["'])([^"']+)\2([^>]*)>(?:\s*)<\/script>/gi,
-    (tag, before, _quote, src, after) => {
-      const scriptPath = resolveLocalPath(String(src), normalizedEntryPath);
-      const scriptFile = files.get(scriptPath);
-      if (!scriptFile || scriptFile.contentEncoding === "BASE64") return tag;
-      const attributes = `${String(before)}${String(after)}`;
-      return `<script${attributes}>${scriptFile.content.replace(/<\/script/gi, "<\\/script")}</script>`;
-    },
-  );
-  html = html.replace(
-    /\b(src|poster|href)=(['"])([^'"]+)\2/gi,
-    (attribute, name, quote, source) => {
-      const rawSource = String(source);
-      if (
-        rawSource.startsWith("#") ||
-        rawSource.startsWith("data:") ||
-        rawSource.startsWith("blob:")
-      )
-        return attribute;
-      const resolvedPath = resolveLocalPath(rawSource, normalizedEntryPath);
-      if (name.toLowerCase() === "href" && /\.html?$/i.test(resolvedPath))
-        return attribute;
-      const asset = files.get(resolvedPath);
-      return asset ? `${name}=${quote}${toDataUrl(asset)}${quote}` : attribute;
-    },
-  );
-  const navigationScript = `<script>(function(){var entry=${JSON.stringify(normalizedEntryPath).replace(/</g, "\\u003c")};var pages=${JSON.stringify(htmlPaths).replace(/</g, "\\u003c")};document.addEventListener('click',function(event){var link=event.target&&event.target.closest?event.target.closest('a[href]'):null;if(!link)return;var href=link.getAttribute('href')||'';if(!href||href.charAt(0)==='#'||/^(?:[a-z]+:|\\/\\/)/i.test(href))return;var url=new URL(href,'https://website-project-preview.invalid/'+entry);if(url.pathname==='/products'&&${JSON.stringify(previewValues.STORE_DOMAIN ?? "")}){event.preventDefault();window.open('https://'+${JSON.stringify(previewValues.STORE_DOMAIN ?? "")}+'/products','_blank','noopener');return}var path=decodeURIComponent(url.pathname.replace(/^\\//,''));if(pages.indexOf(path)>=0){event.preventDefault();parent.postMessage({type:'website-project-navigate',path:path},'*')}})})()</script>`;
-  html = html.includes("</body>")
-    ? html.replace(/<\/body>/i, `${navigationScript}</body>`)
-    : `${html}${navigationScript}`;
-  const previewPolicy =
-    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self' data: blob: https:; img-src data: blob: https:; style-src 'unsafe-inline' data: blob: https:; script-src 'unsafe-inline' 'unsafe-eval' data: blob: https:; connect-src 'none'; frame-src 'none';\">";
-  return /<head\b[^>]*>/i.test(html)
-    ? html.replace(/<head\b[^>]*>/i, (head) => `${head}${previewPolicy}`)
-    : `${previewPolicy}${html}`;
+  const source = entry.contentEncoding === "BASE64" ? decodeBase64Text(entry.content) : entry.content;
+  const withValues = replacePreviewValues(source, previewValues);
+  const withStyles = inlineStylesheets(withValues, normalizedEntryPath, files);
+  const withScripts = inlineExternalScripts(withStyles, normalizedEntryPath, files);
+  const withAssets = inlinePreviewAssets(withScripts, normalizedEntryPath, files);
+  const withNavigation = addPreviewNavigation(withAssets, normalizedEntryPath, htmlPaths, previewValues);
+  return addPreviewPolicy(withNavigation);
 };
 
 const WebsiteProjectEditor = ({
@@ -803,11 +930,8 @@ const WebsiteProjectEditor = ({
       )
         return;
       const requestedPath = normalizeProjectPath(request.path);
-      if (
-        project.files.some(
-          (file) => normalizeProjectPath(file.path) === requestedPath,
-        )
-      ) {
+      const knownPaths = project.files.map((file) => normalizeProjectPath(file.path));
+      if (knownPaths.includes(requestedPath)) {
         setPreviewPath(requestedPath);
       }
     };
@@ -852,70 +976,30 @@ const WebsiteProjectEditor = ({
   const importFolder = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ): Promise<void> => {
-  const selectedFiles = event.target.files;
+    const selectedFiles = event.target.files;
     event.target.value = "";
-  if (!selectedFiles?.length) return;
+    if (!selectedFiles?.length) return;
     setUploadError("");
-    if (selectedFiles.length > maxFiles) {
-      setUploadError(`Choose at most ${maxFiles} files per website project.`);
+    const selectionError = validateImportSelection(selectedFiles, maxFiles, maxUploadBytes);
+    if (selectionError) {
+      setUploadError(selectionError);
       return;
     }
-    let inputBytes = 0;
-    for (const file of selectedFiles) inputBytes += file.size;
-    if (inputBytes > maxUploadBytes) {
-      setUploadError(
-        `The selected project is larger than ${Math.round(maxUploadBytes / 1024 / 1024)} MB.`,
-      );
+    const importedResult = await readImportedProjectFiles(selectedFiles);
+    if (importedResult.error) {
+      setUploadError(importedResult.error);
       return;
     }
-    const importedPaths = normalizeImportedPaths(selectedFiles);
-    const imported: WebsiteProjectFile[] = [];
-    for (const file of selectedFiles) {
-      const path = importedPaths.get(file) ?? normalizeProjectPath(file.name);
-      if (!isSafeProjectPath(path)) {
-        setUploadError(`The project contains an unsafe file path: ${path}`);
-        return;
-      }
-      const contentType = contentTypeForPath(path, file.type);
-      if (TEXT_FILE_EXTENSIONS.has(extensionForPath(path))) {
-        const source = await file.text();
-        const language = getLanguage(path);
-        const content = ["html", "css", "javascript", "typescript"].includes(
-          language,
-        )
-          ? formatCodeSource(source, language)
-          : source;
-        imported.push({
-          path,
-          content,
-          contentEncoding: "UTF-8",
-          contentType,
-        });
-      } else {
-        imported.push({
-          path,
-          content: encodeBase64(await file.arrayBuffer()),
-          contentEncoding: "BASE64",
-          contentType,
-        });
-      }
-    }
-    const mergedFiles = new Map(project.files.map((file) => [file.path, file]));
-    for (const file of imported) mergedFiles.set(file.path, file);
-    if (mergedFiles.size > maxFiles) {
-      setUploadError(`This project would contain more than ${maxFiles} files.`);
+    const merged = mergeImportedProjectFiles(project, importedResult.files, maxFiles);
+    if (merged.error || !merged.files || !merged.folders) {
+      setUploadError(merged.error ?? "Unable to merge the selected files.");
       return;
-    }
-    const mergedFolders = new Set(project.folders);
-    for (const file of imported) {
-      for (const folder of collectParentFolders(file.path))
-        mergedFolders.add(folder);
     }
     updateProject({
-      folders: [...mergedFolders],
-      files: [...mergedFiles.values()],
+      folders: merged.folders,
+      files: merged.files,
     });
-    const indexFile = imported.find((file) => file.path === "index.html");
+    const indexFile = importedResult.files.find((file) => file.path === "index.html");
     if (indexFile) setSelectedPath(indexFile.path);
     setActivePanel("editor");
   };
@@ -926,7 +1010,7 @@ const WebsiteProjectEditor = ({
       setUploadError("Enter a name for the new file or folder.");
       return;
     }
-    if (name.split("/").some((part) => part === "..")) {
+  if (name.split("/").includes("..")) {
       setUploadError(
         "Use a path inside the project folder; parent folder paths are not allowed.",
       );
@@ -1417,8 +1501,6 @@ const WebsiteProjectEditor = ({
           {isFolder && isExpanded && (entry.children?.length ?? 0) > 0 && (
             <div
               className={styles.treeChildren}
-              role="group"
-              aria-label={`${entry.name} contents`}
             >
               {renderTreeEntries(entry.children ?? [])}
             </div>

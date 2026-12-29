@@ -111,61 +111,48 @@ function toSqlLiteral(value: unknown, type?: PolyFormFilterDataType): string {
   return escapedText;
 }
 
+const COMPARISON_SQL_OPERATORS: Readonly<Record<string, string>> = {
+  equals: "=", is: "=", not: "<>", "=": "=", "!=": "<>", ">": ">", ">=": ">=", "<": "<", "<=": "<=",
+  after: ">", onOrAfter: ">=", before: "<", onOrBefore: "<=", timeIs: "=", timeBefore: "<", timeAfter: ">",
+};
+
+function buildTextMatchSql(operator: string, expression: string, value: unknown): string | undefined {
+  const text = safeValueText(value);
+  if (operator === "contains") return `${expression} ILIKE ${toSqlLiteral(`%${text}%`)}`;
+  if (operator === "startsWith") return `${expression} ILIKE ${toSqlLiteral(`${text}%`)}`;
+  if (operator === "endsWith") return `${expression} ILIKE ${toSqlLiteral(`%${text}`)}`;
+  return undefined;
+}
+
+function buildMembershipSql(rule: PolyFormFilterRule, column: FilterSqlColumn): string | undefined {
+  if (["isAnyOf", "isOneOf", "isNotOneOf"].includes(rule.operator)) {
+    const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+    if (values.length === 0) return rule.operator === "isNotOneOf" ? "TRUE" : "FALSE";
+    const literals = values.map((entry) => toSqlLiteral(entry, column.type)).join(", ");
+    const operator = rule.operator === "isNotOneOf" ? "NOT IN" : "IN";
+    return `${column.expression} ${operator} (${literals})`;
+  }
+  if (rule.operator !== "containsOneOf") return undefined;
+  const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+  if (values.length === 0) return "FALSE";
+  const expressions = values.map((entry) => `${column.expression} ILIKE ${toSqlLiteral(`%${safeValueText(entry)}%`)}`);
+  return `(${expressions.join(" OR ")})`;
+}
+
 function buildRuleSql(
   rule: PolyFormFilterRule,
   columnsByField: ReadonlyMap<string, FilterSqlColumn>,
 ): string {
   const column = columnsByField.get(rule.field);
   if (!column || !rule.operator || (needsValue(rule.operator) && rule.value == null)) return "";
-
-  const value = rule.value;
-  const operators: Readonly<Record<string, string>> = {
-    equals: "=",
-    is: "=",
-    not: "<>",
-    "=": "=",
-    "!=": "<>",
-    ">": ">",
-    ">=": ">=",
-    "<": "<",
-    "<=": "<=",
-    after: ">",
-    onOrAfter: ">=",
-    before: "<",
-    onOrBefore: "<=",
-    timeIs: "=",
-    timeBefore: "<",
-    timeAfter: ">",
-  };
-
-  if (rule.operator === "isEmpty") {
-    return `( ${column.expression} IS NULL OR NULLIF(TRIM(${column.expression}::text), '') IS NULL )`;
-  }
-  if (rule.operator === "isNotEmpty") {
-    return `( ${column.expression} IS NOT NULL AND NULLIF(TRIM(${column.expression}::text), '') IS NOT NULL )`;
-  }
-  const valueText = safeValueText(value);
-  if (rule.operator === "contains") return `${column.expression} ILIKE ${toSqlLiteral("%" + valueText + "%")}`;
-  if (rule.operator === "startsWith") return `${column.expression} ILIKE ${toSqlLiteral(valueText + "%")}`;
-  if (rule.operator === "endsWith") return `${column.expression} ILIKE ${toSqlLiteral("%" + valueText)}`;
-
-  if (["isAnyOf", "isOneOf", "isNotOneOf"].includes(rule.operator)) {
-    const values = Array.isArray(value) ? value : [value];
-    if (values.length === 0) return rule.operator === "isNotOneOf" ? "TRUE" : "FALSE";
-    const literals = values.map((entry) => toSqlLiteral(entry, column.type)).join(", ");
-    return `${column.expression} ${rule.operator === "isNotOneOf" ? "NOT IN" : "IN"} (${literals})`;
-  }
-  if (rule.operator === "containsOneOf") {
-    const values = Array.isArray(value) ? value : [value];
-    if (values.length === 0) return "FALSE";
-    const expressions = values.map((entry) =>
-      column.expression + " ILIKE " + toSqlLiteral("%" + safeValueText(entry) + "%"),
-    );
-    return `(${expressions.join(" OR ")})`;
-  }
-
-  const sqlOperator = operators[rule.operator];
-  return sqlOperator ? `${column.expression} ${sqlOperator} ${toSqlLiteral(value, column.type)}` : "";
+  if (rule.operator === "isEmpty") return `( ${column.expression} IS NULL OR NULLIF(TRIM(${column.expression}::text), '') IS NULL )`;
+  if (rule.operator === "isNotEmpty") return `( ${column.expression} IS NOT NULL AND NULLIF(TRIM(${column.expression}::text), '') IS NOT NULL )`;
+  const textMatch = buildTextMatchSql(rule.operator, column.expression, rule.value);
+  if (textMatch) return textMatch;
+  const membership = buildMembershipSql(rule, column);
+  if (membership) return membership;
+  const operator = COMPARISON_SQL_OPERATORS[rule.operator];
+  return operator ? `${column.expression} ${operator} ${toSqlLiteral(rule.value, column.type)}` : "";
 }
 
 function buildGroupSql(

@@ -48,7 +48,6 @@ export interface OpsModalProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   onTabChange?: (tabId: string) => void;
   tabListLabel?: string;
   classNames?: OpsModalClassNames;
-  wrapContent?: boolean;
   dataTestId?: string;
   "data-test-id"?: string;
   disableCloseButton?: boolean;
@@ -112,7 +111,6 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       onTabChange,
       tabListLabel,
       classNames = {},
-      wrapContent = false,
       dataTestId,
       disableCloseButton = false,
       closeButtonLabel,
@@ -245,6 +243,11 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       }
     };
 
+    const modalBody = selectedTab ? (
+      <div className={joinClasses("ops-modal__tab-panel", classNames.tabPanel)} id={panelId} role="tabpanel" aria-labelledby={`${tabsId}-tab-${selectedTabIndex}`} tabIndex={0}>
+        {children}
+      </div>
+    ) : children;
     if ((!open && !keepMounted) || typeof document === "undefined") return null;
 
     const modal = (
@@ -257,7 +260,6 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
         data-open={open ? "true" : "false"}
         data-hide-backdrop={hideBackdrop ? "true" : undefined}
         data-test-id={dataTestId ?? dataTestIdAttribute}
-        onKeyDown={handleKeyDown}
       >
         <button
           type="button"
@@ -283,6 +285,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
           aria-labelledby={labelledBy}
           aria-describedby={ariaDescribedBy}
           tabIndex={-1}
+          onKeyDown={handleKeyDown}
         >
           {(title != null || subtitle != null || (onClose && !hideCloseButton && !disableCloseButton)) && (
             <OpsModalHeader id={titleId} className={joinClasses(headerClassName, classNames.header)}>
@@ -346,18 +349,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
               })}
             </div>
           )}
-          {(() => {
-    if (wrapContent || classNames.content != null || (tabs != null && tabs.length > 0)) {
-        return (<OpsModalContent className={classNames.content}>
-              {selectedTab ? (<div className={joinClasses("ops-modal__tab-panel", classNames.tabPanel)} id={panelId} role="tabpanel" aria-labelledby={`${tabsId}-tab-${selectedTabIndex}`} tabIndex={0}>
-                  {children}
-                </div>) : children}
-            </OpsModalContent>);
-    }
-    else {
-        return children;
-    }
-})()}
+          <OpsModalContent className={classNames.content}>{modalBody}</OpsModalContent>
           {actions != null && (
             <OpsModalActions className={classNames.actions}>{actions}</OpsModalActions>
           )}

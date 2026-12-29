@@ -8,17 +8,22 @@ export interface PaymentWalletButtonProps
   size?: "small" | "medium" | "large";
 }
 
+const createWalletClickHandler = (
+  disabled: boolean | undefined,
+  onPress: (() => void) | undefined,
+  onClick: React.MouseEventHandler<HTMLButtonElement> | undefined,
+): React.MouseEventHandler<HTMLButtonElement> => (event) => {
+  if (disabled) return;
+  onPress?.();
+  onClick?.(event);
+};
+
 /**
  * Official Apple Pay Button
  * Conforms to Apple Human Interface Guidelines: black background with official white Apple logo & Pay mark.
  */
 export const ApplePayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonProps>(
   ({ className = "", fullWidth = false, size = "medium", onPress, onClick, disabled, ...rest }, ref) => {
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      onPress?.();
-      onClick?.(e);
-    };
 
     const appleIconSize = (() => {
     if (size === "small") {
@@ -49,7 +54,7 @@ export const ApplePayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
         type="button"
         aria-label="Pay with Apple Pay"
         className={`${styles.walletBtn} ${styles.applePay} ${fullWidth ? styles.fullWidth : ""} ${styles[size]} ${className}`.trim()}
-        onClick={handleClick}
+        onClick={createWalletClickHandler(disabled, onPress, onClick)}
         disabled={disabled}
         {...rest}
       >
@@ -89,11 +94,6 @@ ApplePayButton.displayName = "ApplePayButton";
  */
 export const GooglePayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonProps>(
   ({ className = "", fullWidth = false, size = "medium", onPress, onClick, disabled, ...rest }, ref) => {
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      onPress?.();
-      onClick?.(e);
-    };
 
     const iconSize = (() => {
     if (size === "small") {
@@ -113,7 +113,7 @@ export const GooglePayButton = forwardRef<HTMLButtonElement, PaymentWalletButton
         type="button"
         aria-label="Pay with Google Pay"
         className={`${styles.walletBtn} ${styles.googlePay} ${fullWidth ? styles.fullWidth : ""} ${styles[size]} ${className}`.trim()}
-        onClick={handleClick}
+        onClick={createWalletClickHandler(disabled, onPress, onClick)}
         disabled={disabled}
         {...rest}
       >
@@ -177,11 +177,6 @@ GooglePayButton.displayName = "GooglePayButton";
  */
 export const PayPalButton = forwardRef<HTMLButtonElement, PaymentWalletButtonProps>(
   ({ className = "", fullWidth = false, size = "medium", onPress, onClick, disabled, ...rest }, ref) => {
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      onPress?.();
-      onClick?.(e);
-    };
 
     return (
       <button
@@ -189,7 +184,7 @@ export const PayPalButton = forwardRef<HTMLButtonElement, PaymentWalletButtonPro
         type="button"
         aria-label="Pay with PayPal"
         className={`${styles.walletBtn} ${styles.paypal} ${fullWidth ? styles.fullWidth : ""} ${styles[size]} ${className}`.trim()}
-        onClick={handleClick}
+        onClick={createWalletClickHandler(disabled, onPress, onClick)}
         disabled={disabled}
         {...rest}
       >
@@ -273,11 +268,6 @@ PayPalButton.displayName = "PayPalButton";
  */
 export const KlarnaButton = forwardRef<HTMLButtonElement, PaymentWalletButtonProps>(
   ({ className = "", fullWidth = false, size = "medium", onPress, onClick, disabled, ...rest }, ref) => {
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      onPress?.();
-      onClick?.(e);
-    };
 
     return (
       <button
@@ -285,7 +275,7 @@ export const KlarnaButton = forwardRef<HTMLButtonElement, PaymentWalletButtonPro
         type="button"
         aria-label="Pay with Klarna"
         className={`${styles.walletBtn} ${styles.klarna} ${fullWidth ? styles.fullWidth : ""} ${styles[size]} ${className}`.trim()}
-        onClick={handleClick}
+        onClick={createWalletClickHandler(disabled, onPress, onClick)}
         disabled={disabled}
         {...rest}
       >
@@ -323,11 +313,6 @@ KlarnaButton.displayName = "KlarnaButton";
  */
 export const RazorpayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonProps>(
   ({ className = "", fullWidth = false, size = "medium", onPress, onClick, disabled, ...rest }, ref) => {
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      onPress?.();
-      onClick?.(e);
-    };
 
     return (
       <button
@@ -335,7 +320,7 @@ export const RazorpayButton = forwardRef<HTMLButtonElement, PaymentWalletButtonP
         type="button"
         aria-label="Pay with Razorpay"
         className={`${styles.walletBtn} ${styles.razorpay} ${fullWidth ? styles.fullWidth : ""} ${styles[size]} ${className}`.trim()}
-        onClick={handleClick}
+        onClick={createWalletClickHandler(disabled, onPress, onClick)}
         disabled={disabled}
         {...rest}
       >

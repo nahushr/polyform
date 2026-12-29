@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ForwardedRef, ReactNode } from "react";
-import { Controller, useFieldArray, useForm, useWatch, type Path } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch, type Control, type Path, type UseFormSetValue } from "react-hook-form";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import {
@@ -195,29 +195,16 @@ const createId = (prefix: string): string => {
 };
 
 function getOperators(column: PolyFormFilterField | undefined, labels: AndOrFilterBuilderLabels): Array<{ value: string; label: string }> {
-  const values = (() => {
-    if (column?.type === "list") {
-        return LIST_OPERATORS;
-    }
-    else if (column?.type === "number") {
-            return NUMBER_OPERATORS;
-        }
-        else if (column?.type === "boolean") {
-                return ["is"];
-            }
-            else if (column?.type === "date") {
-                    return DATE_OPERATORS;
-                }
-                else if (column?.type === "dateTime") {
-                        return DATE_OPERATORS;
-                    }
-                    else if (column?.type === "time") {
-                            return TIME_OPERATORS;
-                        }
-                        else {
-                            return TEXT_OPERATORS;
-                        }
-})();
+  const operatorsByType: Readonly<Partial<Record<PolyFormFilterDataType, readonly string[]>>> = {
+    list: LIST_OPERATORS,
+    number: NUMBER_OPERATORS,
+    boolean: ["is"],
+    date: DATE_OPERATORS,
+    dateTime: DATE_OPERATORS,
+    time: TIME_OPERATORS,
+    string: TEXT_OPERATORS,
+  };
+  const values = operatorsByType[column?.type ?? "string"] ?? TEXT_OPERATORS;
   return values.map((value) => ({ value, label: labels.operators[value] ?? value }));
 }
 
@@ -252,22 +239,25 @@ function emptyValueForType(type?: PolyFormFilterDataType): unknown {
   return type === "time" ? null : "";
 }
 
+function dateTimeToDraft(value: unknown): string {
+  if (!(value instanceof Date || typeof value === "string" || typeof value === "number")) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 16);
+}
+
+function timeToDraft(value: unknown): Date | null {
+  if (value instanceof Date) return value;
+  if (typeof value !== "string") return null;
+  const [hours, minutes, seconds = "0"] = value.split(":");
+  const date = new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function valueToDraft(value: unknown, type?: PolyFormFilterDataType): unknown {
-  if (type === "dateTime" && (value instanceof Date || typeof value === "string" || typeof value === "number")) {
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return localDate.toISOString().slice(0, 16);
-  }
-  if (type === "time") {
-    if (value instanceof Date) return value;
-    if (typeof value === "string") {
-      const [hours, minutes, seconds = "0"] = value.split(":");
-      const date = new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds));
-      return Number.isNaN(date.getTime()) ? null : date;
-    }
-    return null;
-  }
+  if (type === "dateTime") return dateTimeToDraft(value);
+  if (type === "time") return timeToDraft(value);
   if (type === "date" && value instanceof Date) {
     const month = String(value.getUTCMonth() + 1).padStart(2, "0");
     const day = String(value.getUTCDate()).padStart(2, "0");
@@ -344,25 +334,26 @@ function getPath(index: number, key: keyof FilterCondition): Path<FilterFormValu
   return `conditions.${index}.${key}` as Path<FilterFormValues>;
 }
 
+function valueForRule(condition: FilterCondition, column: PolyFormFilterField | undefined): unknown {
+  const { operator, value } = condition;
+  if (MULTI_VALUE_OPERATORS.has(operator)) {
+    return typeof value === "string" ? value.split(";").map((entry) => entry.trim()).filter(Boolean) : value;
+  }
+  if (!needsValue(operator)) return value;
+  if (column?.type === "number") return Number(value);
+  if (column?.type === "boolean") return value === true || value === "true";
+  if (column?.type === "dateTime") {
+    const parsed = new Date(String(value));
+    return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString();
+  }
+  if (column?.type === "time") return value instanceof Date ? localTimeValue(value) : value;
+  return value;
+}
+
 function conditionToRule(condition: FilterCondition, columns: readonly PolyFormFilterField[]): PolyFormFilterRule | undefined {
   if (!condition.field || !condition.operator || (needsValue(condition.operator) && !hasValue(condition.value))) return undefined;
   const column = columns.find((item) => item.field === condition.field);
-  let value: unknown = condition.value;
-  if (MULTI_VALUE_OPERATORS.has(condition.operator)) {
-    value = typeof condition.value === "string"
-      ? condition.value.split(";").map((entry) => entry.trim()).filter(Boolean)
-      : condition.value;
-  } else if (column?.type === "number" && needsValue(condition.operator)) {
-    value = Number(condition.value);
-  } else if (column?.type === "boolean") {
-    value = condition.value === true || condition.value === "true";
-  } else if (column?.type === "dateTime" && needsValue(condition.operator)) {
-    const parsed = new Date(String(condition.value));
-    value = Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString();
-  } else if (column?.type === "time" && needsValue(condition.operator)) {
-    value = condition.value instanceof Date ? localTimeValue(condition.value) : condition.value;
-  }
-  return { id: condition.id, field: condition.field, operator: condition.operator, value };
+  return { id: condition.id, field: condition.field, operator: condition.operator, value: valueForRule(condition, column) };
 }
 
 function compileGroup(
@@ -449,6 +440,341 @@ function compiledConditionCount(group: PolyFormFilterGroup): number {
   return group.rules.reduce(
     (count, rule) => count + (isQueryGroup(rule) ? compiledConditionCount(rule) : 1),
     0,
+  );
+}
+
+function filterInputType(type: PolyFormFilterDataType | undefined): string {
+  if (type === "dateTime") return "datetime-local";
+  if (type === "date" || type === "time") return type;
+  return type === "number" ? "number" : "text";
+}
+
+function formatConditionValue(value: unknown, type?: PolyFormFilterDataType): string {
+  if (Array.isArray(value)) return value.join(";");
+  if (type === "time" && value instanceof Date) return localTimeValue(value);
+  return safeFilterText(value);
+}
+
+function formatPreviewValue(value: unknown): string {
+  if (Array.isArray(value)) return value.join(", ");
+  if (typeof value === "boolean") return value ? "True" : "False";
+  if (value == null || value === "") return "—";
+  return safeFilterText(value);
+}
+
+interface FilterConditionCardProps {
+  conditionId: string;
+  condition: FilterCondition;
+  index: number;
+  column?: PolyFormFilterField;
+  filterableColumns: readonly PolyFormFilterField[];
+  labels: AndOrFilterBuilderLabels;
+  control: Control<FilterFormValues>;
+  setValue: UseFormSetValue<FilterFormValues>;
+  onRemove: (conditionId: string) => void;
+}
+
+function FilterConditionCard({
+  conditionId,
+  condition,
+  index,
+  column,
+  filterableColumns,
+  labels,
+  control,
+  setValue,
+  onRemove,
+}: Readonly<FilterConditionCardProps>): JSX.Element {
+  const fieldPath = getPath(index, "field");
+  const operatorPath = getPath(index, "operator");
+  const valuePath = getPath(index, "value");
+  const showValue = needsValue(condition.operator);
+  const valueType = filterInputType(column?.type);
+  const displayValue = formatConditionValue(condition.value, column?.type);
+
+  const renderValueInput = (): ReactNode => {
+    if (!showValue) return <div className={styles.noValue}>{labels.noValueRequired}</div>;
+    if (column?.type === "boolean") {
+      return (
+        <Controller
+          control={control}
+          name={valuePath}
+          render={({ field }) => (
+            <SelectInput
+              {...field}
+              size="small"
+              label={labels.value}
+              options={[
+                { value: "true", label: labels.booleanValues.true },
+                { value: "false", label: labels.booleanValues.false },
+              ]}
+              placeholder={labels.chooseValue}
+              disabled={!condition.field || !condition.operator}
+              value={field.value ?? ""}
+            />
+          )}
+        />
+      );
+    }
+    return (
+      <Controller
+        control={control}
+        name={valuePath}
+        render={({ field }) => (
+          <TextFieldInput
+            {...field}
+            fullWidth
+            size="small"
+            label={labels.value}
+            type={valueType}
+            formatNumber={false}
+            placeholder={MULTI_VALUE_OPERATORS.has(condition.operator) ? labels.separateValuesPlaceholder : labels.enterValue}
+            disabled={!condition.field || !condition.operator}
+            value={displayValue}
+            inputProps={column?.type === "number" ? { step: "any" } : undefined}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              if (column?.type !== "time") {
+                field.onChange(nextValue);
+                return;
+              }
+              const [hours, minutes, seconds = "0"] = nextValue.split(":");
+              const date = nextValue ? new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds)) : null;
+              field.onChange(date && !Number.isNaN(date.getTime()) ? date : null);
+            }}
+          />
+        )}
+      />
+    );
+  };
+
+  return (
+    <div className={styles.conditionCard}>
+      <div className={styles.conditionHeader}>
+        <AppTypography className={styles.conditionTitle}>{labels.condition} {index + 1}</AppTypography>
+        <IconButton
+          aria-label={labels.removeConditionTemplate.replace("{conditionNumber}", String(index + 1))}
+          className={styles.removeButton}
+          size="small"
+          onClick={() => onRemove(conditionId)}
+        >
+          <DeleteOutlineOutlinedIcon fontSize="small" />
+        </IconButton>
+      </div>
+      <div className={styles.conditionFields}>
+        <Controller
+          control={control}
+          name={fieldPath}
+          render={({ field }) => (
+            <SelectInput
+              {...field}
+              size="small"
+              label={labels.column}
+              options={filterableColumns.map((item) => ({ value: item.field, label: item.headerName }))}
+              placeholder={labels.chooseColumn}
+              value={field.value ?? ""}
+              onChange={(event) => {
+                field.onChange(event);
+                setValue(operatorPath, "");
+                const nextType = filterableColumns.find((item) => item.field === event.target.value)?.type;
+                setValue(valuePath, emptyValueForType(nextType));
+              }}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name={operatorPath}
+          render={({ field }) => (
+            <SelectInput
+              {...field}
+              size="small"
+              label={labels.operator}
+              options={getOperators(column, labels)}
+              placeholder={labels.chooseOperator}
+              disabled={!condition.field}
+              value={field.value ?? ""}
+              onChange={(event) => {
+                field.onChange(event);
+                setValue(valuePath, emptyValueForType(column?.type));
+              }}
+            />
+          )}
+        />
+        {renderValueInput()}
+      </div>
+    </div>
+  );
+}
+
+interface FilterGroupEditorProps {
+  group: FilterGroupNode;
+  depth: number;
+  conditionById: ReadonlyMap<string, FilterCondition>;
+  conditionIndexById: ReadonlyMap<string, number>;
+  filterableColumns: readonly PolyFormFilterField[];
+  labels: AndOrFilterBuilderLabels;
+  addConditionLabel: string;
+  control: Control<FilterFormValues>;
+  setValue: UseFormSetValue<FilterFormValues>;
+  onAddCondition: (groupId: string) => void;
+  onAddGroup: (groupId: string) => void;
+  onRemoveCondition: (conditionId: string) => void;
+  onRemoveGroup: (groupId: string) => void;
+  onCombinatorChange: (groupId: string, value: PolyFormFilterCombinator) => void;
+}
+
+function FilterGroupEditor({
+  group,
+  depth,
+  conditionById,
+  conditionIndexById,
+  filterableColumns,
+  labels,
+  addConditionLabel,
+  control,
+  setValue,
+  onAddCondition,
+  onAddGroup,
+  onRemoveCondition,
+  onRemoveGroup,
+  onCombinatorChange,
+}: Readonly<FilterGroupEditorProps>): JSX.Element {
+  const directConditionIds = group.rules.flatMap((rule) =>
+    rule.kind === "condition" ? [rule.conditionId] : [],
+  );
+  const nestedGroups = group.rules.flatMap((rule) =>
+    rule.kind === "group" ? [rule.group] : [],
+  );
+
+  return (
+    <div
+      className={`${styles.filterGroup} ${depth > 0 ? styles.nestedGroup : ""}`.trim()}
+      data-group-depth={depth}
+    >
+      <div className={styles.groupHeader}>
+        <div className={styles.groupLogic}>
+          <span className={styles.groupLabel}>{depth === 0 ? labels.matchConditions : labels.matchWithinGroup}</span>
+          <AppToggleButtonGroup
+            value={group.combinator}
+            exclusive
+            size="small"
+            aria-label={labels.groupCombinatorAriaTemplate.replace("{groupNumber}", String(depth + 1))}
+            onChange={(_, value: PolyFormFilterCombinator | null) => {
+              if (value) onCombinatorChange(group.id, value);
+            }}
+          >
+            <AppToggleButton value="and">{labels.combinators.and}</AppToggleButton>
+            <AppToggleButton value="or">{labels.combinators.or}</AppToggleButton>
+          </AppToggleButtonGroup>
+        </div>
+        <div className={styles.groupActions}>
+          <AppButton className={styles.actionButton} size="small" startIcon={<AddOutlinedIcon />} onClick={() => onAddCondition(group.id)}>
+            {addConditionLabel}
+          </AppButton>
+          <AppButton className={styles.actionButton} size="small" startIcon={<AddOutlinedIcon />} onClick={() => onAddGroup(group.id)}>
+            {labels.addGroup}
+          </AppButton>
+          {depth > 0 && (
+            <IconButton
+              aria-label={labels.removeGroupTemplate.replace("{groupNumber}", String(depth + 1))}
+              className={styles.removeButton}
+              size="small"
+              onClick={() => onRemoveGroup(group.id)}
+            >
+              <DeleteOutlineOutlinedIcon fontSize="small" />
+            </IconButton>
+          )}
+        </div>
+      </div>
+
+      {directConditionIds.length > 0 && (
+        <div className={styles.conditionList}>
+          {directConditionIds.map((conditionId) => {
+            const condition = conditionById.get(conditionId);
+            const index = conditionIndexById.get(conditionId);
+            if (!condition || index === undefined) return null;
+            const column = filterableColumns.find((item) => item.field === condition.field);
+            return (
+              <FilterConditionCard
+                key={conditionId}
+                conditionId={conditionId}
+                condition={condition}
+                index={index}
+                column={column}
+                filterableColumns={filterableColumns}
+                labels={labels}
+                control={control}
+                setValue={setValue}
+                onRemove={onRemoveCondition}
+              />
+            );
+          })}
+        </div>
+      )}
+      {nestedGroups.map((nested) => (
+        <FilterGroupEditor
+          key={nested.id}
+          group={nested}
+          depth={depth + 1}
+          conditionById={conditionById}
+          conditionIndexById={conditionIndexById}
+          filterableColumns={filterableColumns}
+          labels={labels}
+          addConditionLabel={addConditionLabel}
+          control={control}
+          setValue={setValue}
+          onAddCondition={onAddCondition}
+          onAddGroup={onAddGroup}
+          onRemoveCondition={onRemoveCondition}
+          onRemoveGroup={onRemoveGroup}
+          onCombinatorChange={onCombinatorChange}
+        />
+      ))}
+    </div>
+  );
+}
+
+interface FilterPreviewGroupProps {
+  group: PolyFormFilterGroup;
+  depth: number;
+  columns: readonly PolyFormFilterField[];
+  labels: AndOrFilterBuilderLabels;
+}
+
+function FilterPreviewGroup({ group, depth, columns, labels }: Readonly<FilterPreviewGroupProps>): JSX.Element {
+  return (
+    <div className={[styles.previewGroup, depth > 0 ? styles.previewGroupNested : undefined].filter(Boolean).join(" ")}>
+      <header className={styles.previewGroupHeader}>
+        <div>
+          <span className={styles.previewEyebrow}>{depth === 0 ? "Top-level group" : "Nested group"}</span>
+          <strong>{group.combinator === "and" ? "Match all conditions" : "Match any condition"}</strong>
+        </div>
+        <span className={[styles.previewLogic, group.combinator === "or" ? styles.previewLogicOr : undefined].filter(Boolean).join(" ")}>
+          {group.combinator.toUpperCase()}
+        </span>
+      </header>
+      {group.rules.length === 0 ? (
+        <div className={styles.previewEmpty}>Complete a condition to see it in this preview.</div>
+      ) : (
+        <div className={styles.previewRules}>
+          {group.rules.map((rule, index) => {
+            const key = String(rule.id ?? `${depth}-${index}`);
+            if (isQueryGroup(rule)) {
+              return <FilterPreviewGroup key={key} group={rule} depth={depth + 1} columns={columns} labels={labels} />;
+            }
+            const column = columns.find((item) => item.field === rule.field);
+            return (
+              <div className={styles.previewCondition} key={key}>
+                <strong>{column?.headerName ?? rule.field}</strong>
+                <span>{labels.operators[rule.operator] ?? rule.operator}</span>
+                <b>{needsValue(rule.operator) ? formatPreviewValue(rule.value) : labels.noValueRequired}</b>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -561,234 +887,41 @@ const AndOrFilterBuilderInner = (
     setRootGroup((current) => removeGroup(current, groupId));
   }, [fields, remove, rootGroup]);
 
-  const renderGroup = (group: FilterGroupNode, depth: number): ReactNode => {
-    const directConditions = group.rules.flatMap((rule) => {
-      if (rule.kind !== "condition") return [];
-      const index = fields.findIndex((field) => field.id === rule.conditionId);
-      return index >= 0 ? [{ conditionId: rule.conditionId, index }] : [];
-    });
-    const nestedGroups = group.rules.flatMap((rule) => rule.kind === "group" ? [rule.group] : []);
-
-    return (
-      <div
-        key={group.id}
-        className={`${styles.filterGroup} ${depth > 0 ? styles.nestedGroup : ""}`.trim()}
-        data-group-depth={depth}
-      >
-        <div className={styles.groupHeader}>
-          <div className={styles.groupLogic}>
-            <span className={styles.groupLabel}>{depth === 0 ? labels.matchConditions : labels.matchWithinGroup}</span>
-            <AppToggleButtonGroup
-              value={group.combinator}
-              exclusive
-              size="small"
-              aria-label={labels.groupCombinatorAriaTemplate.replace("{groupNumber}", String(depth + 1))}
-              onChange={(_, value: PolyFormFilterCombinator | null) => {
-                if (value) setRootGroup((current) => updateGroup(current, group.id, (target) => ({ ...target, combinator: value })));
-              }}
-            >
-              <AppToggleButton value="and">{labels.combinators.and}</AppToggleButton>
-              <AppToggleButton value="or">{labels.combinators.or}</AppToggleButton>
-            </AppToggleButtonGroup>
-          </div>
-          <div className={styles.groupActions}>
-            <AppButton className={styles.actionButton} size="small" startIcon={<AddOutlinedIcon />} onClick={() => addCondition(group.id)}>
-              {addConditionLabel}
-            </AppButton>
-            <AppButton className={styles.actionButton} size="small" startIcon={<AddOutlinedIcon />} onClick={() => addGroup(group.id)}>
-              {labels.addGroup}
-            </AppButton>
-            {depth > 0 && (
-              <IconButton
-                aria-label={labels.removeGroupTemplate.replace("{groupNumber}", String(depth + 1))}
-                className={styles.removeButton}
-                size="small"
-                onClick={() => removeNestedGroup(group.id)}
-              >
-                <DeleteOutlineOutlinedIcon fontSize="small" />
-              </IconButton>
-            )}
-          </div>
-        </div>
-
-        {directConditions.length > 0 && (
-          <div className={styles.conditionList}>
-            {directConditions.map(({ conditionId, index }) => {
-              const condition = currentConditions[index] ?? fields[index];
-              const column = filterableColumns.find((item) => item.field === condition.field);
-              const fieldPath = getPath(index, "field");
-              const operatorPath = getPath(index, "operator");
-              const valuePath = getPath(index, "value");
-              const showValue = needsValue(condition.operator);
-              const valueType = (() => {
-    if (column?.type === "dateTime") {
-        return "datetime-local";
-    }
-    else if (column?.type === "date" || column?.type === "time") {
-            return column.type;
-        }
-        else if (column?.type === "number") {
-                return "number";
-            }
-            else {
-                return "text";
-            }
-})();
-              const rawValue = condition.value;
-              let displayValue = safeFilterText(rawValue);
-              if (column?.type === "time" && rawValue instanceof Date) displayValue = localTimeValue(rawValue);
-              if (Array.isArray(rawValue)) displayValue = rawValue.join(";");
-
-              return (
-                <div className={styles.conditionCard} key={conditionId}>
-                  <div className={styles.conditionHeader}>
-                    <AppTypography className={styles.conditionTitle}>{labels.condition} {index + 1}</AppTypography>
-                    <IconButton
-                      aria-label={labels.removeConditionTemplate.replace("{conditionNumber}", String(index + 1))}
-                      className={styles.removeButton}
-                      size="small"
-                      onClick={() => removeCondition(conditionId)}
-                    >
-                      <DeleteOutlineOutlinedIcon fontSize="small" />
-                    </IconButton>
-                  </div>
-                  <div className={styles.conditionFields}>
-                    <Controller
-                      control={control}
-                      name={fieldPath}
-                      render={({ field }) => (
-                        <SelectInput
-                          {...field}
-                          size="small"
-                          label={labels.column}
-                          options={filterableColumns.map((item) => ({ value: item.field, label: item.headerName }))}
-                          placeholder={labels.chooseColumn}
-                          value={field.value ?? ""}
-                          onChange={(event) => {
-                            field.onChange(event);
-                            setValue(operatorPath, "");
-                            const nextType = filterableColumns.find((item) => item.field === event.target.value)?.type;
-                            setValue(valuePath, emptyValueForType(nextType));
-                          }}
-                        />
-                      )}
-                    />
-                    <Controller
-                      control={control}
-                      name={operatorPath}
-                      render={({ field }) => (
-                        <SelectInput
-                          {...field}
-                          size="small"
-                          label={labels.operator}
-                          options={getOperators(column, labels)}
-                          placeholder={labels.chooseOperator}
-                          disabled={!condition.field}
-                          value={field.value ?? ""}
-                          onChange={(event) => {
-                            field.onChange(event);
-                            setValue(valuePath, emptyValueForType(column?.type));
-                          }}
-                        />
-                      )}
-                    />
-                    {(() => {
-    if (showValue && column?.type === "boolean") {
-        return (<Controller control={control} name={valuePath} render={({ field }) => (<SelectInput {...field} size="small" label={labels.value} options={[
-                    { value: "true", label: labels.booleanValues.true },
-                    { value: "false", label: labels.booleanValues.false },
-                ]} placeholder={labels.chooseValue} disabled={!condition.field || !condition.operator} value={field.value ?? ""}/>)}/>);
-    }
-    else if (showValue) {
-            return (<Controller control={control} name={valuePath} render={({ field }) => (<TextFieldInput {...field} fullWidth size="small" label={labels.value} type={valueType} formatNumber={false} placeholder={MULTI_VALUE_OPERATORS.has(condition.operator) ? labels.separateValuesPlaceholder : labels.enterValue} disabled={!condition.field || !condition.operator} value={displayValue} inputProps={column?.type === "number" ? { step: "any" } : undefined} onChange={(event) => {
-                        const nextValue = event.target.value;
-                        if (column?.type === "time") {
-                            const [hours, minutes, seconds = "0"] = nextValue.split(":");
-                            const date = nextValue ? new Date(1970, 0, 1, Number(hours), Number(minutes), Number(seconds)) : null;
-                            field.onChange(date && !Number.isNaN(date.getTime()) ? date : null);
-                        }
-                        else {
-                            field.onChange(nextValue);
-                        }
-                    }}/>)}/>);
-        }
-        else {
-            return (<div className={styles.noValue}>{labels.noValueRequired}</div>);
-        }
-})()}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {nestedGroups.map((nested) => renderGroup(nested, depth + 1))}
-      </div>
-    );
-  };
-
   const hasConditions = conditionCount(rootGroup) > 0;
   const liveFilterGroup = compileGroup(rootGroup, conditionsById, filterableColumns);
   const liveConditionCount = compiledConditionCount(liveFilterGroup);
-  const renderLivePreviewGroup = (group: PolyFormFilterGroup, depth: number): ReactNode => (
-    <div className={[styles.previewGroup, depth > 0 ? styles.previewGroupNested : undefined].filter(Boolean).join(" ")}>
-      <header className={styles.previewGroupHeader}>
-        <div>
-          <span className={styles.previewEyebrow}>{depth === 0 ? "Top-level group" : "Nested group"}</span>
-          <strong>{group.combinator === "and" ? "Match all conditions" : "Match any condition"}</strong>
-        </div>
-        <span className={[styles.previewLogic, group.combinator === "or" ? styles.previewLogicOr : undefined].filter(Boolean).join(" ")}>
-          {group.combinator.toUpperCase()}
-        </span>
-      </header>
-      {(() => {
-    if (group.rules.length > 0) {
-        return (<div className={styles.previewRules}>
-          {group.rules.map((rule, index) => {
-                const key = String(rule.id ?? `${depth}-${index}`);
-                if (isQueryGroup(rule))
-                    return <div key={key}>{renderLivePreviewGroup(rule, depth + 1)}</div>;
-                const column = filterableColumns.find((item) => item.field === rule.field);
-                const needsRuleValue = needsValue(rule.operator);
-                const displayValue = (() => {
-                    if (Array.isArray(rule.value)) {
-                        return rule.value.join(", ");
-                    }
-                    else if (typeof rule.value === "boolean") {
-                            if (rule.value) {
-                                return "True";
-                            }
-                            else {
-                                return "False";
-                            }
-                        }
-                        else if (rule.value == null || rule.value === "") {
-                                return "—";
-                            }
-                            else {
-                                return safeFilterText(rule.value);
-                            }
-                })();
-                return (<div className={styles.previewCondition} key={key}>
-                <strong>{column?.headerName ?? rule.field}</strong>
-                <span>{labels.operators[rule.operator] ?? rule.operator}</span>
-                <b>{needsRuleValue ? displayValue : labels.noValueRequired}</b>
-              </div>);
-            })}
-        </div>);
-    }
-    else {
-        return (<div className={styles.previewEmpty}>Complete a condition to see it in this preview.</div>);
-    }
-})()}
-    </div>
+  const conditionIndexById = useMemo(
+    () => new Map(fields.map((field, index) => [field.id, index])),
+    [fields],
   );
+  const conditionById = useMemo(
+    () => new Map(fields.map((field, index) => [field.id, currentConditions[index] ?? field])),
+    [currentConditions, fields],
+  );
+  const changeGroupCombinator = useCallback((groupId: string, combinator: PolyFormFilterCombinator) => {
+    setRootGroup((current) => updateGroup(current, groupId, (target) => ({ ...target, combinator })));
+  }, []);
 
   return (
     <section className={[styles.builder, className].filter(Boolean).join(" ")} aria-label={labels.conditionsAccessibleName}>
       {title && <AppTypography className={styles.builderTitle}>{title}</AppTypography>}
       {!hasConditions && emptyMessage && <AppTypography className={styles.emptyState}>{emptyMessage}</AppTypography>}
-      {renderGroup(rootGroup, 0)}
+      <FilterGroupEditor
+        group={rootGroup}
+        depth={0}
+        conditionById={conditionById}
+        conditionIndexById={conditionIndexById}
+        filterableColumns={filterableColumns}
+        labels={labels}
+        addConditionLabel={addConditionLabel}
+        control={control}
+        setValue={setValue}
+        onAddCondition={addCondition}
+        onAddGroup={addGroup}
+        onRemoveCondition={removeCondition}
+        onRemoveGroup={removeNestedGroup}
+        onCombinatorChange={changeGroupCombinator}
+      />
       {showLivePreview && (
         <section className={styles.livePreview} aria-live="polite" aria-label={livePreviewTitle}>
           <header className={styles.livePreviewHeader}>
@@ -801,7 +934,7 @@ const AndOrFilterBuilderInner = (
               {liveConditionCount} {liveConditionCount === 1 ? "condition" : "conditions"}
             </span>
           </header>
-          {renderLivePreviewGroup(liveFilterGroup, 0)}
+          <FilterPreviewGroup group={liveFilterGroup} depth={0} columns={filterableColumns} labels={labels} />
         </section>
       )}
     </section>
