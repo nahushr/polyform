@@ -100,7 +100,7 @@
     "@tiptap/starter-kit": "^3.14.0",
     "@uiw/react-codemirror": "^4.25.12",
     "date-fns": "^2.30.0",
-    "dompurify": "^3.4.14",
+    "dompurify": "^3.5.0",
     "libphonenumber-js": "^1.13.11",
     "mui-tiptap": "^1.28.1",
     "prettier": "^3.9.10",
