@@ -99,6 +99,7 @@ import {
   type ExpressCheckoutSavedPaymentMethod,
   type KeyValueEntry,
   type LazyFetchResult,
+  type LazyOption,
   type LogoButtonItem,
   type NavTabItem,
   type PolyFormFilterField,
@@ -113,6 +114,7 @@ import type { ShowcaseSection } from "./components/PolyFormShowcaseShell";
 import { ButtonsShowcase } from "./components/ButtonsShowcase";
 import { RawJsonDataViewer } from "./components/RawJsonDataViewer";
 import savedViewsDemoStyles from "./components/SavedViewsDemo.module.scss";
+import { fillDemoFormData } from "./utils/fillDemoFormData";
 import formWorkflowStyles from "./components/FormWorkflowDemo.module.scss";
 import navigationDemoStyles from "./components/NavigationDemo.module.scss";
 
@@ -337,6 +339,7 @@ interface ExampleFormValues {
 
 function ExampleFormDemo(): JSX.Element {
   const [isView, setIsView] = useState(false);
+  const [lazyOptions, setLazyOptions] = useState<Record<string, LazyOption>>({});
   const [submittedValues, setSubmittedValues] = useState<ExampleFormValues | null>(null);
   const form = useForm<ExampleFormValues>({
     defaultValues: {
@@ -427,11 +430,24 @@ function ExampleFormDemo(): JSX.Element {
           errors={form.formState.errors}
           values={values}
           isView={isView}
+          lazyOptions={lazyOptions}
           setValue={form.setValue}
           trigger={form.trigger}
         />
         <div className={formWorkflowStyles.actions}>
-          <PolyFormTestFillButton />
+          <PolyFormTestFillButton
+            onFill={async () => {
+              const result = await fillDemoFormData({
+                cards,
+                values: form.getValues(),
+                setValue: form.setValue,
+                trigger: form.trigger,
+                onLazyOption: (name, option) =>
+                  setLazyOptions((current) => ({ ...current, [name]: option })),
+              });
+              return `Filled ${result.filled} fields${result.skipped ? `; skipped ${result.skipped}` : ""}.`;
+            }}
+          />
           <PolyFormButton type="submit">Submit</PolyFormButton>
         </div>
       </form>
@@ -1321,7 +1337,7 @@ function AndOrFilterBuilderDemo() {
       <AndOrFilterBuilder
         title="Match across orders, products, customers, and shipping"
         columns={FILTER_FIELDS}
-        initialModel={INITIAL_FILTER_MODEL}
+        value={model}
         onChange={setModel}
         showLivePreview
         livePreviewTitle="Live filter preview"
@@ -3106,7 +3122,7 @@ export function OrderFilters() {
 
   return (
     <>
-      <AndOrFilterBuilder columns={columns} onChange={setFilter} showLivePreview />
+      <AndOrFilterBuilder columns={columns} value={filter} onChange={setFilter} showLivePreview />
       <pre>{buildFilterSql(filter, {
         from: { table: "users", alias: "u" },
         columns: sqlColumns,
@@ -3236,7 +3252,7 @@ export function ProductPagination() {
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 
-export function ButtonExamples() {
+export function ButtonExamples({ fillForm }: { fillForm: () => void | Promise<void> }) {
   return (
     <>
       <PolyFormButton startIcon={<SaveOutlinedIcon />}>Save</PolyFormButton>
@@ -3260,8 +3276,7 @@ export function ButtonExamples() {
         <RazorpayButton onClick={() => undefined} />
       </PaymentWalletGroup>
       <PolyFormPressable onPress={() => undefined}>Pressable</PolyFormPressable>
-      {/* Place test fill inside a form with a mounted PolyForm. */}
-      <PolyFormTestFillButton />
+      <PolyFormTestFillButton onFill={fillForm} />
     </>
   );
 }`,

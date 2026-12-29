@@ -48,7 +48,7 @@ export default defineConfig({
         "examples/vite-demo/src/components/DevicePreview.tsx",
         "src/components/form/PolyForm.tsx",
         "src/components/form/ReadOnlyField.tsx",
-        "src/components/form/testFillData.ts",
+        "examples/vite-demo/src/utils/fillDemoFormData.ts",
         "src/components/form-input/ColorPickerInput.tsx",
         "src/components/form-input/DateRangePickerInput.tsx",
         "src/components/form-input/ImageSlotsUpload.tsx",

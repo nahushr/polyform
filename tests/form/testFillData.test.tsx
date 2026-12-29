@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FieldType } from "../../src/constants/appConstants";
 import { CURRENCY_OPTIONS } from "../../src/constants/currency";
 import type { FieldConfig, FormCardConfig } from "../../src/components/form/PolyForm";
-import { fillPolyFormTestData } from "../../src/components/form/testFillData";
+import { fillDemoFormData } from "../../examples/vite-demo/src/utils/fillDemoFormData";
 
 type Values = FieldValues;
 
@@ -19,7 +19,7 @@ const cardsFor = (fields: FieldConfig<Values>[]): FormCardConfig<Values>[] => [
   { sections: [{ fields }] },
 ];
 
-describe("fillPolyFormTestData", () => {
+describe("fillDemoFormData", () => {
   it("fills built-in fields with valid values and uses server options for lazy fields", async () => {
     const setValueMock = vi.fn();
     const triggerMock = vi.fn().mockResolvedValue(true);
@@ -129,7 +129,7 @@ describe("fillPolyFormTestData", () => {
       field("unknownType", "custom" as FieldType),
     ];
 
-    const result = await fillPolyFormTestData({
+    const result = await fillDemoFormData({
       cards: cardsFor(fields),
       setValue: setValueMock as UseFormSetValue<Values>,
       trigger: triggerMock as UseFormTrigger<Values>,
@@ -166,7 +166,7 @@ describe("fillPolyFormTestData", () => {
   it("skips fields when disabled, in view mode, or missing setValue", async () => {
     const fields = [field("one", FieldType.Text), field("two", FieldType.Checkbox)];
     const cards = cardsFor(fields);
-    const noSetterResult = await fillPolyFormTestData({ cards });
+    const noSetterResult = await fillDemoFormData({ cards });
     expect(noSetterResult).toEqual({
       filled: 0,
       skipped: 2,
@@ -174,14 +174,14 @@ describe("fillPolyFormTestData", () => {
     });
 
     const setValueMock = vi.fn();
-    const disabledResult = await fillPolyFormTestData({
+    const disabledResult = await fillDemoFormData({
       cards,
       setValue: setValueMock as UseFormSetValue<Values>,
       disabled: true,
     });
     expect(disabledResult).toEqual({ filled: 0, skipped: 2 });
 
-    const viewResult = await fillPolyFormTestData({
+    const viewResult = await fillDemoFormData({
       cards,
       setValue: setValueMock as UseFormSetValue<Values>,
       isView: true,

@@ -6,7 +6,6 @@ import {
   type TextFieldProps,
 } from "../material-ui-component-wrappers";
 import { TIMEZONE_OPTIONS } from "../../constants/timezones";
-import { DEFAULT_OPERATIONAL_TIMEZONE } from "../../constants/dateTimeConstants";
 import { toLocalDateTimeInputValue } from "../../utils/dateFormat";
 import styles from "../../styles/FormInput.module.scss";
 import layoutStyles from "./DateTimePickerInput.module.scss";
@@ -22,6 +21,8 @@ export interface DateTimePickerInputProps extends Omit<TextFieldProps, "value" |
   timezoneLabel?: string;
   minDateTime?: Date;
   maxDateTime?: Date;
+  /** Optional timezone to use when the caller has not supplied a value. */
+  defaultTimezone?: string;
   variant?: "outlined" | "filled" | "standard";
   margin?: "none" | "dense" | "normal";
   layout?: "vertical" | "horizontal";
@@ -35,6 +36,7 @@ const DateTimePickerInput = forwardRef<HTMLDivElement, DateTimePickerInputProps>
   timezoneLabel = "Timezone",
   minDateTime,
   maxDateTime,
+  defaultTimezone,
   variant = "outlined",
   margin = "none",
   layout = "vertical",
@@ -47,8 +49,11 @@ const DateTimePickerInput = forwardRef<HTMLDivElement, DateTimePickerInputProps>
   ...props
 }, ref) => {
   const dateTime = value?.dateTime ?? null;
-  const timezone = value?.timezone ?? DEFAULT_OPERATIONAL_TIMEZONE;
-  const selectedTimezone = useMemo(() => TIMEZONE_OPTIONS.find((item) => item.value === timezone) ?? { value: timezone, label: timezone }, [timezone]);
+  const timezone = value?.timezone ?? defaultTimezone ?? "";
+  const selectedTimezone = useMemo(
+    () => TIMEZONE_OPTIONS.find((item) => item.value === timezone) ?? (timezone ? { value: timezone, label: timezone } : null),
+    [timezone],
+  );
   const inputClass = variant === "outlined" ? styles["outlined-input"] : styles["filled-input"];
   return (
     <AppBox
@@ -85,12 +90,12 @@ const DateTimePickerInput = forwardRef<HTMLDivElement, DateTimePickerInputProps>
       {!hideTimezone && (
         <AppAutocomplete
           value={selectedTimezone}
-          onChange={(_event, nextValue) => onChange({ dateTime, timezone: nextValue?.value ?? DEFAULT_OPERATIONAL_TIMEZONE })}
+          onChange={(_event, nextValue) => onChange({ dateTime, timezone: nextValue?.value ?? timezone })}
           options={[...TIMEZONE_OPTIONS]}
           getOptionLabel={(option) => option.label}
           isOptionEqualToValue={(option, selected) => option.value === selected.value}
           disabled={disabled}
-          disableClearable
+          disableClearable={Boolean(timezone)}
           renderInput={(params) => (
             <AppTextField
               {...params}

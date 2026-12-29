@@ -1,37 +1,32 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { AppButton } from "../material-ui-component-wrappers";
 import { AutoAwesome } from "../material-ui-component-wrappers/icons";
-import { fillRegisteredPolyForms } from "./testFillRegistry";
 import styles from "./PolyFormTestFillButton.module.scss";
 
 export interface PolyFormTestFillButtonProps {
   /** Add a class for application-specific button styling. */
   className?: string;
-  /** Run application-specific sample data updates after registered forms are filled. */
-  onAfterFill?: () => void | string | Promise<void | string>;
+  /** Run the caller's form-specific fill routine. Sample values stay in the caller's project. */
+  onFill: () => void | string | Promise<void | string>;
 }
 
-/** Fills every registered PolyForm in the nearest form with realistic sample data. */
+/** Button shell for a caller-owned form fill routine. */
 const PolyFormTestFillButton = ({
   className,
-  onAfterFill,
+  onFill,
 }: PolyFormTestFillButtonProps): JSX.Element => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const [filling, setFilling] = useState(false);
   const [status, setStatus] = useState("");
 
   const handleFill = async (): Promise<void> => {
-    if (!buttonRef.current || filling) return;
+    if (filling) return;
     setFilling(true);
     setStatus("");
 
     try {
-      const result = await fillRegisteredPolyForms(buttonRef.current);
-      const followUpMessage = await onAfterFill?.();
-      const skipped = result.skipped ? ` · ${result.skipped} skipped` : "";
-      const fillMessage = result.message ?? `Filled ${result.filled} fields${skipped}.`;
-      setStatus([fillMessage, followUpMessage].filter(Boolean).join(" "));
+      const message = await onFill();
+      setStatus(typeof message === "string" ? message : "Test data filled.");
     } catch (error) {
       setStatus(
         error instanceof Error ? error.message : "Unable to fill this form.",
@@ -44,7 +39,6 @@ const PolyFormTestFillButton = ({
   return (
     <span className={styles.root}>
       <AppButton
-        ref={buttonRef}
         type="button"
         variant="outlined"
         disabled={filling}

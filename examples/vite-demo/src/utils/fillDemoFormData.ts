@@ -7,22 +7,43 @@ import type {
 } from "react-hook-form";
 import { get } from "react-hook-form";
 
-import { FieldType } from "../../constants/appConstants";
-import type { CurrencyOption } from "../../constants/currency";
-import type { DateRangeValue, DateTimeValue } from "../form-input";
+import {
+  FieldType,
+  type CurrencyOption,
+  type DateRangeValue,
+  type DateTimeValue,
+} from "@simplishelf/polyform";
 import type {
+  FieldOption,
   FieldConfig,
   FormCardConfig,
-  FieldOption,
-} from "./PolyForm";
-import { isCustomFormItemConfig } from "./PolyForm";
-import type { PolyFormTestFillResult } from "./testFillRegistry";
-import { toLocalDateInputValue } from "../../utils/dateFormat";
+  LazyOption,
+} from "@simplishelf/polyform";
+
+export interface FillDemoFormDataResult {
+  filled: number;
+  skipped: number;
+  message?: string;
+}
 
 const SKIP = Symbol("skip-test-value");
 const names = ["Avery", "Jordan", "Morgan", "Riley"];
 const surnames = ["Morgan", "Lee", "Patel", "Chen"];
 const companies = ["Northstar Labs", "Juniper Works", "Brightline Studio"];
+const demoLocations: Record<string, Record<string, string[]>> = {
+  "United States": {
+    California: ["San Francisco", "Los Angeles", "San Diego"],
+    "New York": ["New York City", "Buffalo", "Albany"],
+    Texas: ["Austin", "Dallas", "Houston"],
+  },
+  India: {
+    Maharashtra: ["Mumbai", "Pune", "Nagpur"],
+    Delhi: ["New Delhi"],
+  },
+  "United Kingdom": {
+    England: ["London", "Manchester", "Bristol"],
+  },
+};
 
 const randomFraction = (): number => {
   const cryptoApi = globalThis.crypto;
@@ -37,7 +58,7 @@ const sample = <T,>(items: readonly T[]): T | undefined =>
   items.length ? items[Math.floor(randomFraction() * items.length)] : undefined;
 
 const getFieldKey = (field: FieldConfig<FieldValues>): string =>
-  String(field.name).split(".").at(-1)?.toLowerCase() ?? "field";
+  String(field.name).split(".").pop()?.toLowerCase() ?? "field";
 
 const getIdentity = (): { firstName: string; lastName: string; suffix: number } => ({
   firstName: sample(names) ?? "Avery",
@@ -145,79 +166,54 @@ const normalizeCountryName = (country: string): string => {
   return aliases[country.trim().toLowerCase()] ?? country.trim();
 };
 
-type LocationMapper = typeof import("../../utils/stateCityMapper");
-
 const chooseAddressCountry = (
   field: FieldConfig<FieldValues>,
-  countryNames: string[],
 ): string => {
   const restricted = (field.allowedCountries ?? []).map(normalizeCountryName);
-  const candidates = restricted.length
-    ? restricted.filter((country) => countryNames.includes(country))
-    : countryNames;
+  const candidates = (restricted.length ? restricted : ["United States", "India"])
+    .filter((country) => country in demoLocations);
   if (restricted.length && !candidates.length) {
-    throw new Error("No configured countries are available in the address dataset.");
+    throw new Error("No allowed country is available in the example address data.");
   }
-  return candidates.find((country) => country === "India")
-    ?? candidates.find((country) => country === "United States")
-    ?? candidates[0]
-    ?? "India";
+  return candidates.includes("United States") ? "United States" : candidates[0] ?? "India";
 };
 
 const chooseAddressState = (
   field: FieldConfig<FieldValues>,
-  mapper: LocationMapper,
   country: string,
 ): string => {
-  const datasetStates = mapper.getStatesByCountry(country);
-  const candidates = field.states?.length
-    ? field.states.filter((state) => datasetStates.includes(state))
-    : datasetStates;
-  if (field.states?.length && !candidates.length) {
-    throw new Error("No configured states are available for the selected country.");
-  }
-  const statesWithConfiguredCities = field.cities?.length
-    ? candidates.filter((state) => {
-        const stateCities = mapper.getCitiesByState(state, country);
-        return field.cities?.some((city) => stateCities.includes(city)) ?? false;
-      })
-    : candidates;
-  const statePool = statesWithConfiguredCities.length ? statesWithConfiguredCities : candidates;
   const preferredState = country === "India" ? "Maharashtra" : "California";
-  const state = statesWithConfiguredCities.includes(preferredState)
-    ? preferredState
-    : statePool[0] ?? "";
-  if (!state) throw new Error("No states are available for the selected country.");
-  return state;
+  const datasetStates = Object.keys(demoLocations[country] ?? {});
+  const configuredStates = field.states ?? [];
+  const states = configuredStates.length
+    ? configuredStates.filter((state) => datasetStates.includes(state))
+    : datasetStates;
+  if (!states.length) throw new Error("No configured state is available in the example address data.");
+  return states.includes(preferredState) ? preferredState : states[0] ?? "";
 };
 
 const chooseAddressCity = (
   field: FieldConfig<FieldValues>,
-  mapper: LocationMapper,
   country: string,
   state: string,
 ): string => {
-  const datasetCities = mapper.getCitiesByState(state, country);
-  const candidates = field.cities?.length
-    ? field.cities.filter((city) => datasetCities.includes(city))
-    : datasetCities;
-  if (field.cities?.length && !candidates.length) {
-    throw new Error("No configured cities are available for the selected state.");
-  }
   const preferredCity = country === "India" ? "Mumbai" : "San Francisco";
-  const city = candidates.includes(preferredCity) ? preferredCity : candidates[0] ?? "";
-  if (!city) throw new Error("No cities are available for the selected state.");
-  return city;
+  const datasetCities = demoLocations[country]?.[state] ?? [];
+  const configuredCities = field.cities ?? [];
+  const cities = configuredCities.length
+    ? configuredCities.filter((city) => datasetCities.includes(city))
+    : datasetCities;
+  if (!cities.length) throw new Error("No configured city is available in the example address data.");
+  return cities.includes(preferredCity) ? preferredCity : cities[0] ?? "";
 };
 
 const getAddressTestValue = async (
   field: FieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): Promise<Record<string, string>> => {
-  const mapper = await import("../../utils/stateCityMapper");
-  const country = chooseAddressCountry(field, mapper.getAllCountries());
-  const state = chooseAddressState(field, mapper, country);
-  const city = chooseAddressCity(field, mapper, country, state);
+  const country = chooseAddressCountry(field);
+  const state = chooseAddressState(field, country);
+  const city = chooseAddressCity(field, country, state);
   return {
     streetAddress: `${identity.suffix} Market Street`,
     streetAddress2: "Suite 240",
@@ -307,7 +303,7 @@ const getDateTestValue = (
 ): unknown => {
   if (type === FieldType.Date) {
     const value = fitDate(addDays(today, 1), field.minDate, field.maxDate);
-    return typeof currentValue === "string" ? toLocalDateInputValue(value) : value;
+      return typeof currentValue === "string" ? formatLocalDate(value) : value;
   }
   if (type === FieldType.DateRange) {
     const start = fitDate(addDays(today, 1), field.minDate, field.maxDate);
@@ -462,17 +458,24 @@ const getTestValue = async (
   }
 };
 
-export interface FillPolyFormTestDataOptions<TFieldValues extends FieldValues> {
+export interface FillDemoFormDataOptions<TFieldValues extends FieldValues> {
   cards: Array<FormCardConfig<TFieldValues>>;
   values?: TFieldValues;
   setValue?: UseFormSetValue<TFieldValues>;
   trigger?: UseFormTrigger<TFieldValues>;
   disabled?: boolean;
   isView?: boolean;
-  onLazyOption?: (name: string, option: { value: string | number; label: string }) => void;
+  onLazyOption?: (name: string, option: LazyOption) => void;
 }
 
-export const fillPolyFormTestData = async <
+const formatLocalDate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+export const fillDemoFormData = async <
   TFieldValues extends FieldValues,
 >({
   cards,
@@ -482,12 +485,11 @@ export const fillPolyFormTestData = async <
   disabled = false,
   isView = false,
   onLazyOption,
-}: FillPolyFormTestDataOptions<TFieldValues>): Promise<PolyFormTestFillResult> => {
+}: FillDemoFormDataOptions<TFieldValues>): Promise<FillDemoFormDataResult> => {
   const fields = cards.flatMap((card) =>
     card.sections.flatMap((section) =>
       section.fields.filter(
-        (field): field is FieldConfig<TFieldValues> =>
-          !isCustomFormItemConfig(field),
+        (field): field is FieldConfig<TFieldValues> => !("component" in field),
       ),
     ),
   );

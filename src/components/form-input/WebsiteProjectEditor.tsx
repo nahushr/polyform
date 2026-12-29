@@ -87,26 +87,6 @@ const REQUIRED_ROOT_FOLDERS = [
   "styles",
 ] as const;
 const REQUIRED_ROOT_FOLDER_SET = new Set<string>(REQUIRED_ROOT_FOLDERS);
-const DEFAULT_INDEX_FILE: WebsiteProjectFile = {
-  path: "index.html",
-  content: `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My storefront</title>
-  </head>
-  <body>
-    <main>
-      <h1>Welcome to my storefront</h1>
-      <p>Start building your storefront here.</p>
-      <a href="/products">Browse products</a>
-    </main>
-  </body>
-</html>`,
-  contentEncoding: "UTF-8",
-  contentType: "text/html",
-};
 const TEXT_FILE_EXTENSION =
   /\.(html?|css|[cm]?js|jsx|tsx?|json|svg|txt|md|xml|ya?ml|webmanifest|map)$/i;
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -157,15 +137,14 @@ const ensureRequiredProjectStructure = (
   const requiredFolders = REQUIRED_ROOT_FOLDERS.filter(
     (folder) => !folders.some((existing) => existing.toLocaleLowerCase() === folder),
   );
-  const hasHomepage = files.some((file) => isHomepageFile(file.path));
-  if (requiredFolders.length === 0 && hasHomepage) return project;
+  if (requiredFolders.length === 0) return project;
 
   return {
     ...project,
     folders: [...new Set([...folders, ...requiredFolders])].sort((left, right) =>
       left.localeCompare(right, undefined, { numeric: true }),
     ),
-    files: hasHomepage ? files : [...files, DEFAULT_INDEX_FILE],
+    files,
   };
 };
 
@@ -774,7 +753,11 @@ const WebsiteProjectEditor = ({
 }: WebsiteProjectEditorProps): React.JSX.Element => {
   const folderInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
-  const [selectedPath, setSelectedPath] = useState("index.html");
+  const [selectedPath, setSelectedPath] = useState(() =>
+    incomingProject.files.find((file) => isHomepageFile(file.path))?.path ??
+    incomingProject.files[0]?.path ??
+    "",
+  );
   const [selectedFolder, setSelectedFolder] = useState("");
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     () => new Set(),
@@ -784,7 +767,11 @@ const WebsiteProjectEditor = ({
   const draggedPathRef = useRef<string | null>(null);
   const draggedTreeNodeRef = useRef<HTMLElement | null>(null);
   const dropTargetRowRef = useRef<HTMLElement | null>(null);
-  const [previewPath, setPreviewPath] = useState("index.html");
+  const [previewPath, setPreviewPath] = useState(() =>
+    incomingProject.files.find((file) => isHomepageFile(file.path))?.path ??
+    incomingProject.files[0]?.path ??
+    "",
+  );
   const [renamingPath, setRenamingPath] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [entryDraft, setEntryDraft] = useState("");
@@ -1101,7 +1088,7 @@ const WebsiteProjectEditor = ({
     const nextFiles = project.files.filter((file) => file.path !== path);
     updateProject({ ...project, files: nextFiles });
     if (selectedPath === path) setSelectedPath(nextFiles[0]?.path ?? "");
-    if (previewPath === path) setPreviewPath("index.html");
+    if (previewPath === path) setPreviewPath(nextFiles[0]?.path ?? "");
     if (renamingPath === path) setRenamingPath(null);
   };
 

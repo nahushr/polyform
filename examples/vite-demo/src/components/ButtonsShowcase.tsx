@@ -27,6 +27,7 @@ import {
   RazorpayButton,
   type FormCardConfig,
 } from "@simplishelf/polyform";
+import { fillDemoFormData } from "../utils/fillDemoFormData";
 import styles from "./ButtonsShowcase.module.scss";
 
 interface ButtonShowcaseValues {
@@ -53,7 +54,7 @@ const testFillCards: FormCardConfig<ButtonShowcaseValues>[] = [
 
 /** One showcase for button variants, wallets, toolbar actions, and test fill. */
 export function ButtonsShowcase(): JSX.Element {
-  const { control, formState: { errors } } = useForm<ButtonShowcaseValues>({
+  const { control, formState: { errors }, getValues, setValue, trigger } = useForm<ButtonShowcaseValues>({
     defaultValues: { sample: "" },
   });
   return (
@@ -169,7 +170,17 @@ export function ButtonsShowcase(): JSX.Element {
       <section className={styles.group}>
         <h3 className={styles.groupTitle}>Test data</h3>
         <div className={styles.row}>
-          <PolyFormTestFillButton onAfterFill={() => "Sample value filled."} />
+          <PolyFormTestFillButton
+            onFill={async () => {
+              const result = await fillDemoFormData({
+                cards: testFillCards,
+                values: getValues(),
+                setValue,
+                trigger,
+              });
+              return `Filled ${result.filled} fields.`;
+            }}
+          />
         </div>
       </section>
     </form>

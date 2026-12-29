@@ -173,7 +173,7 @@ rendered in edit and view modes and are ignored by the test-data filler.
 
 ### Optional test-data button
 
-Import `PolyFormTestFillButton` alongside `PolyForm` and render it inside the same native `<form>`. It fills all registered PolyForm fields with realistic sample values. Choice fields use configured options, and `LazyAutocomplete` calls its `fetchOptions` function and only selects a returned option. If a custom field manages its value outside React Hook Form, give that field a `testValue` factory.
+`PolyFormTestFillButton` is a styled button shell. Pass an `onFill` callback that owns the values and updates your form. PolyForm does not ship sample records or automatically change field values. The Vite example keeps its randomized test data and field-aware filling logic in the example project.
 
 ```tsx
 import { useForm } from "react-hook-form";
@@ -197,14 +197,20 @@ function LeadForm() {
         setValue={setValue}
         trigger={trigger}
       />
-      <PolyFormTestFillButton className="lead-form__test-fill" />
+      <PolyFormTestFillButton
+        className="lead-form__test-fill"
+        onFill={() => {
+          setValue("firstName", "Avery");
+          setValue("email", "avery@example.com");
+        }}
+      />
       <button type="submit">Submit</button>
     </form>
   );
 }
 ```
 
-`PolyFormTestFillButton` accepts only a `className` for styling. Forms with address fields should pass `setValue` to `PolyForm`, as they do for normal controlled updates.
+For server-backed dropdowns, have the callback choose an option returned by that field's fetch function, then pass the matching option metadata back through the field config or `lazyOptions` prop so the selected label is shown. Forms with address fields should pass `setValue` to `PolyForm`, as they do for normal controlled updates.
 
 ## Read-only view mode
 

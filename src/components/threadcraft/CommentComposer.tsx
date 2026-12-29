@@ -234,6 +234,8 @@ interface CommentComposerProps {
   variant: ThreadCraftVariant;
   showRating: boolean;
   allowRatingInput: boolean;
+  ratingValue?: number;
+  onRatingChange?: (rating: number) => void;
   allowAttachments: boolean;
   allowEmoji: boolean;
   allowGif?: boolean;
@@ -256,6 +258,8 @@ const CommentComposer = ({
   variant,
   showRating,
   allowRatingInput,
+  ratingValue,
+  onRatingChange,
   allowAttachments,
   allowEmoji,
   allowGif = false,
@@ -279,7 +283,8 @@ const CommentComposer = ({
   const restoreChatInputFocus = useRef(false);
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<ThreadCraftAttachment[]>([]);
-  const [rating, setRating] = useState(5);
+  const [internalRating, setInternalRating] = useState(0);
+  const rating = ratingValue ?? internalRating;
   const [replyAuthorType, setReplyAuthorType] = useState<ThreadCraftReplyAuthorType>(
     () => getDefaultReplyAuthorType(variant, replyAuthorTypes),
   );
@@ -331,14 +336,14 @@ const CommentComposer = ({
         text,
         parentId: replyingTo?.id,
         attachments,
-        rating: allowRatingInput && !replyingTo ? rating : undefined,
+        rating: allowRatingInput && !replyingTo && rating > 0 ? rating : undefined,
         authorName: authorName.trim() || undefined,
         authorEmail: authorEmail.trim() || undefined,
         authorType: replyingTo ? replyAuthorType : newCommentAuthorType,
       });
       setDraft("");
       setAttachments([]);
-      setRating(5);
+      if (ratingValue === undefined) setInternalRating(0);
     } catch {
       setError("Could not post your comment. Please try again.");
     } finally {
@@ -370,7 +375,15 @@ const CommentComposer = ({
   return (
     <form className={`${styles.composer} ${variant === "chat" ? styles.chatComposer : ""} ${className ?? ""}`.trim()} onSubmit={(event) => void handleSubmit(event)}>
       <ReplyBanner comment={replyingTo} onCancel={onCancelReply} />
-      {allowRatingInput && !replyingTo && <RatingPicker value={rating} onChange={setRating} />}
+      {allowRatingInput && !replyingTo && (
+        <RatingPicker
+          value={rating}
+          onChange={(nextRating) => {
+            if (ratingValue === undefined) setInternalRating(nextRating);
+            onRatingChange?.(nextRating);
+          }}
+        />
+      )}
       <ComposerIdentityFields
         identityFields={identityFields}
         nameId={nameId}

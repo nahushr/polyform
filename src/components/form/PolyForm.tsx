@@ -1,9 +1,7 @@
 import {
   lazy,
   Suspense,
-  useEffect,
   useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -75,8 +73,6 @@ import {
 } from "../form-input";
 import styles from "./PolyForm.module.scss";
 import PolyFormView from "./PolyFormView";
-import { registerPolyFormFillHandler } from "./testFillRegistry";
-import { fillPolyFormTestData } from "./testFillData";
 import RichTextEditorComponent from "./RichTextEditor";
 import FormCurrencyNumberInput from "./FormCurrencyNumberInput";
 import AddressFormControllerComponent from "./AddressFormController";
@@ -199,6 +195,7 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   // For datetime fields
   dateTimeLabel?: string;
   timezoneLabel?: string;
+  defaultTimezone?: string;
   dateTimeLayout?: "vertical" | "horizontal";
   minDateTime?: Date;
   maxDateTime?: Date;
@@ -331,6 +328,8 @@ export interface PolyFormProps<
   values?: TFieldValues;
   disabled?: boolean;
   isView?: boolean;
+  /** Selected option metadata for lazy dropdowns updated by the parent form. */
+  lazyOptions?: Record<string, LazyOption>;
   setValue?: UseFormSetValue<TFieldValues>;
   trigger?: UseFormTrigger<TFieldValues>;
   classNames?: PolyFormClassNames;
@@ -363,33 +362,12 @@ export const PolyForm = <
   values,
   disabled = false,
   isView = false,
+  lazyOptions = {},
   setValue: formSetValue,
   trigger: formTrigger,
   classNames = {},
 }: PolyFormProps<TFieldValues>): JSX.Element => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [testFillLazyOptions, setTestFillLazyOptions] = useState<
-    Record<string, LazyOption>
-  >({});
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-
-    return registerPolyFormFillHandler(root, () =>
-      fillPolyFormTestData({
-        cards,
-        values,
-        setValue: formSetValue,
-        trigger: formTrigger,
-        disabled,
-        isView,
-        onLazyOption: (name, option) => {
-          setTestFillLazyOptions((current) => ({ ...current, [name]: option }));
-        },
-      }),
-    );
-  }, [cards, disabled, formSetValue, formTrigger, isView, values]);
 
   if (!isView && !control) {
     throw new Error("PolyForm requires React Hook Form's control prop in edit mode.");
@@ -407,7 +385,7 @@ export const PolyForm = <
         className={className}
         classNames={classNames}
         rootRef={rootRef}
-        lazyOptions={testFillLazyOptions}
+        lazyOptions={lazyOptions}
       />
     );
   }
@@ -503,6 +481,7 @@ export const PolyForm = <
       valueOptionsByKey,
       dateTimeLabel,
       timezoneLabel,
+      defaultTimezone,
       dateTimeLayout,
       minDateTime,
       maxDateTime,
@@ -710,7 +689,7 @@ export const PolyForm = <
                       pageSize={lazyPageSize}
                       debounceMs={lazyDebounceMs}
                       maxHeight={maxHeight}
-                      initialOption={testFillLazyOptions[String(name)] ?? initialOption}
+                      initialOption={lazyOptions[String(name)] ?? initialOption}
                       value={rawValue ?? null}
                       onChange={(_event, newValue) => {
                         fieldProps.onChange(newValue?.value ?? "");
@@ -805,6 +784,7 @@ export const PolyForm = <
                       }}
                       dateTimeLabel={dateTimeLabel ?? label}
                       timezoneLabel={timezoneLabel ?? "Timezone"}
+                      defaultTimezone={defaultTimezone}
                       layout={dateTimeLayout}
                       minDateTime={minDateTime}
                       maxDateTime={maxDateTime}

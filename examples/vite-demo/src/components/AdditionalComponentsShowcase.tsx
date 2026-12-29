@@ -247,6 +247,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
   >([]);
   const [chosenEmoji, setChosenEmoji] = useState("");
   const [lastComment, setLastComment] = useState("");
+  const [commentRating, setCommentRating] = useState(0);
   const [selectedProvider, setSelectedProvider] = useState("openai");
   const [selectedModel, setSelectedModel] = useState("gpt-4.1-mini");
   const [rating, setRating] = useState(4);
@@ -294,6 +295,7 @@ export function AdditionalComponentsShowcase(): JSX.Element {
     payload: ThreadCraftSubmitPayload,
   ): Promise<void> => {
     setLastComment(payload.text || "An attachment was submitted.");
+    setCommentRating(0);
   };
 
   return (
@@ -559,6 +561,8 @@ export function AdditionalComponentsShowcase(): JSX.Element {
             variant="review"
             showRating
             allowRatingInput
+            ratingValue={commentRating}
+            onRatingChange={setCommentRating}
             allowAttachments
             allowEmoji
             newCommentAuthorType="customer"

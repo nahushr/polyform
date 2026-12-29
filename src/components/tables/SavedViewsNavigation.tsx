@@ -274,7 +274,7 @@ export default function SavedViewsNavigation<View extends PolyFormSavedView = Po
               title={labels.filterTitle}
               addConditionLabel={labels.addCondition}
               emptyMessage={labels.emptyConditions}
-              initialModel={dialogFilterModel}
+              value={filterModel}
               resetKey={`${initialView?.id ?? "new"}:${dialogOpen}`}
               onChange={setFilterModel}
             />

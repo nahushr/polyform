@@ -37,11 +37,7 @@ export interface CurrencyInputProps extends Omit<
 const getCurrencyOption = (
   value: string | null | undefined,
   options: CurrencyOption[],
-): CurrencyOption =>
-  options.find((option) => option.value === value) ??
-  options.find((option) => option.value === "USD") ??
-  options[0] ??
-  CURRENCY_OPTIONS[0];
+): CurrencyOption | undefined => options.find((option) => option.value === value);
 
 /**
  * Searchable currency dropdown with the same popover interaction as PhoneInput.
@@ -169,14 +165,16 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
                     component="span"
                     className={styles["currency-flag"]}
                   >
-                    {selectedCurrency.flag}
+                    {selectedCurrency?.flag ?? ""}
                   </AppTypography>
                   <AppTypography
                     component="span"
                     variant="body2"
                     className={styles["currency-name"]}
                   >
-                    {selectedCurrency.symbol} {selectedCurrency.name}
+                    {selectedCurrency
+                      ? `${selectedCurrency.symbol} ${selectedCurrency.name}`
+                      : "Select currency"}
                   </AppTypography>
                 </AppButtonBase>
               </AppInputAdornment>
@@ -192,7 +190,9 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
             ...InputProps,
           }}
           inputProps={{
-            "aria-label": `${selectedCurrency.name} (${selectedCurrency.code})`,
+            "aria-label": selectedCurrency
+              ? `${selectedCurrency.name} (${selectedCurrency.code})`
+              : "Select currency",
             ...inputProps,
           }}
           {...props}
@@ -245,7 +245,7 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
               </AppBox>
             ) : (
               filteredCurrencies.map((currency) => {
-                const isSelected = currency.value === selectedCurrency.value;
+                const isSelected = currency.value === selectedCurrency?.value;
                 return (
                   <AppMenuItem
                     key={currency.value}

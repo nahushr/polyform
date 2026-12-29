@@ -69,6 +69,9 @@ export interface AndOrFilterBuilderLabels {
 
 export interface AndOrFilterBuilderProps {
   columns: readonly PolyFormFilterField[];
+  /** Controlled filter state. Pass this with `onChange` to keep values in caller state. */
+  value?: PolyFormFilterModel;
+  /** Initial state for uncontrolled usage. Prefer `value` for externally owned data. */
   initialModel?: PolyFormFilterModel;
   onChange: (model: PolyFormFilterModel) => void;
   resetKey?: string | number | boolean;
@@ -424,7 +427,8 @@ function compiledConditionCount(group: PolyFormFilterGroup): number {
 const AndOrFilterBuilderInner = (
   {
     columns,
-    initialModel = DEFAULT_MODEL,
+    value,
+    initialModel,
     onChange,
     resetKey,
     title,
@@ -447,10 +451,11 @@ const AndOrFilterBuilderInner = (
   }), [labelOverrides]);
   const columnsKey = JSON.stringify(columns);
   const filterableColumns = useMemo(() => columns.filter((column) => column.filterable !== false), [columnsKey]);
-  const initialModelKey = JSON.stringify(initialModel);
+  const sourceModel = value ?? initialModel ?? DEFAULT_MODEL;
+  const sourceModelKey = JSON.stringify(sourceModel);
   const initialDefaults = useMemo(
-    () => modelToDefaults(initialModel, filterableColumns, startWithBlankCondition),
-    [columnsKey, initialModelKey, startWithBlankCondition],
+    () => modelToDefaults(sourceModel, filterableColumns, startWithBlankCondition),
+    [columnsKey, sourceModelKey, startWithBlankCondition],
   );
   const { control, getValues, reset, setValue } = useForm<FilterFormValues>({ defaultValues: initialDefaults.values });
   const { append, fields, remove } = useFieldArray({ control, name: "conditions", keyName: "rowKey" });
@@ -460,10 +465,10 @@ const AndOrFilterBuilderInner = (
   onChangeRef.current = onChange;
 
   useEffect(() => {
-    const defaults = modelToDefaults(initialModel, filterableColumns, startWithBlankCondition);
+    const defaults = modelToDefaults(sourceModel, filterableColumns, startWithBlankCondition);
     reset(defaults.values);
     setRootGroup(defaults.root);
-  }, [columnsKey, initialModelKey, reset, resetKey, startWithBlankCondition]);
+  }, [columnsKey, sourceModelKey, reset, resetKey, startWithBlankCondition]);
 
   const conditionsById = useMemo(
     () => new Map(currentConditions.map((condition) => [condition.id, condition])),
