@@ -2711,6 +2711,7 @@ export function ShippingAddressForm() {
       label: "Table Components",
       description: "Reusable controls for filtering and navigating tabular data.",
       icon: <TableChartOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
       items: [
         {
           id: "and-or-filter-builder",
@@ -2850,6 +2851,7 @@ export function ProductPagination() {
       label: "Buttons & Wallets",
       description: "Standardized buttons, action bars, and payment wallet buttons.",
       icon: <SmartButtonOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
       items: [
         {
           id: "button-showcase",
@@ -3011,6 +3013,7 @@ export function PaymentMethodForm() {
       label: "Chips, Modals & Toasts",
       description: "Reusable status chips, accessible modal surfaces, and application-wide toast feedback.",
       icon: <AppsOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
       items: [
         {
           id: "ops-chip",
@@ -3082,6 +3085,7 @@ export function SaveFeedback() {
       label: "Typography & Fonts",
       description: "One typography component for headings, copy, field labels, required markers, and configurable font families.",
       icon: <FormatSizeOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
       items: [
         {
           id: "typography-scale",
