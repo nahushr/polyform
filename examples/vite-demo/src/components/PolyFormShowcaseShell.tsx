@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
-import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import { CodeEditorInput, PolyFormText } from "@simplishelf/polyform";
+import { PolyFormComponentCard } from "@simplishelf/polyform";
 import polyformLogo from "../../../../assets/polyform-logo.png";
 import { compileShowcaseComponent } from "./compileShowcaseCode";
 import "../styles/PolyFormShowcaseShell.css";
@@ -38,154 +35,18 @@ export interface PolyFormShowcaseShellProps {
 }
 
 function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.Element {
-  const [tab, setTab] = useState<"preview" | "code">("preview");
-  const [copied, setCopied] = useState(false);
-  const [code, setCode] = useState(item.code ?? "");
-  const [editedComponent, setEditedComponent] = useState<ComponentType | null>(null);
-  const [compileError, setCompileError] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
-  const [previewRevision, setPreviewRevision] = useState(0);
-
-  useEffect(() => {
-    setCode(item.code ?? "");
-    setEditedComponent(null);
-    setCompileError(null);
-    setPreviewRevision(0);
-  }, [item.code, item.id]);
-
-  const handleCopy = async (): Promise<void> => {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  const handleReset = (): void => {
-    setCode(item.code ?? "");
-    setEditedComponent(null);
-    setCompileError(null);
-    setPreviewRevision((revision) => revision + 1);
-  };
-
-  const showPreview = async (): Promise<void> => {
-    if (!item.code || code === item.code) {
-      setEditedComponent(null);
-      setCompileError(null);
-      setTab("preview");
-      return;
-    }
-
-    setRunning(true);
-    setCompileError(null);
-    try {
-      const component = await compileShowcaseComponent(code);
-      if (!component) {
-        throw new Error("This example is not an exported React component, so it cannot be run in Preview.");
-      }
-      setEditedComponent(() => component);
-      setPreviewRevision((revision) => revision + 1);
-      setTab("preview");
-    } catch (error) {
-      setCompileError(error instanceof Error ? error.message : "Could not compile this component.");
-    } finally {
-      setRunning(false);
-    }
-  };
-
   return (
-    <article id={item.id} className="pf-card">
-      <header className="pf-card-header">
-        <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-          <div className="pf-card-title-row">
-            <h2 className="pf-card-title">{item.name}</h2>
-          </div>
-          <p className="pf-card-desc">{item.description}</p>
-        </div>
-
-        {item.code && (
-          <div className="pf-card-tabs" role="tablist" aria-label={`${item.name} view mode`}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "preview"}
-              className={`pf-card-tab ${tab === "preview" ? "pf-card-tab--active" : ""}`}
-              onClick={() => void showPreview()}
-            >
-              <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
-              Preview
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "code"}
-              className={`pf-card-tab ${tab === "code" ? "pf-card-tab--active" : ""}`}
-              onClick={() => setTab("code")}
-            >
-              <CodeRoundedIcon sx={{ fontSize: 15 }} />
-              React Code
-            </button>
-          </div>
-        )}
-      </header>
-
-      <div className="pf-card-body">
-        {tab === "code" && item.code ? (
-          <div className="pf-code-wrap">
-            <div className="pf-code-toolbar">
-              <span>TSX · @simplishelf/polyform</span>
-              <div className="pf-code-actions">
-                {code !== item.code && (
-                  <button type="button" className="pf-copy-btn" onClick={handleReset}>
-                    Reset
-                  </button>
-                )}
-                <button type="button" className="pf-copy-btn" onClick={() => void handleCopy()}>
-                  {copied ? <CheckRoundedIcon sx={{ fontSize: 14 }} /> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }} />}
-                  {copied ? "Copied" : "Copy code"}
-                </button>
-                <button type="button" className="pf-copy-btn" onClick={() => void showPreview()} disabled={running}>
-                  {running ? "Running…" : "Run in Preview"}
-                </button>
-              </div>
-            </div>
-            <CodeEditorInput
-              className="pf-editable-code"
-              value={code}
-              onChange={(nextCode) => {
-                setCode(nextCode);
-                setCompileError(null);
-              }}
-              language="typescript"
-              showLanguageSelector={false}
-              showToolbar
-              maxHeight="680px"
-            />
-            {compileError && (
-              <PolyFormText component="p" variant="caption" color="error" className="pf-code-error">
-                {compileError}
-              </PolyFormText>
-            )}
-          </div>
-        ) : renderShowcasePreview(item, editedComponent, previewRevision)}
-      </div>
-    </article>
+    <PolyFormComponentCard
+      id={item.id}
+      title={item.name}
+      subtitle={item.description}
+      code={item.code ?? ""}
+      preview={item.render}
+      compiler={compileShowcaseComponent}
+      showModeTabs={Boolean(item.code)}
+      showDeviceTabs
+    />
   );
-}
-
-function renderShowcasePreview(
-  item: ShowcaseComponentItem,
-  editedComponent: ComponentType | null,
-  previewRevision: number,
-): ReactNode {
-  if (editedComponent) {
-    const EditedComponent = editedComponent;
-    return <EditedComponent key={previewRevision} />;
-  }
-  return item.render();
 }
 
 export function PolyFormShowcaseShell({

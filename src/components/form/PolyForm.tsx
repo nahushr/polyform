@@ -305,13 +305,16 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   testValue?: () => unknown;
 }
 
-/** React Hook Form field config retained for existing control-backed forms. */
+/** React Hook Form field config for fields whose value comes from `control`. */
 export type RHFFieldConfig<TFieldValues extends FieldValues = FieldValues> = Omit<
   FieldConfig<TFieldValues>,
   "value" | "onChange"
 > & {
   value?: never;
-  onChange?: never;
+  /** Optional side-effect callback; React Hook Form still owns the field value. */
+  onChange?: (value: any) => void;
+  /** Explicitly identifies React Hook Form as the field's state source. */
+  stateBinding: "react-hook-form";
 };
 
 /** Every PolyForm input is controlled by an explicit value and change handler. */
@@ -333,7 +336,12 @@ export interface CustomFormItemConfig<TFieldValues extends FieldValues = FieldVa
 
 export type PolyFormSectionItem<
   TFieldValues extends FieldValues = FieldValues,
-> = PolyFormFieldConfig<TFieldValues> | CustomFormItemConfig<TFieldValues>;
+> = PolyFormFieldConfig<TFieldValues> | RHFFieldConfig<TFieldValues> | CustomFormItemConfig<TFieldValues>;
+
+const isRHFFieldConfig = <TFieldValues extends FieldValues>(
+  item: PolyFormSectionItem<TFieldValues>,
+): item is RHFFieldConfig<TFieldValues> =>
+  "stateBinding" in item && item.stateBinding === "react-hook-form";
 
 export const isCustomFormItemConfig = <
   TFieldValues extends FieldValues,
@@ -486,6 +494,7 @@ const getControlledDefaults = <TFieldValues extends FieldValues>(
     for (const section of card.sections) {
       for (const item of section.fields) {
         if (isCustomFormItemConfig(item)) continue;
+        if (isRHFFieldConfig(item)) continue;
         setObjectPath(defaults, String(item.name), item.value);
       }
     }
@@ -677,12 +686,17 @@ export const PolyForm = <
           <Controller
             name={name}
             control={formControl}
-            render={() => {
+            render={({ field }) => {
               const componentProps: PolyFormFieldComponentProps<TFieldValues> = {
                 name,
                 label,
-                value: fieldConfig.value,
-                onChange: fieldConfig.onChange,
+                value: isRHFFieldConfig(fieldConfig) ? field.value : fieldConfig.value,
+                onChange: isRHFFieldConfig(fieldConfig)
+                  ? (value) => {
+                      field.onChange(value);
+                      fieldConfig.onChange?.(value);
+                    }
+                  : fieldConfig.onChange,
                 disabled: isFieldDisabled,
                 required,
                 error: Boolean(fieldError),
@@ -768,8 +782,8 @@ export const PolyForm = <
             trigger={fieldTrigger ?? effectiveTrigger}
             allowedCountries={allowedCountries}
             className={fieldClassName}
-            value={fieldConfig.value}
-            onChange={fieldConfig.onChange}
+            value={isRHFFieldConfig(fieldConfig) ? undefined : fieldConfig.value}
+            onChange={isRHFFieldConfig(fieldConfig) ? undefined : fieldConfig.onChange}
           />
         </AppGrid>
       );
@@ -803,8 +817,13 @@ export const PolyForm = <
                   : field;
                 const fieldProps = {
                   ...modifiedFieldProps,
-                  value: fieldConfig.value,
-                  onChange: fieldConfig.onChange,
+                  value: isRHFFieldConfig(fieldConfig) ? modifiedFieldProps.value : fieldConfig.value,
+                  onChange: isRHFFieldConfig(fieldConfig)
+                    ? (value: unknown) => {
+                        modifiedFieldProps.onChange(value);
+                        fieldConfig.onChange?.(value);
+                      }
+                    : fieldConfig.onChange,
                 };
 
                 switch (type) {

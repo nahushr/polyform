@@ -5,6 +5,7 @@ import { PolyFormText } from "../material-ui-component-wrappers";
 import type {
   FormCardConfig,
   PolyFormFieldConfig,
+  RHFFieldConfig,
   PolyFormClassNames,
   PolyFormRenderContext,
   PolyFormSectionItem,
@@ -38,7 +39,7 @@ const SummaryField = <TFieldValues extends FieldValues>({
   lazyOptions,
   className,
 }: {
-  field: PolyFormFieldConfig<TFieldValues>;
+  field: PolyFormFieldConfig<TFieldValues> | RHFFieldConfig<TFieldValues>;
   values?: TFieldValues;
   lazyOptions: Record<string, { value: string | number; label: string }>;
   className?: string;
@@ -47,7 +48,7 @@ const SummaryField = <TFieldValues extends FieldValues>({
   const renderValue = (value: unknown): ReactNode =>
     field.viewContent ? field.viewContent(value, values) : (
       <ReadOnlyField
-        field={field}
+        field={field as PolyFormFieldConfig<TFieldValues>}
         value={value}
         values={values}
         lazyOption={lazyOptions[String(field.name)]}
@@ -59,7 +60,7 @@ const SummaryField = <TFieldValues extends FieldValues>({
   if (values !== undefined) {
     valueContent = renderValue(get(values, field.name));
   } else {
-    valueContent = renderValue(field.value);
+    valueContent = renderValue("stateBinding" in field ? undefined : field.value);
   }
 
   return (

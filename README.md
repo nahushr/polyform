@@ -58,6 +58,29 @@ export function Example() {
 }
 ```
 
+## Reusable Preview Card
+
+Use `PolyFormComponentCard` to show a title, subtitle, editable React source, and a live preview with Desktop, Tablet, and Mobile viewport controls. When `preview` is omitted, the card compiles and renders the exported component from `code`.
+
+```tsx
+import "@simplishelf/polyform/style.css";
+import { PolyFormComponentCard } from "@simplishelf/polyform";
+
+const code = `export default function GreetingCard() {
+  return <section><h2>Hello from PolyForm</h2></section>;
+}`;
+
+export function Example() {
+  return (
+    <PolyFormComponentCard
+      title="Greeting card"
+      subtitle="Edit the React source and run it in the preview."
+      code={code}
+    />
+  );
+}
+```
+
 ## Controlled PolyForm
 
 Every field config requires a `value` and an `onChange` handler. Values can be strings, numbers, arrays, dates, files, or other application data. `style` and a custom `component` are optional; a custom component replaces that field type's default renderer.

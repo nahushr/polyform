@@ -295,7 +295,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
   }, [trigger, cityValue, cityFieldPath]);
 
   const addressFields = useMemo<Array<RHFFieldConfig<TFieldValues>>>(() => {
-    const fields: Array<RHFFieldConfig<TFieldValues>> = [
+    const fields: Array<Omit<RHFFieldConfig<TFieldValues>, "stateBinding">> = [
       {
         name: toAddressPath(name, "addressType"),
         label: "Address Type",
@@ -443,7 +443,7 @@ const AddressFormController = <TFieldValues extends FieldValues>({
       },
     ];
 
-    return fields;
+    return fields.map((field) => ({ ...field, stateBinding: "react-hook-form" }));
   }, [
     cityOptions,
     countryOptions,

@@ -1,0 +1,221 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  color: #173226;
+  background: #fff;
+  border: 1px solid #d7e7dc;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgb(20 64 42 / 5%);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  background: #fbfdfb;
+  border-bottom: 1px solid #e1ece4;
+}
+
+.headingCopy {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title,
+.subtitle {
+  margin: 0;
+}
+
+.modeTabs,
+.toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #edf5f0;
+  border: 1px solid #d6e7dc;
+  border-radius: 12px;
+}
+
+.modeTab,
+.deviceTab,
+.actionButton {
+  min-height: 36px;
+  padding: 7px 12px;
+  color: #496456;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.modeTab:hover,
+.deviceTab:hover,
+.actionButton:hover {
+  color: #087e70;
+  background: #fff;
+}
+
+.modeTabActive,
+.deviceTabActive {
+  color: #087e70;
+  background: #fff;
+  border-color: #d4e5da;
+  box-shadow: 0 1px 3px rgb(20 64 42 / 10%);
+}
+
+.body {
+  min-width: 0;
+  padding: 18px 22px 22px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.toolbar {
+  align-self: flex-end;
+}
+
+.viewportDesktop,
+.viewportTablet,
+.viewportMobile {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  transition: width 180ms ease, border-radius 180ms ease, padding 180ms ease, box-shadow 180ms ease;
+}
+
+.viewportTablet {
+  width: min(100%, 820px);
+  padding: 12px;
+  background: #e8eee9;
+  border: 1px solid #d0ddd4;
+  border-radius: 26px;
+  box-shadow: 0 12px 30px rgb(29 55 40 / 12%);
+}
+
+.viewportMobile {
+  width: min(100%, 390px);
+  padding: 9px;
+  background: #19231e;
+  border: 1px solid #17231c;
+  border-radius: 36px;
+  box-shadow: 0 14px 34px rgb(29 55 40 / 18%);
+}
+
+.previewCanvas {
+  box-sizing: border-box;
+  min-height: 120px;
+  width: 100%;
+  overflow: auto;
+  background: #fff;
+  border-radius: inherit;
+}
+
+.viewportMobile .previewCanvas {
+  min-height: 520px;
+  max-height: 720px;
+  border-radius: 27px;
+}
+
+.viewportTablet .previewCanvas {
+  min-height: 420px;
+  max-height: 660px;
+  border-radius: 17px;
+}
+
+.editor {
+  min-width: 0;
+}
+
+.editorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.actionButton {
+  color: #087e70;
+  background: #fff;
+  border-color: #c5ded0;
+}
+
+.actionButton:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.error {
+  display: block;
+  margin-top: 10px;
+  color: #b42318;
+}
+
+.emptyPreview {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+  padding: 20px;
+  background: #f7faf8;
+  border: 1px dashed #c8dbcf;
+  border-radius: 10px;
+}
+
+.previewError {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  color: #8f231c;
+  background: #fff6f5;
+  border: 1px solid #f3c8c3;
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .modeTabs {
+    align-self: stretch;
+  }
+
+  .modeTab {
+    flex: 1 1 0;
+  }
+
+  .body {
+    padding: 12px;
+  }
+
+  .toolbar {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .deviceTab {
+    flex: 1 1 0;
+  }
+}

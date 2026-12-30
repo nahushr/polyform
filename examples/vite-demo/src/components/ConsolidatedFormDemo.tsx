@@ -5,6 +5,7 @@ import {
   PolyFormIcon,
   PolyFormText,
   type DateRangeValue,
+  type FieldConfig,
   type FormCardConfig,
   type PolyFormFieldComponentProps,
 } from "@simplishelf/polyform";
@@ -117,7 +118,9 @@ const updateFieldValue = (
   value: unknown,
 ): typeof field => {
   if (field.type === FieldType.Custom && "id" in field) return field;
-  return String(field.name) === name ? { ...field, value } : field;
+  if ("stateBinding" in field && field.stateBinding === "react-hook-form") return field;
+  const controlledField = field as FieldConfig<ConsolidatedFormValues>;
+  return String(controlledField.name) === name ? { ...controlledField, value } : controlledField;
 };
 
 const updateCardTemplate = (

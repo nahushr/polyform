@@ -10,6 +10,7 @@ export type {
   FieldConfig,
   PolyFormFieldConfig,
   PolyFormFieldComponentProps,
+  RHFFieldConfig,
   FieldOption,
   FormCardConfig,
   PolyFormClassNames,
