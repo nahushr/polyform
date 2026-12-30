@@ -1,37 +1,57 @@
 .preview {
-  align-items: center;
   background: #f7faf8;
   border: 1px solid #d9e7df;
   border-radius: 12px;
+  display: grid;
+  gap: 20px;
+  padding: 22px 24px;
+}
+
+.previewHeader {
+  align-items: flex-start;
+  border-bottom: 1px solid #d9e7df;
   display: flex;
-  gap: 24px;
+  gap: 20px;
   justify-content: space-between;
-  min-height: 104px;
-  padding: 20px 24px;
+  padding-bottom: 18px;
 }
 
 .previewCopy,
-.previewMeta {
+.previewMeta > div {
   display: grid;
   gap: 6px;
 }
 
 .previewMeta {
-  border-left: 1px solid #d9e7df;
-  min-width: 120px;
-  padding-left: 20px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.status {
+  align-items: center;
+  background: #e7f4ed;
+  border: 1px solid #c9e5d4;
+  border-radius: 999px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 7px 12px;
+}
+
+.statusDot {
+  background: #138a59;
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
 }
 
 @media (max-width: 560px) {
-  .preview {
-    align-items: stretch;
+  .previewHeader {
     flex-direction: column;
   }
 
   .previewMeta {
-    border-left: 0;
-    border-top: 1px solid #d9e7df;
-    padding-left: 0;
-    padding-top: 14px;
+    grid-template-columns: 1fr;
   }
 }

@@ -38,7 +38,10 @@ export interface PolyFormShowcaseShellProps {
   version?: string;
 }
 
-function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.Element {
+function ShowcaseCard({
+  item,
+  isIntro = false,
+}: Readonly<{ item: ShowcaseComponentItem; isIntro?: boolean }>): JSX.Element {
   return (
     <PolyFormComponentCard
       id={item.id}
@@ -47,8 +50,8 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
       code={item.code ?? ""}
       preview={item.render}
       compiler={compileShowcaseComponent}
-      showModeTabs={Boolean(item.code)}
-      showDeviceTabs
+      showModeTabs={!isIntro && Boolean(item.code)}
+      showDeviceTabs={!isIntro}
     />
   );
 }
@@ -60,6 +63,7 @@ export function PolyFormShowcaseShell({
   const [activeSectionId, setActiveSectionId] = useState<string>(sections[0]?.id ?? "");
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     if (!mobileNavOpen) return undefined;
@@ -137,6 +141,10 @@ export function PolyFormShowcaseShell({
   }, [activeSectionId, query, sections]);
 
   const activeSection = sections.find((sec) => sec.id === activeSectionId) ?? sections[0];
+  const resultCountLabel = visibleItems.length === 1 ? "component" : "components";
+  const sectionDescription = query
+    ? `Showing ${visibleItems.length} matching ${resultCountLabel} across all sections.`
+    : activeSection?.description;
 
   return (
     <div className="pf-shell">
@@ -144,10 +152,16 @@ export function PolyFormShowcaseShell({
         <button
           type="button"
           className="pf-mobile-nav-toggle"
-          aria-label={mobileNavOpen ? "Close section navigation" : "Open section navigation"}
-          aria-expanded={mobileNavOpen}
+          aria-label={mobileNavOpen || sidebarCollapsed ? "Toggle section navigation" : "Collapse section navigation"}
+          aria-expanded={!sidebarCollapsed}
           aria-controls="pf-section-navigation"
-          onClick={() => setMobileNavOpen((open) => !open)}
+          onClick={() => {
+            if (window.matchMedia("(max-width: 900px)").matches) {
+              setMobileNavOpen((open) => !open);
+            } else {
+              setSidebarCollapsed((collapsed) => !collapsed);
+            }
+          }}
         >
           {mobileNavOpen ? <CloseRoundedIcon sx={{ fontSize: 21 }} /> : <MenuRoundedIcon sx={{ fontSize: 21 }} />}
         </button>
@@ -193,7 +207,7 @@ export function PolyFormShowcaseShell({
         </div>
       </header>
 
-      <div className="pf-body">
+      <div className={`pf-body ${sidebarCollapsed ? "pf-body--collapsed" : ""}`}>
         {mobileNavOpen && (
           <button
             type="button"
@@ -210,6 +224,7 @@ export function PolyFormShowcaseShell({
           <PolyFormSidebarNavigation
             sections={navSections}
             activeEntryId={query ? "" : activeSection?.id}
+            collapsed={sidebarCollapsed}
             labels={{ navigation: "PolyForm sections" }}
             sidebarMaxHeight="calc(100vh - 58px)"
             theme={{
@@ -235,11 +250,7 @@ export function PolyFormShowcaseShell({
               <h1 className="pf-section-title">
                 {query ? `Search results for "${searchQuery.trim()}"` : activeSection?.label}
               </h1>
-              <p className="pf-section-desc">
-                {query
-                  ? `Showing ${visibleItems.length} matching component${visibleItems.length === 1 ? "" : "s"} across all sections.`
-                  : activeSection?.description}
-              </p>
+              <p className="pf-section-desc">{sectionDescription}</p>
             </div>
           </div>
 
@@ -250,7 +261,13 @@ export function PolyFormShowcaseShell({
               </div>
             </div>
           ) : (
-            visibleItems.map((item) => <ShowcaseCard key={item.id} item={item} />)
+            visibleItems.map((item) => (
+              <ShowcaseCard
+                key={item.id}
+                item={item}
+                isIntro={!query && activeSection?.id === "introduction"}
+              />
+            ))
           )}
         </main>
       </div>

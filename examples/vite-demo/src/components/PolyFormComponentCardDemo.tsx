@@ -1,11 +1,18 @@
-import { PolyFormComponentCard, PolyFormText } from "@simplishelf/polyform";
-import styles from "../styles/PolyFormComponentCardDemo.module.scss";
+import { PolyFormComponentCard } from "@simplishelf/polyform";
+import { compileShowcaseComponent } from "./compileShowcaseCode";
 
-const previewCode = `export default function IntakeSummary() {
+const sampleCode = `import { useState } from "react";
+import { TextFieldInput } from "@simplishelf/polyform";
+
+export function ProfileCard() {
+  const [name, setName] = useState("Northstar Retail Group");
   return (
-    <div>
-      <strong>Northstar Retail Group</strong>
-      <p>New project intake · 18 fields</p>
+    <div style={{ display: "grid", gap: 12 }}>
+      <TextFieldInput
+        label="Company name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
     </div>
   );
 }`;
@@ -13,21 +20,12 @@ const previewCode = `export default function IntakeSummary() {
 export function PolyFormComponentCardDemo(): JSX.Element {
   return (
     <PolyFormComponentCard
-      title="Project intake preview"
-      subtitle="Editable React source with responsive preview controls."
-      code={previewCode}
-      preview={(
-        <div className={styles.preview}>
-          <div className={styles.previewCopy}>
-            <PolyFormText variant="subheader">Northstar Retail Group</PolyFormText>
-            <PolyFormText variant="secondary">New project intake · 18 fields</PolyFormText>
-          </div>
-          <div className={styles.previewMeta}>
-            <PolyFormText variant="fieldLabel">Owner</PolyFormText>
-            <PolyFormText variant="body">Avery Morgan</PolyFormText>
-          </div>
-        </div>
-      )}
+      title="ProfileCard"
+      subtitle="Edit the React code tab and click Run in Preview, or switch between Desktop, Tablet, and Mobile."
+      code={sampleCode}
+      compiler={compileShowcaseComponent}
+      showModeTabs
+      showDeviceTabs
     />
   );
 }

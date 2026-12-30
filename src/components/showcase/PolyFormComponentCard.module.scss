@@ -48,6 +48,52 @@
   gap: 8px;
 }
 
+.navTabGroup {
+  width: fit-content !important;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 10px !important;
+  border: 1px solid #d5e5d9 !important;
+  background: #f1f7f3 !important;
+}
+
+.navTabGroup :global(.MuiTabs-flexContainer) {
+  width: auto !important;
+  min-width: 0 !important;
+  gap: 3px !important;
+}
+
+.navTabGroup :global(.MuiTab-root) {
+  min-width: auto !important;
+  min-height: 29px !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 4px 12px !important;
+  border-radius: 7px !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.navTabGroup :global(.MuiTab-root.Mui-selected) {
+  color: #087d70 !important;
+  border-color: #c2ded0 !important;
+  box-shadow: 0 1px 3px rgb(20 64 42 / 10%) !important;
+}
+
+.navTabGroup :global(.MuiTab-root span) {
+  justify-content: center !important;
+  width: auto !important;
+}
+
+.navTabGroup :global(.MuiTab-iconWrapper) {
+  margin: 0 5px 0 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
 .modeTabs,
 .toolbar {
   display: flex;
@@ -118,21 +164,95 @@
 }
 
 .viewportTablet {
-  width: min(100%, 820px);
-  padding: 12px;
-  background: #e8eee9;
-  border: 1px solid #d0ddd4;
-  border-radius: 26px;
-  box-shadow: 0 12px 30px rgb(29 55 40 / 12%);
+  width: min(100%, 768px);
+  padding: 12px 14px 10px;
+  background: linear-gradient(180deg, #242d28 0%, #171e1a 100%);
+  border: 2px solid #38443d;
+  border-radius: 28px;
+  box-shadow:
+    0 20px 44px rgb(15 36 29 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 
 .viewportMobile {
   width: min(100%, 390px);
-  padding: 9px;
-  background: #19231e;
-  border: 1px solid #17231c;
-  border-radius: 36px;
-  box-shadow: 0 14px 34px rgb(29 55 40 / 18%);
+  padding: 12px 11px 10px;
+  background: linear-gradient(180deg, #1e2521 0%, #111613 100%);
+  border: 2px solid #343f39;
+  border-radius: 46px;
+  box-shadow:
+    0 22px 48px rgb(15 36 29 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+.tabletBezelTop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  margin-bottom: 6px;
+}
+
+.tabletCamera {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a5e54, #0d1210);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+.mobileBezelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 22px;
+  background: #ffffff;
+  border-radius: 34px 34px 0 0;
+  color: #17231c;
+}
+
+.mobileStatusTime {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mobileIsland {
+  width: 92px;
+  height: 22px;
+  border-radius: 999px;
+  background: #0d110f;
+}
+
+.mobileStatusIcons {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #17231c;
+}
+
+.deviceBezelBottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  background: #ffffff;
+}
+
+.viewportMobile .deviceBezelBottom {
+  border-radius: 0 0 34px 34px;
+}
+
+.viewportTablet .deviceBezelBottom {
+  border-radius: 0 0 18px 18px;
+}
+
+.homeIndicator {
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5d0;
 }
 
 .previewCanvas {
@@ -146,14 +266,16 @@
 
 .viewportMobile .previewCanvas {
   min-height: 520px;
-  max-height: 720px;
-  border-radius: 27px;
+  max-height: 680px;
+  padding: 16px 18px 20px;
+  border-radius: 0;
 }
 
 .viewportTablet .previewCanvas {
   min-height: 420px;
-  max-height: 660px;
-  border-radius: 17px;
+  max-height: 640px;
+  padding: 24px 26px 24px;
+  border-radius: 18px 18px 0 0;
 }
 
 .editor {

@@ -1,5 +1,11 @@
 import { Component, useCallback, useEffect, useState, type CSSProperties, type ComponentType, type ErrorInfo, type ReactNode } from "react";
+import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
+import DesktopWindowsOutlinedIcon from "@mui/icons-material/DesktopWindowsOutlined";
+import SmartphoneOutlinedIcon from "@mui/icons-material/SmartphoneOutlined";
+import TabletMacOutlinedIcon from "@mui/icons-material/TabletMacOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CodeEditorInput from "../form-input/CodeEditorInput";
+import NavTabButtons from "../buttons/NavTabButtons";
 import PolyFormPressable from "../buttons/PolyFormPressable";
 import PolyFormText from "../fonts/PolyFormText";
 import {
@@ -205,39 +211,29 @@ export function PolyFormComponentCard({
           {(showModeTabs || showDeviceTabs) && (
             <div className={styles.headerControls}>
               {showModeTabs && (
-                <div className={styles.modeTabs} role="tablist" aria-label={`${title} view`}>
-                  <PolyFormPressable
-                    className={`${styles.modeTab} ${mode === "preview" ? styles.modeTabActive : ""}`}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === "preview" }}
-                    onPress={() => setMode("preview")}
-                  >
-                    Preview
-                  </PolyFormPressable>
-                  <PolyFormPressable
-                    className={`${styles.modeTab} ${mode === "code" ? styles.modeTabActive : ""}`}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === "code" }}
-                    onPress={() => setMode("code")}
-                  >
-                    React Code
-                  </PolyFormPressable>
-                </div>
+                <NavTabButtons
+                  ariaLabel={`${title} view`}
+                  activeId={mode}
+                  className={styles.navTabGroup}
+                  items={[
+                    { id: "preview", label: "Preview", icon: <VisibilityOutlinedIcon sx={{ fontSize: 15 }} /> },
+                    { id: "code", label: "React Code", icon: <CodeRoundedIcon sx={{ fontSize: 15 }} /> },
+                  ]}
+                  onChange={(nextMode) => setMode(nextMode as PolyFormComponentCardMode)}
+                />
               )}
               {showDeviceTabs && (
-                <div className={getSlotClass("toolbar", classes)} style={slotStyles?.toolbar} role="tablist" aria-label="Preview device size">
-                  {(["desktop", "tablet", "mobile"] as const).map((device) => (
-                    <PolyFormPressable
-                      key={device}
-                      className={`${styles.deviceTab} ${viewport === device ? styles.deviceTabActive : ""}`}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: viewport === device }}
-                      onPress={() => setViewport(device)}
-                    >
-                      {device === "mobile" ? "Mobile" : device[0]?.toUpperCase() + device.slice(1)}
-                    </PolyFormPressable>
-                  ))}
-                </div>
+                <NavTabButtons
+                  ariaLabel="Preview device size"
+                  activeId={viewport}
+                  className={`${styles.navTabGroup} ${classes?.toolbar ?? ""}`.trim()}
+                  items={[
+                    { id: "desktop", label: "Desktop", icon: <DesktopWindowsOutlinedIcon sx={{ fontSize: 15 }} /> },
+                    { id: "tablet", label: "Tablet", icon: <TabletMacOutlinedIcon sx={{ fontSize: 15 }} /> },
+                    { id: "mobile", label: "Mobile", icon: <SmartphoneOutlinedIcon sx={{ fontSize: 15 }} /> },
+                  ]}
+                  onChange={(nextViewport) => setViewport(nextViewport as PolyFormPreviewViewport)}
+                />
               )}
             </div>
           )}
@@ -252,9 +248,26 @@ export function PolyFormComponentCard({
               style={slotStyles?.viewport}
               data-viewport={viewport}
             >
+              {viewport === "mobile" && (
+                <div className={styles.mobileBezelTop} aria-hidden="true">
+                  <span className={styles.mobileStatusTime}>9:41</span>
+                  <span className={styles.mobileIsland} />
+                  <span className={styles.mobileStatusIcons}>•••</span>
+                </div>
+              )}
+              {viewport === "tablet" && (
+                <div className={styles.tabletBezelTop} aria-hidden="true">
+                  <span className={styles.tabletCamera} />
+                </div>
+              )}
               <div className={styles.previewCanvas}>
                 <PreviewErrorBoundary>{renderPreview()}</PreviewErrorBoundary>
               </div>
+              {(viewport === "mobile" || viewport === "tablet") && (
+                <div className={styles.deviceBezelBottom} aria-hidden="true">
+                  <span className={styles.homeIndicator} />
+                </div>
+              )}
             </div>
             {error && <PolyFormText className={styles.error} variant="secondary" color="error">{error}</PolyFormText>}
           </div>

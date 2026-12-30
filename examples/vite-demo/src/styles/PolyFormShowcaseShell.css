@@ -21,7 +21,7 @@
 }
 
 .pf-mobile-nav-toggle {
-  display: none;
+  display: inline-flex;
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
@@ -163,6 +163,11 @@
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   min-height: calc(100vh - 60px);
+  transition: grid-template-columns 180ms ease;
+}
+
+.pf-body--collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
 }
 
 .pf-sidebar {
