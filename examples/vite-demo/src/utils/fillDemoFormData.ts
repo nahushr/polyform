@@ -469,6 +469,75 @@ const formatLocalDate = (date: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
+const getControlledChange = <TFieldValues extends FieldValues>(
+  field: PolyFormFieldConfig<TFieldValues>,
+): ((value: unknown) => void) | undefined => {
+  if (!("value" in field) || typeof field.onChange !== "function") return undefined;
+  return field.onChange as (value: unknown) => void;
+};
+
+interface ApplyDemoFieldOptions<TFieldValues extends FieldValues> {
+  field: PolyFormFieldConfig<TFieldValues>;
+  value: unknown | typeof SKIP;
+  setValue?: UseFormSetValue<TFieldValues>;
+  disabled: boolean;
+  isView: boolean;
+  onLazyOption?: (name: string, option: LazyOption) => void;
+}
+
+const shouldSkipDemoField = <TFieldValues extends FieldValues>(
+  field: PolyFormFieldConfig<TFieldValues>,
+  value: unknown | typeof SKIP,
+  setter: UseFormSetValue<TFieldValues> | undefined,
+  controlledChange: ((value: unknown) => void) | undefined,
+  disabled: boolean,
+  isView: boolean,
+): boolean =>
+  value === SKIP ||
+  disabled ||
+  isView ||
+  Boolean(field.disabled) ||
+  (!setter && !controlledChange);
+
+const applyDemoFieldValue = <TFieldValues extends FieldValues>({
+  field,
+  value,
+  setValue,
+  disabled,
+  isView,
+  onLazyOption,
+}: ApplyDemoFieldOptions<TFieldValues>): boolean => {
+  const setter = field.setValue ?? setValue;
+  const controlledChange = getControlledChange(field);
+  if (shouldSkipDemoField(field, value, setter, controlledChange, disabled, isView)) return false;
+
+  let nextValue = value;
+  if (field.type === FieldType.LazyAutocomplete && typeof value === "object" && value) {
+    const option = value as LazyOption;
+    onLazyOption?.(String(field.name), option);
+    nextValue = option.value;
+  } else {
+    if (field.type === FieldType.Address && typeof value === "object" && value) {
+      const address = value as { state?: string };
+      if (address.state) field.onStateChange?.(address.state);
+    }
+    if (field.type === FieldType.Image && typeof value === "string") {
+      field.onImageChange?.(value);
+    }
+  }
+
+  if (setter) {
+    setter(
+      field.name,
+      nextValue as PathValue<TFieldValues, Path<TFieldValues>>,
+      { shouldDirty: true, shouldTouch: true, shouldValidate: true },
+    );
+  } else {
+    controlledChange?.(nextValue);
+  }
+  return true;
+};
+
 export const fillDemoFormData = async <
   TFieldValues extends FieldValues,
 >({
@@ -519,50 +588,17 @@ export const fillDemoFormData = async <
   const changedNames: Path<TFieldValues>[] = [];
 
   prepared.forEach(({ field, value }) => {
-    const setter = field.setValue ?? setValue;
-    const controlledChange =
-      "value" in field && typeof field.onChange === "function"
-        ? field.onChange
-        : undefined;
-    if (
-      value === SKIP ||
-      disabled ||
-      isView ||
-      field.disabled ||
-      (!setter && !controlledChange)
-    ) {
+    const applied = applyDemoFieldValue({
+      field,
+      value,
+      setValue,
+      disabled,
+      isView,
+      onLazyOption,
+    });
+    if (!applied) {
       skipped += 1;
       return;
-    }
-
-    if (field.type === FieldType.LazyAutocomplete && typeof value === "object" && value) {
-      onLazyOption?.(String(field.name), value as { value: string | number; label: string });
-      if (setter) {
-        setter(
-          field.name,
-          (value as { value: string | number }).value as PathValue<TFieldValues, Path<TFieldValues>>,
-          { shouldDirty: true, shouldTouch: true, shouldValidate: true },
-        );
-      } else {
-        controlledChange?.((value as { value: string | number }).value);
-      }
-    } else {
-      if (field.type === FieldType.Address && typeof value === "object" && value) {
-        const address = value as { state?: string };
-        if (address.state) field.onStateChange?.(address.state);
-      }
-      if (field.type === FieldType.Image && typeof value === "string") {
-        field.onImageChange?.(value);
-      }
-      if (setter) {
-        setter(
-          field.name,
-          value as PathValue<TFieldValues, Path<TFieldValues>>,
-          { shouldDirty: true, shouldTouch: true, shouldValidate: true },
-        );
-      } else {
-        controlledChange?.(value);
-      }
     }
     changedNames.push(field.name);
     filled += 1;

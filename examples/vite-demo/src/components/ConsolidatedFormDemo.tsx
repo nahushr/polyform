@@ -100,6 +100,39 @@ type FieldValueChangeHandler = (
   name: keyof ConsolidatedFormValues,
 ) => (nextValue: unknown) => void;
 
+const getRawFieldValue = (nextValue: unknown): unknown => {
+  if (typeof nextValue !== "object" || nextValue === null || !("target" in nextValue)) {
+    return nextValue;
+  }
+  const target = (nextValue as { target?: unknown }).target;
+  if (typeof target !== "object" || target === null || !("value" in target)) {
+    return nextValue;
+  }
+  return (target as { value: unknown }).value;
+};
+
+const updateFieldValue = (
+  field: FormCardConfig<ConsolidatedFormValues>["sections"][number]["fields"][number],
+  name: keyof ConsolidatedFormValues,
+  value: unknown,
+): typeof field => {
+  if (field.type === FieldType.Custom && "id" in field) return field;
+  return String(field.name) === name ? { ...field, value } : field;
+};
+
+const updateCardTemplate = (
+  cards: FormCardConfig<ConsolidatedFormValues>[],
+  name: keyof ConsolidatedFormValues,
+  value: unknown,
+): FormCardConfig<ConsolidatedFormValues>[] =>
+  cards.map((card) => ({
+    ...card,
+    sections: card.sections.map((section) => ({
+      ...section,
+      fields: section.fields.map((field) => updateFieldValue(field, name, value)),
+    })),
+  }));
+
 const createInitialCardTemplate = (
   setValues: FieldValueChangeHandler,
 ): FormCardConfig<ConsolidatedFormValues>[] => [
@@ -334,28 +367,10 @@ const createInitialCardTemplate = (
 
 export function ConsolidatedFormDemo(): JSX.Element {
   const setValues: FieldValueChangeHandler = (name) => (nextValue: unknown): void => {
-    const eventTarget =
-      typeof nextValue === "object" && nextValue !== null && "target" in nextValue
-        ? (nextValue as { target?: unknown }).target
-        : undefined;
-    const rawValue =
-      typeof eventTarget === "object" && eventTarget !== null && "value" in eventTarget
-        ? (eventTarget as { value: unknown }).value
-        : nextValue;
+    const rawValue = getRawFieldValue(nextValue);
     const value = name === "companySize" && rawValue !== "" ? Number(rawValue) : rawValue;
 
-    setCardTemplate((currentCards) =>
-      currentCards.map((card) => ({
-        ...card,
-        sections: card.sections.map((section) => ({
-          ...section,
-          fields: section.fields.map((item) => {
-            if (item.type === FieldType.Custom && "id" in item) return item;
-            return String(item.name) === name ? { ...item, value } : item;
-          }),
-        })),
-      })),
-    );
+    setCardTemplate((currentCards) => updateCardTemplate(currentCards, name, value));
   };
   const [cardTemplate, setCardTemplate] = useState<FormCardConfig<ConsolidatedFormValues>[]>(
     () => createInitialCardTemplate(setValues),

@@ -170,15 +170,22 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
               </PolyFormText>
             )}
           </div>
-        ) : editedComponent ? (
-          (() => {
-            const EditedComponent = editedComponent;
-            return <EditedComponent key={previewRevision} />;
-          })()
-        ) : item.render()}
+        ) : renderShowcasePreview(item, editedComponent, previewRevision)}
       </div>
     </article>
   );
+}
+
+function renderShowcasePreview(
+  item: ShowcaseComponentItem,
+  editedComponent: ComponentType | null,
+  previewRevision: number,
+): ReactNode {
+  if (editedComponent) {
+    const EditedComponent = editedComponent;
+    return <EditedComponent key={previewRevision} />;
+  }
+  return item.render();
 }
 
 export function PolyFormShowcaseShell({

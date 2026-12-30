@@ -30,27 +30,24 @@ export function PolyFormIcon({
   const svg = ICONS.get(name);
   if (!svg) return null;
 
-  const sizedSvg = svg.replace(
-    "<svg ",
-    '<svg width="100%" height="100%" focusable="false" aria-hidden="true" ',
-  );
+  const iconColor = typeof color === "string" ? color : "#244b3a";
+  const imageSvg = svg.replace(/currentColor/g, iconColor);
+  const imageSource = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(imageSvg)}`;
 
   return (
-    <span
+    <img
       className={className}
-      role={title ? "img" : undefined}
-      aria-label={title}
+      src={imageSource}
+      alt={title ?? ""}
       aria-hidden={title ? undefined : true}
       style={{
         display: "inline-flex",
         flex: "0 0 auto",
         width: size,
         height: size,
-        ...(color ? { color } : {}),
         verticalAlign: "middle",
         ...style,
       }}
-      dangerouslySetInnerHTML={{ __html: sizedSvg }}
     />
   );
 }

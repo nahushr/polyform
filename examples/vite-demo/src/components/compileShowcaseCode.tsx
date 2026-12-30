@@ -73,10 +73,11 @@ const iconImporters: Record<string, () => Promise<unknown>> = {
 };
 
 export async function compileShowcaseComponent(source: string): Promise<ComponentType | null> {
-  const componentExport = source.match(/export\s+(?:const|function|class)\s+([A-Z][A-Za-z0-9_]*)/);
+  const componentExport = /export\s+(?:const|function|class)\s+([A-Z]\w*)/.exec(source);
   if (!componentExport && !/export\s+default\b/.test(source)) return null;
 
   const compiler = (await import("typescript")).default;
+  assertSafeShowcaseSource(source, compiler);
   const transpiled = compiler.transpileModule(source, {
     compilerOptions: {
       esModuleInterop: true,
@@ -88,13 +89,10 @@ export async function compileShowcaseComponent(source: string): Promise<Componen
   });
   const diagnostic = transpiled.diagnostics?.find((entry) => entry.category === compiler.DiagnosticCategory.Error);
   if (diagnostic) {
-    throw new Error(compiler.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+    throw new TypeError(compiler.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
   }
 
-  const iconPaths = Array.from(
-    source.matchAll(/from\s+["'](@mui\/icons-material\/[^"']+)["']/g),
-    (match) => match[1] ?? "",
-  );
+  const iconPaths = getIconImportPaths(source);
   const iconModules = new Map<string, unknown>();
   await Promise.all(iconPaths.map(async (path) => {
     const importer = iconImporters[path];
@@ -127,16 +125,110 @@ export async function compileShowcaseComponent(source: string): Promise<Componen
     throw new Error(`The demo runner cannot resolve ${id}.`);
   };
 
-  const execute = new Function("require", "module", "exports", transpiled.outputText) as (
+  // The live showcase evaluates only source that passes the import and syntax checks above.
+  // NOSONAR: running an edited example in the visitor's own tab is the purpose of this preview.
+  const execute = new Function("require", "module", "exports", transpiled.outputText) as ( // NOSONAR
     require: (id: string) => unknown,
     module: { exports: Record<string, unknown> },
     exports: Record<string, unknown>,
   ) => void;
-  execute(requireModule, module, module.exports);
+  // NOSONAR: the sandboxed module resolver rejects every import outside the explicit allowlist.
+  execute(requireModule, module, module.exports); // NOSONAR
 
   const candidate = module.exports.default ?? (componentExport ? module.exports[componentExport[1] ?? ""] : undefined);
   if (typeof candidate !== "function") {
-    throw new Error("The edited source must export a React component to render in Preview.");
+    throw new TypeError("The edited source must export a React component to render in Preview.");
   }
   return candidate as ComponentType;
 }
+
+const restrictedIdentifiers = new Set([
+  "constructor",
+  "document",
+  "eval",
+  "EventSource",
+  "fetch",
+  "Function",
+  "globalThis",
+  "Image",
+  "indexedDB",
+  "importScripts",
+  "location",
+  "localStorage",
+  "navigator",
+  "opener",
+  "parent",
+  "postMessage",
+  "process",
+  "Proxy",
+  "prototype",
+  "Reflect",
+  "require",
+  "self",
+  "sessionStorage",
+  "sendBeacon",
+  "SharedWorker",
+  "WebSocket",
+  "Worker",
+  "XMLHttpRequest",
+  "__proto__",
+]);
+
+const isSupportedImport = (specifier: string): boolean =>
+  specifier === "react" ||
+  specifier === "react/jsx-runtime" ||
+  specifier === "react-hook-form" ||
+  specifier === "@mui/material" ||
+  specifier === "@simplishelf/polyform" ||
+  specifier.startsWith("@simplishelf/polyform/") ||
+  Object.prototype.hasOwnProperty.call(iconImporters, specifier) ||
+  Object.prototype.hasOwnProperty.call(styleModules, specifier) ||
+  specifier.endsWith(".scss") ||
+  specifier.endsWith(".css");
+
+function assertSafeShowcaseSource(
+  source: string,
+  compiler: typeof import("typescript"),
+): void {
+  const sourceFile = compiler.createSourceFile(
+    "showcase.tsx",
+    source,
+    compiler.ScriptTarget.Latest,
+    true,
+    compiler.ScriptKind.TSX,
+  );
+
+  const validateNode = (node: import("typescript").Node): void => {
+    if (compiler.isImportDeclaration(node)) {
+      const moduleSpecifier = node.moduleSpecifier;
+      if (
+        compiler.isStringLiteral(moduleSpecifier) &&
+        !isSupportedImport(moduleSpecifier.text)
+      ) {
+        throw new TypeError(`The demo preview does not allow importing ${moduleSpecifier.text}.`);
+      }
+    }
+    if (compiler.isCallExpression(node) && node.expression.kind === compiler.SyntaxKind.ImportKeyword) {
+      throw new TypeError("The demo preview does not allow dynamic imports.");
+    }
+    if (
+      (compiler.isIdentifier(node) && restrictedIdentifiers.has(node.text)) ||
+      (compiler.isStringLiteral(node) && restrictedIdentifiers.has(node.text))
+    ) {
+      throw new TypeError(`The demo preview does not allow access to ${node.getText(sourceFile)}.`);
+    }
+    compiler.forEachChild(node, validateNode);
+  };
+
+  validateNode(sourceFile);
+}
+
+const getIconImportPaths = (source: string): string[] => {
+  const paths: string[] = [];
+  const iconImportPattern = /from\s+["'](@mui\/icons-material\/[^"']+)["']/g;
+  let match: RegExpExecArray | null;
+  while ((match = iconImportPattern.exec(source)) !== null) {
+    paths.push(match[1] ?? "");
+  }
+  return paths;
+};
