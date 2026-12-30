@@ -478,7 +478,7 @@ const getControlledChange = <TFieldValues extends FieldValues>(
 
 interface ApplyDemoFieldOptions<TFieldValues extends FieldValues> {
   field: PolyFormFieldConfig<TFieldValues>;
-  value: unknown | typeof SKIP;
+  value: unknown;
   setValue?: UseFormSetValue<TFieldValues>;
   disabled: boolean;
   isView: boolean;
@@ -487,7 +487,7 @@ interface ApplyDemoFieldOptions<TFieldValues extends FieldValues> {
 
 const shouldSkipDemoField = <TFieldValues extends FieldValues>(
   field: PolyFormFieldConfig<TFieldValues>,
-  value: unknown | typeof SKIP,
+  value: unknown,
   setter: UseFormSetValue<TFieldValues> | undefined,
   controlledChange: ((value: unknown) => void) | undefined,
   disabled: boolean,
