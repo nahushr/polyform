@@ -13,7 +13,7 @@ import {
   AppInputAdornment,
   AppPopover,
   AppTextField,
-  AppTypography,
+  PolyFormText,
   type TextFieldProps,
 } from "../material-ui-component-wrappers";
 
@@ -184,12 +184,12 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
           <AppBox className={styles.popoverContent}>
             <AppBox className={styles.popoverHeading}>
               <AppBox>
-                <AppTypography component="h3" className={styles.title}>
+                <PolyFormText component="h3" className={styles.title}>
                   Choose a color
-                </AppTypography>
-                <AppTypography component="p" className={styles.subtitle}>
+                </PolyFormText>
+                <PolyFormText component="p" className={styles.subtitle}>
                   Select a brand color or enter a hex value.
-                </AppTypography>
+                </PolyFormText>
               </AppBox>
               <span
                 aria-label={selectedHex ? `Current color ${selectedHex}` : "No color selected"}
@@ -200,9 +200,9 @@ const ColorPickerInput = forwardRef<HTMLDivElement, ColorPickerInputProps>(
               />
             </AppBox>
 
-            <AppTypography component="p" className={styles.sectionLabel}>
+            <PolyFormText component="p" className={styles.sectionLabel}>
               Suggested colors
-            </AppTypography>
+            </PolyFormText>
             <AppBox className={styles.palette}>
               {COLOR_PALETTE.map((color) => (
                 <button

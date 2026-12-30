@@ -1,11 +1,12 @@
-import type { RefObject } from "react";
-import { Controller, get, type Control, type FieldValues } from "react-hook-form";
+import { Fragment, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { get, type FieldValues } from "react-hook-form";
 
-import { AppTypography } from "../material-ui-component-wrappers";
+import { PolyFormText } from "../material-ui-component-wrappers";
 import type {
-  FieldConfig,
   FormCardConfig,
+  PolyFormFieldConfig,
   PolyFormClassNames,
+  PolyFormRenderContext,
   PolyFormSectionItem,
 } from "./PolyForm";
 import { isCustomFormItemConfig } from "./PolyForm";
@@ -14,57 +15,57 @@ import styles from "./PolyFormView.module.scss";
 
 interface PolyFormViewProps<TFieldValues extends FieldValues> {
   cards: Array<FormCardConfig<TFieldValues>>;
-  control?: Control<TFieldValues>;
   values?: TFieldValues;
   className?: string;
+  style?: CSSProperties;
   classNames: PolyFormClassNames;
   rootRef: RefObject<HTMLDivElement>;
   lazyOptions: Record<string, { value: string | number; label: string }>;
+  renderContext: PolyFormRenderContext<TFieldValues>;
 }
 
 const joinClassNames = (...classNames: Array<string | undefined>): string =>
   classNames.filter(Boolean).join(" ");
 
+const renderSlot = <TFieldValues extends FieldValues>(
+  slot: ReactNode | ((context: PolyFormRenderContext<TFieldValues>) => ReactNode),
+  context: PolyFormRenderContext<TFieldValues>,
+): ReactNode => (typeof slot === "function" ? slot(context) : slot);
+
 const SummaryField = <TFieldValues extends FieldValues>({
   field,
-  control,
   values,
   lazyOptions,
   className,
 }: {
-  field: FieldConfig<TFieldValues>;
-  control?: Control<TFieldValues>;
+  field: PolyFormFieldConfig<TFieldValues>;
   values?: TFieldValues;
   lazyOptions: Record<string, { value: string | number; label: string }>;
   className?: string;
 }): JSX.Element => {
   const { xs, sm } = field.gridSize ?? { xs: 12, sm: 6 };
-  const renderValue = (value: unknown): JSX.Element => (
-    <ReadOnlyField
-      field={field}
-      value={value}
-      values={values}
-      lazyOption={lazyOptions[String(field.name)]}
-      className={styles["summary-field-content"]}
-    />
-  );
-  let valueContent: JSX.Element | null = null;
+  const renderValue = (value: unknown): ReactNode =>
+    field.viewContent ? field.viewContent(value, values) : (
+      <ReadOnlyField
+        field={field}
+        value={value}
+        values={values}
+        lazyOption={lazyOptions[String(field.name)]}
+        className={styles["summary-field-content"]}
+      />
+    );
+  let valueContent: ReactNode = null;
 
   if (values !== undefined) {
     valueContent = renderValue(get(values, field.name));
-  } else if (control) {
-    valueContent = (
-      <Controller
-        name={field.name}
-        control={control}
-        render={({ field: controllerField }) => renderValue(controllerField.value)}
-      />
-    );
+  } else {
+    valueContent = renderValue(field.value);
   }
 
   return (
     <div
       className={joinClassNames(styles["summary-field"], className)}
+      style={field.style}
       data-xs={xs}
       data-sm={sm}
     >
@@ -75,26 +76,27 @@ const SummaryField = <TFieldValues extends FieldValues>({
 
 const SummaryItem = <TFieldValues extends FieldValues>({
   item,
-  control,
   values,
   lazyOptions,
   className,
+  renderContext,
 }: {
   item: PolyFormSectionItem<TFieldValues>;
-  control?: Control<TFieldValues>;
   values?: TFieldValues;
   lazyOptions: Record<string, { value: string | number; label: string }>;
   className?: string;
+  renderContext: PolyFormRenderContext<TFieldValues>;
 }): JSX.Element => {
   if (isCustomFormItemConfig(item)) {
     const { xs, sm } = item.gridSize ?? { xs: 12, sm: 12 };
     return (
       <div
         className={joinClassNames(styles["summary-field"], className, item.className)}
+        style={item.style}
         data-xs={xs}
         data-sm={sm}
       >
-        {item.component}
+        {renderSlot(item.component, renderContext)}
       </div>
     );
   }
@@ -102,7 +104,6 @@ const SummaryItem = <TFieldValues extends FieldValues>({
   return (
     <SummaryField
       field={item}
-      control={control}
       values={values}
       lazyOptions={lazyOptions}
       className={joinClassNames(className, item.className)}
@@ -116,20 +117,32 @@ const SummaryItem = <TFieldValues extends FieldValues>({
  */
 const PolyFormView = <TFieldValues extends FieldValues>({
   cards,
-  control,
   values,
   className,
+  style,
   classNames,
   rootRef,
   lazyOptions,
+  renderContext,
 }: PolyFormViewProps<TFieldValues>): JSX.Element => (
   <div
     ref={rootRef}
     className={joinClassNames(styles["view-root"], classNames.root, classNames.viewRoot, className)}
+    style={style}
     data-polyform-root=""
     data-mode="view"
   >
-    {cards.map((card, cardIndex) => (
+    {cards.map((card, cardIndex) => {
+      const cardKey = card.id ?? `view-card-${cardIndex}`;
+      if (card.render) {
+        return (
+          <Fragment key={cardKey}>
+            {card.render({ ...renderContext, className: card.className, style: card.style })}
+          </Fragment>
+        );
+      }
+
+      return (
       <article
         className={joinClassNames(
           styles["summary-card"],
@@ -142,7 +155,8 @@ const PolyFormView = <TFieldValues extends FieldValues>({
           card.className,
         )}
         data-polyform-view-card=""
-        key={card.id ?? `view-card-${cardIndex}`}
+        key={cardKey}
+        style={card.style}
       >
         {(card.header || card.subtitle) && (
           <header
@@ -155,7 +169,7 @@ const PolyFormView = <TFieldValues extends FieldValues>({
           >
             <div className={styles["summary-heading"]}>
               {card.header && (
-                <AppTypography
+                <PolyFormText
                   component="h2"
                   variant="h6"
                   sx={card.titleTypography}
@@ -167,10 +181,10 @@ const PolyFormView = <TFieldValues extends FieldValues>({
                   )}
                 >
                   {card.header}
-                </AppTypography>
+                </PolyFormText>
               )}
               {card.subtitle && (
-                <AppTypography
+                <PolyFormText
                   component="p"
                   variant="body2"
                   sx={card.subtitleTypography}
@@ -182,7 +196,7 @@ const PolyFormView = <TFieldValues extends FieldValues>({
                   )}
                 >
                   {card.subtitle}
-                </AppTypography>
+                </PolyFormText>
               )}
             </div>
           </header>
@@ -199,7 +213,7 @@ const PolyFormView = <TFieldValues extends FieldValues>({
           />
         ) : null}
 
-        {card.customContent}
+        {card.customContent && renderSlot(card.customContent, renderContext)}
 
         {card.sections.map((section, sectionIndex) => (
           <section
@@ -209,6 +223,7 @@ const PolyFormView = <TFieldValues extends FieldValues>({
               classNames.viewSection,
               section.className,
             )}
+            style={section.style}
             key={`summary-section-${cardIndex}-${sectionIndex}`}
           >
             {section.title && (
@@ -234,16 +249,16 @@ const PolyFormView = <TFieldValues extends FieldValues>({
               </>
             )}
 
-            {section.customContent}
+            {section.customContent && renderSlot(section.customContent, renderContext)}
 
             <div className={styles["summary-fields"]}>
               {section.fields.map((item) => (
                 <SummaryItem
                   key={isCustomFormItemConfig(item) ? `custom:${item.id}` : String(item.name)}
                   item={item}
-                  control={control}
                   values={values}
                   lazyOptions={lazyOptions}
+                  renderContext={renderContext}
                   className={joinClassNames(
                     classNames.fieldGridItem,
                     classNames.viewField,
@@ -254,7 +269,8 @@ const PolyFormView = <TFieldValues extends FieldValues>({
           </section>
         ))}
       </article>
-    ))}
+      );
+    })}
   </div>
 );
 

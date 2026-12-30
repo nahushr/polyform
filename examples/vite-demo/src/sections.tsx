@@ -82,6 +82,7 @@ import { KeyValueSelectDemo } from "./components/KeyValueSelectDemo";
 import { RichTextEditorDemo } from "./components/RichTextEditorDemo";
 import { NotesFieldDemo } from "./components/NotesFieldDemo";
 import { AddressFormDemo } from "./components/AddressFormDemo";
+import { ConsolidatedFormDemo } from "./components/ConsolidatedFormDemo";
 import addressFormDemoCode from "./components/AddressFormDemo.tsx?raw";
 import andOrFilterBuilderDemoCode from "./components/AndOrFilterBuilderDemo.tsx?raw";
 import autocompleteDemoCode from "./components/AutocompleteDemo.tsx?raw";
@@ -94,6 +95,7 @@ import choiceChipGroupDemoCode from "./components/ChoiceChipGroupDemo.tsx?raw";
 import codeEditorDemoCode from "./components/CodeEditorDemo.tsx?raw";
 import colorPickerDemoCode from "./components/ColorPickerDemo.tsx?raw";
 import creditCardPaymentFormDemoCode from "./components/CreditCardPaymentFormDemo.tsx?raw";
+import consolidatedFormDemoCode from "./components/ConsolidatedFormDemo.tsx?raw";
 import currencyDemoCode from "./components/CurrencyDemo.tsx?raw";
 import currencyDropdownDemoCode from "./components/CurrencyDropdownDemo.tsx?raw";
 import datePickerDemoCode from "./components/DatePickerDemo.tsx?raw";
@@ -211,6 +213,7 @@ export function buildPolyFormSections(): ShowcaseSection[] {
       label: "Introduction",
       description: "What PolyForm is, what it is designed to solve, and how to start using its form renderer and standalone components.",
       icon: <InfoOutlinedIcon sx={{ fontSize: 18 }} />,
+      showCount: false,
       items: [
         {
           id: "polyform-introduction-overview",
@@ -1301,6 +1304,24 @@ console.log(amex?.cvcLength, amex?.cardLengths, amex?.binPrefixes);`,
               countLabel="11 card networks"
             />
           ),
+        },
+      ],
+    },
+    {
+      id: "consolidated-form",
+      group: "Form Examples",
+      label: "Consolidated Form",
+      description: "A complete, prop-driven form assembled from PolyForm controls in one React Hook Form instance.",
+      icon: <AppsOutlinedIcon sx={{ fontSize: 18 }} />,
+      verified: true,
+      items: [
+        {
+          id: "consolidated-form-demo",
+          name: "One form, many controls",
+          description: "A single PolyForm card combines text, selection, dates, currency, uploads, metadata, code, and address fields.",
+          tags: ["PolyForm", "Single Form", "React Hook Form"],
+          code: consolidatedFormDemoCode,
+          render: () => <ConsolidatedFormDemo />,
         },
       ],
     },

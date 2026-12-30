@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -34,35 +34,32 @@ interface ButtonShowcaseValues {
   sample: string;
 }
 
-const testFillCards: FormCardConfig<ButtonShowcaseValues>[] = [
-  {
-    id: "button-test-fill-target",
-    sections: [
-      {
-        fields: [
-          {
-            name: "sample",
-            label: "Sample value",
-            type: FieldType.Text,
-            gridSize: { xs: 12, sm: 12 },
-          },
-        ],
-      },
-    ],
-  },
-];
-
 /** One showcase for button variants, wallets, toolbar actions, and test fill. */
 export function ButtonsShowcase(): JSX.Element {
-  const { control, formState: { errors }, getValues, setValue, trigger } = useForm<ButtonShowcaseValues>({
-    defaultValues: { sample: "" },
-  });
+  const [sample, setSample] = useState("");
+  const testFillCards: FormCardConfig<ButtonShowcaseValues>[] = [
+    {
+      id: "button-test-fill-target",
+      sections: [
+        {
+          fields: [
+            {
+              name: "sample",
+              label: "Sample value",
+              type: FieldType.Text,
+              value: sample,
+              onChange: (nextValue) => setSample(String(nextValue ?? "")),
+              gridSize: { xs: 12, sm: 12 },
+            },
+          ],
+        },
+      ],
+    },
+  ];
   return (
     <form className={styles.root} onSubmit={(event) => event.preventDefault()}>
       <PolyForm
         cards={testFillCards}
-        control={control}
-        errors={errors}
         classNames={{ root: styles.hiddenForm }}
       />
 
@@ -174,9 +171,6 @@ export function ButtonsShowcase(): JSX.Element {
             onFill={async () => {
               const result = await fillDemoFormData({
                 cards: testFillCards,
-                values: getValues(),
-                setValue,
-                trigger,
               });
               return `Filled ${result.filled} fields.`;
             }}

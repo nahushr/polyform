@@ -9,7 +9,7 @@ import {
   AppFormHelperText,
   AppIconButton,
   AppInputAdornment,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 import { CancelOutlined } from "../material-ui-component-wrappers/icons";
 import { EMOJI_GROUPS, searchEmojis, type EmojiItem } from "@/data/emoji";
@@ -160,9 +160,9 @@ const EmojiTextInput = ({
               {value || <span className={styles.livePreviewPlaceholder}>{placeholder}</span>}
             </AppBox>
             <AppBox className={styles.livePreviewMeta}>
-              <AppTypography variant="caption" className={styles.livePreviewCount}>
+              <PolyFormText variant="caption" className={styles.livePreviewCount}>
                 {value.length}/{maxLength}
-              </AppTypography>
+              </PolyFormText>
               <AppButtonBase
                 type="button"
                 className={styles.doneButton}
@@ -213,11 +213,11 @@ const EmojiTextInput = ({
             })}
           </AppBox>
 
-          <AppTypography variant="caption" className={styles.groupTitle}>
+          <PolyFormText variant="caption" className={styles.groupTitle}>
             {query.trim()
               ? `Search results · ${filteredEmojis.length}`
               : activeGroupData.name}
-          </AppTypography>
+          </PolyFormText>
           <AppBox
             ref={gridRef}
             className={styles.emojiGrid}
@@ -235,9 +235,9 @@ const EmojiTextInput = ({
               </AppButtonBase>
             ))}
             {filteredEmojis.length === 0 && (
-              <AppTypography className={styles.emptyState}>
+              <PolyFormText className={styles.emptyState}>
                 No emojis found.
-              </AppTypography>
+              </PolyFormText>
             )}
           </AppBox>
         </DialogContent>

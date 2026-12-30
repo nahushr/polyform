@@ -29,7 +29,7 @@ We built PolyForm to stop rewriting the same complex form controls, editors, fil
 - **Ready-to-ship patterns, not bare primitives:** MUI gives you building blocks (`TextField`, `Select`, `Dialog`). PolyForm wraps them into cohesive, standardized controls alongside real-world composites—rich text/code editors, AND/OR filter builders, saved views, file upload cards, payment widgets, and navigation shells.
 - **Data-agnostic by design:** Zero hardcoded business logic or mock data inside components. Pass your own data via props and drop them into any backend or state layer.
 - **Zero extra data dependencies:** Countries, states, cities, zip codes, timezones, currencies, phone codes, icons, emojis, and categories ship as self-contained local JSON datasets.
-- **Consistent styling & RHF support:** Scoped SCSS Modules and React Hook Form compatibility keep spacing, height, and validation uniform without fighting global MUI overrides.
+- **Consistent styling & form-library flexibility:** Scoped SCSS Modules keep controls consistent, while explicit `value` and `onChange` props let each app own form state and validation.
 
 **How developers benefit:** Build production forms and admin UIs in minutes instead of days, with exact copy-paste React code matching every live preview on [polyform.surge.sh](https://polyform.surge.sh).
 
@@ -57,6 +57,52 @@ export function Example() {
   );
 }
 ```
+
+## Controlled PolyForm
+
+Every field config requires a `value` and an `onChange` handler. Values can be strings, numbers, arrays, dates, files, or other application data. `style` and a custom `component` are optional; a custom component replaces that field type's default renderer.
+
+```tsx
+import { useState } from "react";
+import "@simplishelf/polyform/style.css";
+import { FieldType, PolyForm, type FormCardConfig } from "@simplishelf/polyform";
+import productTags from "@simplishelf/polyform/data/product-tags.json";
+
+export function ContactForm() {
+  const [values, setValues] = useState({ name: "", interests: [] as string[] });
+
+  const cards: FormCardConfig<typeof values>[] = [
+    {
+      header: "Contact details",
+      sections: [
+        {
+          fields: [
+            {
+              name: "name",
+              label: "Name",
+              type: FieldType.Text,
+              value: values.name,
+              onChange: (value) => setValues((current) => ({ ...current, name: String(value ?? "") })),
+            },
+            {
+              name: "interests",
+              label: "Interests",
+              type: FieldType.MultiSelect,
+              options: productTags,
+              value: values.interests,
+              onChange: (value) => setValues((current) => ({ ...current, interests: value })),
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  return <PolyForm cards={cards} />;
+}
+```
+
+Set `component` on a field config to replace its built-in control. PolyForm passes that component the current `value`, `onChange`, disabled and error state, plus the field name and label.
 
 ## License
 

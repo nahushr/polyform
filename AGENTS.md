@@ -14,13 +14,12 @@ Canonical instructions for AI coding agents (OpenAI Codex, Claude Code, Gemini, 
 
 ```bash
 npm run build                    # vite build && tsc -p tsconfig.build.json
-npm test                         # vitest run
-npm run test:coverage            # vitest run --coverage
 npm run dev:example              # start showcase app (examples/vite-demo)
 npm run build --workspace polyform-vite-demo
 ```
 
 Run `npm run build` after modifying `src/` so `dist/` and declarations stay in sync for downstream consumers (such as symlinked workspace repos).
+Do not add or run tests unless the user asks. The current PolyForm pipeline intentionally has no test stage.
 
 ## Architecture
 
@@ -37,13 +36,18 @@ Run `npm run build` after modifying `src/` so `dist/` and declarations stay in s
 
 ## Rules & Conventions
 
-1. **Data-agnostic & user-prop driven:** Every library component in `src/components/` MUST be data-agnostic. Never hardcode domain/sample data, default business options, or static lists inside library components — everything must be passed in via user props. Sample/demo data lives strictly in `examples/vite-demo/src/components/`.
-2. **React Code = Preview (single source of truth):** Every showcase component's **React Code** tab MUST display the exact code that gets rendered in the **Preview** tab. Author each demo as a standalone file in `examples/vite-demo/src/components/*.tsx` and load its source with `?raw` import so the two can never drift.
-3. **Reuse existing tabs before adding new ones:** Every new component MUST appear in a showcase tab in `examples/vite-demo/src/sections.tsx`. Before creating a new tab/section, check whether it fits into an existing component or tab; only create a new tab when no existing section is a good fit.
-4. **Local datasets only:** Keep JSON datasets inside `src/data/` without adding third-party data or icon dependencies.
-5. **Scoped styles:** Prefer CSS/SCSS Modules (`*.module.scss`). Never add un-scoped global selectors targeting `.MuiDialogActions-root` or other shared MUI slots that override button colors. Keep showcase stylesheets in `examples/vite-demo/src/styles/`.
-6. **No generated artifacts in git:** `node_modules/`, `dist/`, `lib/`, `lb/`, and `coverage/` are gitignored (`graphify-out/` is tracked intentionally for AI traversal).
-7. **Verify before done:** Run `npm run build` (and `npm run build --workspace polyform-vite-demo` when touching `examples/vite-demo/` or `src/` exports).
+1. **Data-agnostic & user-prop driven:** Every library component in `src/components/` MUST be data-agnostic. Never hardcode domain/sample data or duplicate a dataset already shipped in `src/data/` or `src/constants/`. Let field types use their in-house defaults where available (for example `FieldType.Currency` uses the built-in currency dataset). Keep demo-only data strictly in `examples/vite-demo/src/components/`.
+2. **Use PolyFormText for all text UI:** Components must use the public `PolyFormText` primitive for headings, labels, helper text, and body copy. Do not use MUI `Typography` directly outside the implementation of `PolyFormText`.
+3. **In-house icons and datasets:** Use the package's bundled JSON data and PolyForm components for icons, currencies, countries, and other supplied option sets. Do not add duplicate arrays to demos when the component already provides the data. Prefer `PolyFormIcon` for a named icon from `src/data/icons.json`.
+4. **Custom component slots:** The form API must allow consumers to provide their own React components for complete cards, field controls, and layout slots. Preserve typed form context for custom render callbacks; provide `viewContent` when a custom field needs a distinct read-only presentation.
+5. **Controlled PolyForm fields:** Every ordinary field config accepted by `PolyForm` MUST require both `value: any` and `onChange(value: any)`. Keep those props explicit for scalar, array, object, file, date, and custom values; do not hide field data in the component. `className` and `style` remain optional. An optional field `component` replaces the default renderer for that field and receives its controlled value, callback, and field state. Keep React Hook Form only as an implementation/context option, never as a way to omit the field's `value` or `onChange` from the public config.
+6. **Custom styling on every public component:** Public components must expose `className` and `style` props where they render a DOM root. Composite components should expose named class slots (or equivalent) for their independently styled parts. PolyForm cards, sections, the root, fields, and custom items must forward their `className`/`style` to their rendered containers. Tailwind classes and caller-owned CSS modules are both supported.
+7. **Editable React Code previews:** Every showcase **React Code** tab MUST use the PolyForm `CodeEditorInput` with TypeScript selected and the language selector hidden. The initial editor value must come from the same standalone `*.tsx` source rendered in Preview (`?raw` import). Running edited component source must update Preview; keep copy and reset actions available. Code snippets that are data-only and do not export a component remain editable but should keep their existing data preview.
+8. **Reuse existing tabs before adding new ones:** Every new component MUST appear in a showcase tab in `examples/vite-demo/src/sections.tsx`. Before creating a new tab/section, check whether it fits into an existing component or tab; only create a new tab when no existing section is a good fit.
+9. **Local datasets only:** Keep JSON datasets inside `src/data/` without adding third-party data or icon dependencies.
+10. **Scoped styles:** Prefer CSS/SCSS Modules (`*.module.scss`). Never add un-scoped global selectors targeting `.MuiDialogActions-root` or other shared MUI slots that override button colors. Keep showcase stylesheets in `examples/vite-demo/src/styles/`.
+11. **No generated artifacts in git:** `node_modules/`, `dist/`, `lib/`, `lb/`, and `coverage/` are gitignored (`graphify-out/` is tracked intentionally for AI traversal).
+12. **Verify before done:** Run `npm run build` (and `npm run build --workspace polyform-vite-demo` when touching `examples/vite-demo/` or `src/` exports). Do not add or run tests unless explicitly requested by the user.
 
 ## AI Workflows
 

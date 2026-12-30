@@ -2,7 +2,7 @@ import {
   AppBox,
   AppFormHelperText,
   AppRating,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 
 import styles from "./RatingInput.module.scss";
@@ -33,9 +33,9 @@ const RatingInput = ({
   helperText,
 }: RatingInputProps): JSX.Element => (
   <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
-    <AppTypography component="div" variant="body2" className={styles.label}>
-      {label}{required ? " *" : ""}
-    </AppTypography>
+    <PolyFormText component="div" variant="fieldLabel" className={styles.label} required={required}>
+      {label}
+    </PolyFormText>
     <AppRating
       aria-label={label}
       max={max}

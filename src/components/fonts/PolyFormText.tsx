@@ -23,7 +23,8 @@ export interface PolyFormTextProps extends Omit<
   TypographyProps,
   "variant" | "children" | "component" | "dangerouslySetInnerHTML"
 > {
-  variant?: PolyFormTextVariant;
+  /** Semantic PolyForm presets plus MUI's standard variant names for migration compatibility. */
+  variant?: PolyFormTextVariant | TypographyProps["variant"];
   typographyVariant?: TypographyProps["variant"];
   component?: ElementType;
   text?: string;
@@ -45,10 +46,15 @@ const TYPOGRAPHY_PRESETS: Record<Exclude<PolyFormTextVariant, "requiredAsterisk"
   header: { typographyVariant: "h4", component: "h2", color: "textPrimary" },
   subheader: { typographyVariant: "h6", component: "h3", color: "textSecondary" },
   body: { typographyVariant: "body1", component: "p", color: "textPrimary" },
-  fieldLabel: { typographyVariant: "subtitle2", component: "label", color: "text.secondary" },
+  fieldLabel: { typographyVariant: "subtitle2", component: "label", color: "#405b4d" },
   primary: { typographyVariant: "subtitle1", component: "span", color: "textPrimary", fontWeight: 500 },
   secondary: { typographyVariant: "body2", component: "span", color: "textSecondary" },
 };
+
+const isPresetVariant = (
+  value: PolyFormTextProps["variant"],
+): value is Exclude<PolyFormTextVariant, "requiredAsterisk"> =>
+  value != null && Object.prototype.hasOwnProperty.call(TYPOGRAPHY_PRESETS, value);
 
 const resolveFontFamily = (fontFamily?: string): string | undefined => {
   if (!fontFamily) return undefined;
@@ -76,6 +82,9 @@ const PolyFormText = forwardRef<HTMLElement, PolyFormTextProps>(
     ref,
   ) => {
     const content = text ?? children;
+    const isRequiredAsterisk = variant === "requiredAsterisk";
+    const preset = isPresetVariant(variant) ? TYPOGRAPHY_PRESETS[variant] : undefined;
+    const resolvedTypographyVariant = typographyVariant ?? preset?.typographyVariant ?? variant as TypographyProps["variant"];
     const resolvedFontFamily = resolveFontFamily(fontFamily);
     const resolvedStyle = resolvedFontFamily
       ? ({
@@ -84,7 +93,7 @@ const PolyFormText = forwardRef<HTMLElement, PolyFormTextProps>(
         } as CSSProperties)
       : style;
 
-    if (variant === "requiredAsterisk") {
+    if (isRequiredAsterisk) {
       return (
         <span
           aria-hidden="true"
@@ -96,7 +105,6 @@ const PolyFormText = forwardRef<HTMLElement, PolyFormTextProps>(
       );
     }
 
-    const preset = TYPOGRAPHY_PRESETS[variant];
     const isHtml = enableHtml && typeof content === "string";
     const htmlContent = isHtml ? sanitizeHtml(content) : undefined;
     const resolvedHtml =
@@ -107,10 +115,10 @@ const PolyFormText = forwardRef<HTMLElement, PolyFormTextProps>(
     return (
       <Typography
         ref={ref}
-        variant={typographyVariant ?? preset.typographyVariant}
-        component={component ?? preset.component}
-        color={color ?? preset.color}
-        fontWeight={fontWeight ?? preset.fontWeight}
+        variant={resolvedTypographyVariant}
+        component={component ?? preset?.component ?? "span"}
+        color={color ?? preset?.color}
+        fontWeight={fontWeight ?? preset?.fontWeight}
         className={
           [
             variant === "fieldLabel" ? fieldLabelStyles.fieldLabel : undefined,

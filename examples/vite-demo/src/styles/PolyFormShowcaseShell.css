@@ -494,8 +494,8 @@
 .pf-code-wrap {
   position: relative;
   border-radius: 12px;
-  background: #10241c;
-  border: 1px solid #1e3d30;
+  background: #ffffff;
+  border: 1px solid #d5e5d9;
   overflow: hidden;
 }
 
@@ -503,12 +503,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 8px 14px;
-  background: #163126;
-  border-bottom: 1px solid #234738;
-  color: #9dc5b3;
+  background: #f4f9f6;
+  border-bottom: 1px solid #dce9df;
+  color: #52665b;
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.pf-code-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .pf-copy-btn {
@@ -518,9 +527,9 @@
   height: 26px;
   padding: 0 10px;
   border-radius: 7px;
-  border: 1px solid #2f604b;
-  background: #1c3f31;
-  color: #e2f5ec;
+  border: 1px solid #c6e2d5;
+  background: #ffffff;
+  color: #087d70;
   font-size: 11.5px;
   font-weight: 650;
   cursor: pointer;
@@ -529,29 +538,38 @@
 }
 
 .pf-copy-btn:hover {
-  background: #087d70;
+  background: #eef8f3;
   border-color: #087d70;
-  color: #ffffff;
+  color: #066a60;
 }
 
-.pf-code-pre {
-  margin: 0;
-  padding: 16px;
-  max-height: 360px;
-  overflow: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: #d8ebe2;
+.pf-copy-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
-.pf-tok-kw { color: #c792ea; font-weight: 500; }
-.pf-tok-str { color: #8be9a8; }
-.pf-tok-num { color: #f78c6c; }
-.pf-tok-tag { color: #82aaff; }
-.pf-tok-comp { color: #ffcb6b; }
-.pf-tok-prop { color: #7fdbca; }
-.pf-tok-comment { color: #6f9082; font-style: italic; }
+.pf-editable-code {
+  gap: 0;
+}
+
+.pf-editable-code [class*="editorSurface"],
+.pf-editable-code [class*="codeViewport"],
+.pf-editable-code [class*="codeHighlight"],
+.pf-editable-code [class*="codeInput"] {
+  min-height: 38rem;
+}
+
+.pf-editable-code [class*="editorFrame"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pf-code-error {
+  margin: 0 !important;
+  padding: 10px 14px;
+  background: #ffffff;
+}
 
 @media (max-width: 900px) {
   .pf-body {

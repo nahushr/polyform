@@ -17,11 +17,10 @@ import {
   AppButtonBase,
   AppInputAdornment,
   AppListItemIcon,
-  AppListItemText,
   AppMenuItem,
   AppPopover,
   AppTextField,
-  AppTypography,
+  PolyFormText,
   type TextFieldProps,
 } from "../material-ui-component-wrappers";
 
@@ -330,19 +329,19 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
                   data-test-id="phone-country-selector-btn"
                   className={styles["phone-country-button"]}
                 >
-                  <AppTypography
+                  <PolyFormText
                     component="span"
                     className={styles["phone-country-flag"]}
                   >
                     {selectedCountry.flag}
-                  </AppTypography>
-                  <AppTypography
+                  </PolyFormText>
+                  <PolyFormText
                     component="span"
                     variant="body2"
                     className={styles["phone-country-code"]}
                   >
                     +{selectedCountry.dialCode}
-                  </AppTypography>
+                  </PolyFormText>
                   <ArrowDropDownIcon
                     fontSize="small"
                     className={`${styles["phone-dropdown-icon"]} ${isMenuOpen ? styles["phone-dropdown-icon-open"] : ""}`.trim()}
@@ -408,9 +407,9 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
               if (filteredCountries.length === 0) {
                 return (
                   <AppBox className={styles["phone-empty-state"]}>
-                    <AppTypography variant="body2" color="text.secondary">
+                    <PolyFormText variant="body2" color="text.secondary">
                       No countries found
-                    </AppTypography>
+                    </PolyFormText>
                   </AppBox>
                 );
               }
@@ -427,23 +426,23 @@ const PhoneInput = forwardRef<HTMLDivElement, PhoneInputProps>(
                       <AppListItemIcon className={styles["phone-option-flag"]}>
                         {c.flag}
                       </AppListItemIcon>
-                      <AppListItemText
-                        primary={c.name}
-                        primaryTypographyProps={{
-                          variant: "body2",
-                          noWrap: true,
-                          className: isSelected
-                            ? `${styles["phone-option-name"]} ${styles["phone-option-selected"]}`
-                            : styles["phone-option-name"],
-                        }}
-                      />
+                      <PolyFormText
+                        component="span"
+                        variant="body2"
+                        noWrap
+                        className={isSelected
+                          ? `${styles["phone-option-name"]} ${styles["phone-option-selected"]}`
+                          : styles["phone-option-name"]}
+                      >
+                        {c.name}
+                      </PolyFormText>
                     </AppBox>
-                    <AppTypography
+                    <PolyFormText
                       variant="caption"
                       className={`${styles["phone-option-meta"]} ${isSelected ? styles["phone-option-selected"] : ""}`.trim()}
                     >
                       +{c.dialCode}
-                    </AppTypography>
+                    </PolyFormText>
                   </AppMenuItem>
                 );
               });

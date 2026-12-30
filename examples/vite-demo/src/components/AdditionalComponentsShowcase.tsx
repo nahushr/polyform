@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Paper, Typography } from "@mui/material";
+import { Paper } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -47,6 +47,7 @@ import {
   PolyFormContentCard,
   PolyFormPressable,
   PolyFormButton,
+  PolyFormText,
   ProductBasicInfoSection,
   ProductVariantsSection,
   RazorpayButton,
@@ -153,37 +154,6 @@ const initialWebsiteProject: WebsiteProject = {
   ],
 };
 
-const productBasicFields: FieldConfig<ProductSectionsValues>[] = [
-  {
-    name: "productName",
-    label: "Product name",
-    type: FieldType.Text,
-    required: true,
-    placeholder: "Enter product name",
-  },
-  {
-    name: "productWebsite",
-    label: "Product website",
-    type: FieldType.Url,
-    placeholder: "https://example.com",
-  },
-];
-
-const productVariantFields: FieldConfig<ProductSectionsValues>[] = [
-  {
-    name: "sku",
-    label: "SKU",
-    type: FieldType.Text,
-    placeholder: "NSG-001",
-  },
-  {
-    name: "availableQuantity",
-    label: "Available quantity",
-    type: FieldType.Number,
-    placeholder: "0",
-  },
-];
-
 const LocationQuantityGrid = ({
   value,
   onChange,
@@ -279,6 +249,43 @@ export function AdditionalComponentsShowcase(): JSX.Element {
       availableQuantity: 18,
     },
   });
+  const productBasicFields: FieldConfig<ProductSectionsValues>[] = [
+    {
+      name: "productName",
+      label: "Product name",
+      type: FieldType.Text,
+      required: true,
+      placeholder: "Enter product name",
+      value: productForm.watch("productName"),
+      onChange: (value) => productForm.setValue("productName", String(value ?? "")),
+    },
+    {
+      name: "productWebsite",
+      label: "Product website",
+      type: FieldType.Url,
+      placeholder: "https://example.com",
+      value: productForm.watch("productWebsite"),
+      onChange: (value) => productForm.setValue("productWebsite", String(value ?? "")),
+    },
+  ];
+  const productVariantFields: FieldConfig<ProductSectionsValues>[] = [
+    {
+      name: "sku",
+      label: "SKU",
+      type: FieldType.Text,
+      placeholder: "NSG-001",
+      value: productForm.watch("sku"),
+      onChange: (value) => productForm.setValue("sku", String(value ?? "")),
+    },
+    {
+      name: "availableQuantity",
+      label: "Available quantity",
+      type: FieldType.Number,
+      placeholder: "0",
+      value: productForm.watch("availableQuantity"),
+      onChange: (value) => productForm.setValue("availableQuantity", Number(value ?? 0)),
+    },
+  ];
 
   const handleLocationStockChange = (
     next: Record<number, number> | Record<number, PackageLocationData>,
@@ -302,31 +309,31 @@ export function AdditionalComponentsShowcase(): JSX.Element {
   return (
     <section className="demo-library" aria-labelledby="demo-library-title">
       <header className="demo-library__intro">
-        <Typography component="h2" variant="h4" id="demo-library-title">
+        <PolyFormText component="h2" variant="h4" id="demo-library-title">
           More PolyForm components
-        </Typography>
-        <Typography color="text.secondary">
+        </PolyFormText>
+        <PolyFormText color="text.secondary">
           Standalone inputs, product sections, messaging tools, and action
           components from the package.
-        </Typography>
+        </PolyFormText>
       </header>
 
       <div className="demo-library__grid">
         <Paper className="demo-library__card" elevation={0}>
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Standalone controls
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               Compose accessible controls directly when a full PolyForm field
               config is not needed.
-            </Typography>
+            </PolyFormText>
           </div>
           <div className="demo-library__control-grid">
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Search input
-              </Typography>
+              </PolyFormText>
               <SearchInput
                 value={searchQuery}
                 placeholder="Search the catalog"
@@ -345,9 +352,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               )}
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Hierarchical category browser
-              </Typography>
+              </PolyFormText>
               <HierarchicalAutocompleteInput<DemoCategory>
                 value={categoryId}
                 onChange={(nextId) => {
@@ -371,9 +378,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               </span>
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Grouped choice list
-              </Typography>
+              </PolyFormText>
               <GroupedChoiceListInput
                 ariaLabel="Choose a product plan"
                 value={selectedGroup}
@@ -394,9 +401,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               />
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Segmented tabs
-              </Typography>
+              </PolyFormText>
               <SegmentedTabsInput
                 ariaLabel="Product listing view"
                 value={selectedTab}
@@ -412,9 +419,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               </span>
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Color-aware choice chips
-              </Typography>
+              </PolyFormText>
               <ChoiceChipGroupInput
                 ariaLabel="Product status"
                 value={selectedChip}
@@ -445,9 +452,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               />
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Quantity stepper
-              </Typography>
+              </PolyFormText>
               <NumberStepperInput
                 ariaLabel="Demo quantity"
                 min={1}
@@ -464,13 +471,13 @@ export function AdditionalComponentsShowcase(): JSX.Element {
 
         <Paper className="demo-library__card" elevation={0}>
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Product sections
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               Focused wrappers for composing a product editor from reusable
               PolyForm sections.
-            </Typography>
+            </PolyFormText>
           </div>
           <ProductBasicInfoSection
             header="Basic information"
@@ -494,28 +501,28 @@ export function AdditionalComponentsShowcase(): JSX.Element {
 
         <Paper className="demo-library__card" elevation={0}>
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Package images and pickup inventory
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               Fixed package image slots and a controlled multi-location quantity
               manager.
-            </Typography>
+            </PolyFormText>
           </div>
           <div className="demo-library__inventory-grid">
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Package attachments
-              </Typography>
+              </PolyFormText>
               <PackageAttachments
                 values={packageImages}
                 onChange={setPackageImages}
               />
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Pickup location quantities
-              </Typography>
+              </PolyFormText>
               <PickupLocationQuantityManager
                 value={locationStock}
                 onChange={handleLocationStockChange}
@@ -532,13 +539,13 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           elevation={0}
         >
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Website project editor
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               A multi-file editor with a live preview and project structure
               controls.
-            </Typography>
+            </PolyFormText>
           </div>
           <WebsiteProjectEditor
             value={websiteProject}
@@ -550,13 +557,13 @@ export function AdditionalComponentsShowcase(): JSX.Element {
 
         <Paper className="demo-library__card" elevation={0}>
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Messaging and review components
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               CommentComposer brings emoji, attachment, and rating controls
               together.
-            </Typography>
+            </PolyFormText>
           </div>
           <CommentComposer
             variant="review"
@@ -586,9 +593,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           )}
           <div className="demo-library__thread-controls">
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Standalone composer tools
-              </Typography>
+              </PolyFormText>
               <div className="demo-library__composer-tools">
                 <AttachmentPicker
                   attachments={threadAttachments}
@@ -604,9 +611,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               </span>
             </div>
             <div className="demo-library__control">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Rating and reply role
-              </Typography>
+              </PolyFormText>
               <ReplyRolePicker
                 variant="review"
                 value={threadRole}
@@ -641,17 +648,17 @@ export function AdditionalComponentsShowcase(): JSX.Element {
 
         <Paper className="demo-library__card" elevation={0}>
           <div className="demo-library__card-heading">
-            <Typography component="h3" variant="h6">
+            <PolyFormText component="h3" variant="h6">
               Buttons and actions
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+            </PolyFormText>
+            <PolyFormText color="text.secondary" variant="body2">
               Reusable button variants, grid action bars, and pagination.
-            </Typography>
+            </PolyFormText>
           </div>
           <div className="demo-library__button-section">
-            <Typography component="h4" variant="subtitle2">
+            <PolyFormText component="h4" variant="subtitle2">
               Styled actions
-            </Typography>
+            </PolyFormText>
             <div className="demo-library__button-row">
               <PolyFormButton
                 variant="primary"
@@ -733,9 +740,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           </div>
           <div className="demo-library__control-grid">
             <div className="demo-library__button-section">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 MUI button primitives
-              </Typography>
+              </PolyFormText>
               <div className="demo-library__button-row">
                 <AppButton
                   size="small"
@@ -789,9 +796,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
               </div>
             </div>
             <div className="demo-library__button-section">
-              <Typography component="h4" variant="subtitle2">
+              <PolyFormText component="h4" variant="subtitle2">
                 Icon buttons and FAB
-              </Typography>
+              </PolyFormText>
               <div className="demo-library__icon-row">
                 <IconButton
                   color="primary"
@@ -821,9 +828,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
             </div>
           </div>
           <div className="demo-library__control">
-            <Typography component="h4" variant="subtitle2">
+            <PolyFormText component="h4" variant="subtitle2">
               Payment wallet button styles
-            </Typography>
+            </PolyFormText>
             <PaymentWalletGroup>
               <ApplePayButton
                 size="small"
@@ -859,9 +866,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           </div>
           <span className="demo-library__feedback">{buttonMessage}</span>
           <div className="demo-library__control">
-            <Typography component="h4" variant="subtitle2">
+            <PolyFormText component="h4" variant="subtitle2">
               Pagination
-            </Typography>
+            </PolyFormText>
             <div className="demo-library__pagination">
               <PaginationComponent
                 totalItems={48}
@@ -883,13 +890,13 @@ export function AdditionalComponentsShowcase(): JSX.Element {
           elevation={0}
         >
           <div className="additional-showcase__card-head">
-            <Typography variant="h6">
+            <PolyFormText variant="h6">
               New standalone controls &amp; layout cards
-            </Typography>
-            <Typography variant="body2">
+            </PolyFormText>
+            <PolyFormText variant="body2">
               Single-row MultiSelectInput, CurrencyNumberInput, ColorSwatch,
               FileDropZone, ImageSlotsUpload, and PolyFormCards helpers.
-            </Typography>
+            </PolyFormText>
           </div>
           <div className="additional-showcase__stack">
             <div className="additional-showcase__layout-controls">
@@ -956,9 +963,9 @@ export function AdditionalComponentsShowcase(): JSX.Element {
 
             <div className="additional-showcase__upload-grid">
               <div>
-                <Typography variant="subtitle2" gutterBottom>
+                <PolyFormText variant="subtitle2" gutterBottom>
                   FileDropZone
-                </Typography>
+                </PolyFormText>
                 <FileDropZone
                   accept=".csv,.xlsx,.pdf"
                   maxSizeMB={5}

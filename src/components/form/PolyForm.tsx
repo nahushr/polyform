@@ -1,15 +1,26 @@
 import {
+  cloneElement,
+  createElement,
+  Fragment,
+  isValidElement,
   lazy,
+  memo,
   Suspense,
+  useMemo,
   useRef,
   type CSSProperties,
+  type ElementType,
+  type MutableRefObject,
+  type ReactElement,
   type ReactNode,
 } from "react";
 
 import {
   Controller,
+  useForm,
   type Control,
   type ControllerRenderProps,
+  type DefaultValues,
   type FieldErrors,
   type FieldValues,
   type Path,
@@ -27,12 +38,11 @@ import {
   AppInputAdornment,
   AppPaper,
   AppSwitch,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 
 import { FieldType } from "../../constants/appConstants";
 import type { CurrencyOption } from "../../constants/currency";
-import { PolyFormText } from "../fonts";
 import { isRecord } from "../../utils/typeGuards";
 import {
   AutocompleteInput,
@@ -48,7 +58,6 @@ import {
   KeyValueInput,
   KeyValueSelectInput,
   LazyAutocompleteInput,
-  LeadLabels,
   MultipleFileUploadInput,
   MultipleImageUploadInput,
   MultiSelectInput,
@@ -68,7 +77,6 @@ import {
   type KeyValueSelectOption,
   type LazyFetchFunction,
   type LazyOption,
-  type LeadLabelOption,
   type SliderMark,
 } from "../form-input";
 import styles from "./PolyForm.module.scss";
@@ -84,6 +92,23 @@ export const AddressFormController = AddressFormControllerComponent;
 // blank loading placeholder in product forms.
 export const RichTextEditor = RichTextEditorComponent;
 const LazyCodeEditorInput = lazy(() => import("../form-input/CodeEditorInput"));
+const EMPTY_LAZY_OPTIONS: Record<string, LazyOption> = {};
+
+interface MemoizedPolyFormFieldProps {
+  fieldConfig: PolyFormSectionItem<any>;
+  renderFieldRef: MutableRefObject<
+    (fieldConfig: PolyFormSectionItem<any>) => JSX.Element
+  >;
+  renderVersion: object;
+}
+
+const MemoizedPolyFormField = memo(
+  ({
+    fieldConfig,
+    renderFieldRef,
+  }: MemoizedPolyFormFieldProps): JSX.Element =>
+    renderFieldRef.current(fieldConfig),
+);
 
 function requireLazyFetcher(fetchOptions: LazyFetchFunction | undefined, fieldName: string): LazyFetchFunction {
   if (fetchOptions) return fetchOptions;
@@ -119,13 +144,57 @@ export interface FieldOption {
   color?: string;
 }
 
+/** Shared state passed to custom PolyForm render slots. */
+export interface PolyFormRenderContext<TFieldValues extends FieldValues = FieldValues> {
+  control?: Control<TFieldValues>;
+  errors?: FieldErrors<TFieldValues>;
+  values?: TFieldValues;
+  disabled: boolean;
+  isView: boolean;
+  setValue?: UseFormSetValue<TFieldValues>;
+  trigger?: UseFormTrigger<TFieldValues>;
+}
+
+/** Controller state exposed to a custom field renderer. */
+export interface CustomFieldRenderContext<TFieldValues extends FieldValues = FieldValues> {
+  field: ControllerRenderProps<TFieldValues, Path<TFieldValues>>;
+  control: Control<TFieldValues>;
+  disabled: boolean;
+  error?: { message?: string };
+}
+
+/** Props supplied to a field-level component override. */
+export interface PolyFormFieldComponentProps<TFieldValues extends FieldValues = FieldValues> {
+  name: Path<TFieldValues>;
+  label?: string;
+  value: any;
+  onChange: (value: any) => void;
+  disabled: boolean;
+  required: boolean;
+  error: boolean;
+  helperText?: string;
+  className?: string;
+  style?: CSSProperties;
+  control: Control<TFieldValues>;
+  setValue?: UseFormSetValue<TFieldValues>;
+  trigger?: UseFormTrigger<TFieldValues>;
+}
+
 /**
  * Configuration for a form field
  */
 export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   /** Tailwind or application classes applied to this field's grid wrapper. */
   className?: string;
+  /** Inline styles applied to this field's grid wrapper. */
+  style?: CSSProperties;
   name: Path<TFieldValues>;
+  /** Current value for this controlled field. */
+  value: any;
+  /** Change handler for this controlled field. */
+  onChange: (value: any) => void;
+  /** Replace the field type's default control with a caller-owned component. */
+  component?: ReactElement | ElementType<PolyFormFieldComponentProps<TFieldValues>>;
   label?: string;
   type?: FieldType;
   /** Text or icon content shown in a start adornment for text and number inputs. */
@@ -144,8 +213,6 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   };
   // For autocomplete/dropdown fields
   options?: FieldOption[];
-  // For the dedicated label picker
-  leadLabelOptions?: LeadLabelOption[];
   // Lay out checkbox or radio group options on a single row
   row?: boolean;
   currencyOptions?: CurrencyOption[];
@@ -227,7 +294,7 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
     field: ControllerRenderProps<TFieldValues, Path<TFieldValues>>,
   ) => ControllerRenderProps<TFieldValues, Path<TFieldValues>>;
   // For custom content (renders instead of standard field)
-  customContent?: () => ReactNode;
+  customContent?: ReactNode | ((context: CustomFieldRenderContext<TFieldValues>) => ReactNode);
   /** Optional custom read-only value renderer. */
   viewContent?: (value: unknown, values?: TFieldValues) => ReactNode;
   // Content rendered immediately below the standard field
@@ -238,27 +305,41 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   testValue?: () => unknown;
 }
 
+/** React Hook Form field config retained for existing control-backed forms. */
+export type RHFFieldConfig<TFieldValues extends FieldValues = FieldValues> = Omit<
+  FieldConfig<TFieldValues>,
+  "value" | "onChange"
+> & {
+  value?: never;
+  onChange?: never;
+};
+
+/** Every PolyForm input is controlled by an explicit value and change handler. */
+export type PolyFormFieldConfig<TFieldValues extends FieldValues = FieldValues> =
+  FieldConfig<TFieldValues>;
+
 /** A custom React element placed in the same responsive grid as form fields. */
-export interface CustomFormItemConfig {
+export interface CustomFormItemConfig<TFieldValues extends FieldValues = FieldValues> {
   type: FieldType.Custom;
   id: string;
-  component: ReactNode;
+  component: ReactNode | ((context: PolyFormRenderContext<TFieldValues>) => ReactNode);
   gridSize?: {
     xs: number;
     sm: number;
   };
   className?: string;
+  style?: CSSProperties;
 }
 
 export type PolyFormSectionItem<
   TFieldValues extends FieldValues = FieldValues,
-> = FieldConfig<TFieldValues> | CustomFormItemConfig;
+> = PolyFormFieldConfig<TFieldValues> | CustomFormItemConfig<TFieldValues>;
 
 export const isCustomFormItemConfig = <
   TFieldValues extends FieldValues,
->(item: PolyFormSectionItem<TFieldValues>): item is CustomFormItemConfig => {
+>(item: PolyFormSectionItem<TFieldValues>): item is CustomFormItemConfig<TFieldValues> => {
   if (item.type !== FieldType.Custom) return false;
-  const candidate = item as Partial<CustomFormItemConfig>;
+  const candidate = item as Partial<CustomFormItemConfig<TFieldValues>>;
   return typeof candidate.id === "string" && "component" in candidate;
 };
 
@@ -272,10 +353,11 @@ export interface SectionConfig<TFieldValues extends FieldValues = FieldValues> {
   /** Omit the default horizontal rule and spacing below the section title. */
   hideDivider?: boolean;
   fields: Array<PolyFormSectionItem<TFieldValues>>;
-  customContent?: ReactNode;
+  customContent?: ReactNode | ((context: PolyFormRenderContext<TFieldValues>) => ReactNode);
   headerAction?: ReactNode;
   afterContent?: ReactNode;
   className?: string;
+  style?: CSSProperties;
   titleClassName?: string;
   dividerClassName?: string;
   dividerSpacerClassName?: string;
@@ -292,9 +374,13 @@ export interface FormCardConfig<TFieldValues extends FieldValues = FieldValues> 
   subtitle?: ReactNode;
   sections: Array<SectionConfig<TFieldValues>>;
   headerAction?: ReactNode;
-  customContent?: ReactNode;
+  /** Content placed inside the built-in card, or a render callback with form state. */
+  customContent?: ReactNode | ((context: PolyFormRenderContext<TFieldValues>) => ReactNode);
+  /** Replace the complete built-in card with a caller-owned component. */
+  render?: (context: PolyFormRenderContext<TFieldValues> & { className?: string; style?: CSSProperties }) => ReactNode;
   afterContent?: ReactNode;
   className?: string;
+  style?: CSSProperties;
   headerClassName?: string;
   titleClassName?: string;
   subtitleClassName?: string;
@@ -341,6 +427,8 @@ export interface PolyFormProps<
 > {
   /** Tailwind or application classes applied to the form root. */
   className?: string;
+  /** Inline styles applied to the form root. */
+  style?: CSSProperties;
   cards: Array<FormCardConfig<TFieldValues>>;
   /** Required in edit mode; omit for a data-only read-only view. */
   control?: Control<TFieldValues>;
@@ -373,45 +461,98 @@ const getFieldError = <TFieldValues extends FieldValues>(
 const joinClassNames = (...classNames: Array<string | undefined>): string =>
   classNames.filter(Boolean).join(" ");
 
+const renderSlot = <TFieldValues extends FieldValues>(
+  slot: ReactNode | ((context: PolyFormRenderContext<TFieldValues>) => ReactNode),
+  context: PolyFormRenderContext<TFieldValues>,
+): ReactNode => (typeof slot === "function" ? slot(context) : slot);
+
+const setObjectPath = (target: Record<string, unknown>, path: string, value: unknown): void => {
+  const parts = path.split(".").filter(Boolean);
+  if (parts.length === 0) return;
+  let cursor = target;
+  for (const part of parts.slice(0, -1)) {
+    const existing = cursor[part];
+    if (!isRecord(existing)) cursor[part] = {};
+    cursor = cursor[part] as Record<string, unknown>;
+  }
+  cursor[parts[parts.length - 1] as string] = value;
+};
+
+const getControlledDefaults = <TFieldValues extends FieldValues>(
+  cards: Array<FormCardConfig<TFieldValues>>,
+): DefaultValues<TFieldValues> => {
+  const defaults: Record<string, unknown> = {};
+  for (const card of cards) {
+    for (const section of card.sections) {
+      for (const item of section.fields) {
+        if (isCustomFormItemConfig(item)) continue;
+        setObjectPath(defaults, String(item.name), item.value);
+      }
+    }
+  }
+  return defaults as DefaultValues<TFieldValues>;
+};
+
 export const PolyForm = <
   TFieldValues extends FieldValues = FieldValues,
 >({
   cards,
   className,
+  style,
   control,
   errors,
   values,
   disabled = false,
   isView = false,
-  lazyOptions = {},
+  lazyOptions = EMPTY_LAZY_OPTIONS,
   setValue: formSetValue,
   trigger: formTrigger,
   classNames = {},
 }: PolyFormProps<TFieldValues>): JSX.Element => {
   const rootRef = useRef<HTMLDivElement>(null);
-
-  if (!isView && !control) {
-    throw new Error("PolyForm requires React Hook Form's control prop in edit mode.");
-  }
-  if (isView && values === undefined && !control) {
-    throw new Error("PolyForm view mode requires either values or React Hook Form's control prop.");
-  }
+  const internalForm = useForm<TFieldValues>({ defaultValues: getControlledDefaults(cards) });
+  const formControl = control ?? internalForm.control;
+  const effectiveSetValue = formSetValue ?? (!control ? internalForm.setValue : undefined);
+  const effectiveTrigger = formTrigger ?? (!control ? internalForm.trigger : undefined);
+  const effectiveErrors = errors ?? internalForm.formState.errors;
+  const fieldRenderVersion = useMemo(() => ({}), [
+    disabled,
+    effectiveErrors,
+    effectiveSetValue,
+    effectiveTrigger,
+    formControl,
+    isView,
+    lazyOptions,
+    values,
+    classNames.fieldGridItem,
+  ]);
+  const renderFieldRef = useRef<
+    (fieldConfig: PolyFormSectionItem<any>) => JSX.Element
+  >(() => <></>);
+  const renderContext: PolyFormRenderContext<TFieldValues> = {
+    control: formControl,
+    errors: effectiveErrors,
+    values,
+    disabled,
+    isView,
+    setValue: effectiveSetValue,
+    trigger: effectiveTrigger,
+  };
 
   if (isView) {
     return (
       <PolyFormView
         cards={cards}
-        control={control}
         values={values}
         className={className}
+        style={style}
         classNames={classNames}
+        renderContext={renderContext}
         rootRef={rootRef}
         lazyOptions={lazyOptions}
       />
     );
   }
-
-  const formControl = control as Control<TFieldValues>;
 
   const renderField = (fieldConfig: PolyFormSectionItem<TFieldValues>): JSX.Element => {
     if (isCustomFormItemConfig(fieldConfig)) {
@@ -427,8 +568,9 @@ export const PolyForm = <
             classNames.fieldGridItem,
             fieldConfig.className,
           )}
+          style={fieldConfig.style}
         >
-          {fieldConfig.component}
+          {renderSlot(fieldConfig.component, renderContext)}
         </AppGrid>
       );
     }
@@ -436,6 +578,7 @@ export const PolyForm = <
     const {
       name,
       className: fieldClassName,
+      style: fieldStyle,
       label = "",
       type = FieldType.Text,
       variant = "outlined",
@@ -448,7 +591,6 @@ export const PolyForm = <
         sm: 6,
       },
       options = [],
-      leadLabelOptions = [],
       row = false,
       currencyOptions,
       currencyFieldName,
@@ -516,8 +658,60 @@ export const PolyForm = <
 
     const isFieldDisabled = disabled || fieldDisabled;
 
+    if (fieldConfig.component !== undefined && fieldConfig.component !== null) {
+      const fieldError = getFieldError(effectiveErrors, name);
+      const Component = fieldConfig.component;
+      return (
+        <AppGrid
+          item
+          xs={gridSize.xs}
+          sm={gridSize.sm}
+          key={String(name)}
+          className={joinClassNames(
+            styles["field-grid-item"],
+            classNames.fieldGridItem,
+            fieldClassName,
+          )}
+          style={fieldStyle}
+        >
+          <Controller
+            name={name}
+            control={formControl}
+            render={() => {
+              const componentProps: PolyFormFieldComponentProps<TFieldValues> = {
+                name,
+                label,
+                value: fieldConfig.value,
+                onChange: fieldConfig.onChange,
+                disabled: isFieldDisabled,
+                required,
+                error: Boolean(fieldError),
+                helperText: fieldError?.message,
+                className: fieldClassName,
+                style: fieldStyle,
+                control: formControl,
+                setValue: fieldSetValue ?? effectiveSetValue,
+                trigger: fieldTrigger ?? effectiveTrigger,
+              };
+              if (isValidElement(Component)) {
+                return cloneElement(
+                  Component as ReactElement<Record<string, unknown>>,
+                  componentProps as unknown as Record<string, unknown>,
+                );
+              }
+              return createElement(
+                Component as ElementType<PolyFormFieldComponentProps<TFieldValues>>,
+                componentProps,
+              );
+            }}
+          />
+        </AppGrid>
+      );
+    }
+
     // If customContent is provided, render it directly
     if (customContent) {
+      const fieldError = getFieldError(effectiveErrors, name);
       return (
         <AppGrid
           item
@@ -529,15 +723,31 @@ export const PolyForm = <
             classNames.fieldGridItem,
             fieldConfig.className,
           )}
+          style={fieldStyle}
         >
-          {customContent()}
+          <Controller
+            name={name}
+            control={formControl}
+            render={({ field }) => (
+              <>
+                {typeof customContent === "function"
+                  ? customContent({
+                      field,
+                      control: formControl,
+                      disabled: isFieldDisabled,
+                      error: fieldError,
+                    })
+                  : customContent}
+              </>
+            )}
+          />
         </AppGrid>
       );
     }
 
     // Address field - render full address form (returns multiple Grid items directly)
     if (type === FieldType.Address) {
-      const addressSetValue = fieldSetValue ?? formSetValue;
+      const addressSetValue = fieldSetValue ?? effectiveSetValue;
       if (!addressSetValue) {
         throw new Error(
           "Address fields require PolyForm's setValue prop or a field-level setValue callback.",
@@ -545,19 +755,21 @@ export const PolyForm = <
       }
 
       return (
-        <AppGrid item xs={12} key={name as string} className={joinClassNames(classNames.fieldGridItem, fieldClassName)}>
+        <AppGrid item xs={12} key={name as string} className={joinClassNames(classNames.fieldGridItem, fieldClassName)} style={fieldStyle}>
           <AddressFormController
             name={name}
             control={formControl}
-            errors={errors}
+            errors={effectiveErrors}
             disabled={isFieldDisabled}
             states={states}
             cities={cities}
             onStateChange={onStateChange}
             setValue={addressSetValue}
-            trigger={fieldTrigger ?? formTrigger}
+            trigger={fieldTrigger ?? effectiveTrigger}
             allowedCountries={allowedCountries}
             className={fieldClassName}
+            value={fieldConfig.value}
+            onChange={fieldConfig.onChange}
           />
         </AppGrid>
       );
@@ -575,6 +787,7 @@ export const PolyForm = <
           classNames.fieldGridItem,
           fieldClassName,
         )}
+        style={fieldStyle}
       >
         <AppBox
           className={endContent ? styles["field-with-end-content"] : undefined}
@@ -584,10 +797,15 @@ export const PolyForm = <
               name={name}
               control={formControl}
               render={({ field }) => {
-                const fieldError = getFieldError(errors, name);
-                const fieldProps = modifyFieldProps
+                const fieldError = getFieldError(effectiveErrors, name);
+                const modifiedFieldProps = modifyFieldProps
                   ? modifyFieldProps(field)
                   : field;
+                const fieldProps = {
+                  ...modifiedFieldProps,
+                  value: fieldConfig.value,
+                  onChange: fieldConfig.onChange,
+                };
 
                 switch (type) {
                   // Email field
@@ -944,9 +1162,9 @@ export const PolyForm = <
                   return (
                     <AppBox className={styles["choice-field"]}>
                       {label && (
-                        <AppTypography variant="body2" component="div">
-                          {label}{required ? " *" : ""}
-                        </AppTypography>
+                        <PolyFormText variant="fieldLabel" component="div" required={required}>
+                          {label}
+                        </PolyFormText>
                       )}
                       <RadioGroupInput
                         options={options}
@@ -956,9 +1174,9 @@ export const PolyForm = <
                         row={row}
                       />
                       {fieldError?.message && (
-                        <AppTypography color="error" variant="caption">
+                        <PolyFormText color="error" variant="caption">
                           {fieldError.message}
-                        </AppTypography>
+                        </PolyFormText>
                       )}
                     </AppBox>
                   );
@@ -1071,21 +1289,6 @@ export const PolyForm = <
                       keyPlaceholder={keyPlaceholder}
                       valuePlaceholder={valuePlaceholder}
                       addButtonLabel={addButtonLabel}
-                    />
-                  );
-                  }
-
-                  case FieldType.LeadLabels: {
-                  return (
-                    <LeadLabels
-                      value={(fieldProps.value as LeadLabelOption[]) ?? []}
-                      options={leadLabelOptions}
-                      onChange={fieldProps.onChange}
-                      label={label}
-                      required={required}
-                      disabled={isFieldDisabled}
-                      error={!!fieldError}
-                      helperText={fieldError?.message}
                     />
                   );
                   }
@@ -1250,21 +1453,37 @@ export const PolyForm = <
     );
   };
 
+  renderFieldRef.current = renderField as (
+    fieldConfig: PolyFormSectionItem<any>,
+  ) => JSX.Element;
+
   return (
     <AppBox
       ref={rootRef}
       data-polyform-root=""
       data-mode={isView ? "view" : "edit"}
       className={joinClassNames(styles.root, classNames.root, className)}
+      style={style}
     >
-      {cards.map((card, cardIndex) => (
+      {cards.map((card, cardIndex) => {
+        const cardKey = card.id ?? card.sections
+          .flatMap((section) => section.fields.map((field) =>
+            isCustomFormItemConfig(field) ? `custom:${field.id}` : String(field.name),
+          ))
+          .join("|");
+
+        if (card.render) {
+          return (
+            <Fragment key={cardKey}>
+              {card.render({ ...renderContext, className: card.className, style: card.style })}
+            </Fragment>
+          );
+        }
+
+        return (
         <AppPaper
           component="section"
-          key={card.id ?? card.sections
-            .flatMap((section) => section.fields.map((field) =>
-              isCustomFormItemConfig(field) ? `custom:${field.id}` : String(field.name),
-            ))
-            .join("|")}
+          key={cardKey}
           className={joinClassNames(
             styles["form-card"],
             card.appearance === "embedded"
@@ -1274,6 +1493,7 @@ export const PolyForm = <
             classNames.card,
             card.className,
           )}
+          style={card.style}
         >
           {(card.header || card.subtitle || card.headerAction) && (
             <>
@@ -1286,7 +1506,7 @@ export const PolyForm = <
               >
                 <AppBox className={styles["card-heading"]}>
                   {card.header && (
-                    <AppTypography
+                    <PolyFormText
                       component="h2"
                       variant="h6"
                       sx={card.titleTypography}
@@ -1297,10 +1517,10 @@ export const PolyForm = <
                       )}
                     >
                       {card.header}
-                    </AppTypography>
+                    </PolyFormText>
                   )}
                   {card.subtitle && (
-                    <AppTypography
+                    <PolyFormText
                       component="p"
                       variant="body2"
                       sx={card.subtitleTypography}
@@ -1311,7 +1531,7 @@ export const PolyForm = <
                       )}
                     >
                       {card.subtitle}
-                    </AppTypography>
+                    </PolyFormText>
                   )}
                 </AppBox>
                 {card.headerAction}
@@ -1326,7 +1546,7 @@ export const PolyForm = <
             </>
           )}
 
-          {card.customContent}
+          {card.customContent && renderSlot(card.customContent, renderContext)}
 
           {card.sections.map((section, sectionIndex) => (
             <AppBox
@@ -1337,6 +1557,7 @@ export const PolyForm = <
                 classNames.section,
                 section.className,
               )}
+              style={section.style}
             >
               {section.title && (
                 <>
@@ -1346,7 +1567,7 @@ export const PolyForm = <
                       classNames.sectionHeader,
                     )}
                   >
-                    <AppTypography
+                    <PolyFormText
                       component="h3"
                       variant="subtitle1"
                       className={joinClassNames(
@@ -1357,7 +1578,7 @@ export const PolyForm = <
                     >
                       {section.title}
                       {section.required && <PolyFormText variant="requiredAsterisk" />}
-                    </AppTypography>
+                    </PolyFormText>
                     {section.headerAction}
                   </AppBox>
                   {!section.hideDivider && (
@@ -1381,10 +1602,17 @@ export const PolyForm = <
                 </>
               )}
 
-              {section.customContent}
+              {section.customContent && renderSlot(section.customContent, renderContext)}
 
               <AppGrid container spacing={2}>
-                {section.fields.map((fieldConfig) => renderField(fieldConfig))}
+                {section.fields.map((fieldConfig) => (
+                  <MemoizedPolyFormField
+                    key={isCustomFormItemConfig(fieldConfig) ? `custom:${fieldConfig.id}` : String(fieldConfig.name)}
+                    fieldConfig={fieldConfig as PolyFormSectionItem<any>}
+                    renderFieldRef={renderFieldRef}
+                    renderVersion={fieldRenderVersion}
+                  />
+                ))}
               </AppGrid>
               {section.afterContent}
             </AppBox>
@@ -1392,7 +1620,8 @@ export const PolyForm = <
 
           {card.afterContent}
         </AppPaper>
-      ))}
+        );
+      })}
     </AppBox>
   );
 };

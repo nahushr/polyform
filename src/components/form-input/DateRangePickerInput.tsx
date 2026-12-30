@@ -1,5 +1,5 @@
 import { useMemo, useState, type MouseEvent, type KeyboardEvent } from "react";
-import { AppBox, AppButton, AppButtonBase, AppInputAdornment, AppPopover, AppTypography } from "../material-ui-component-wrappers";
+import { AppBox, AppButton, AppButtonBase, AppInputAdornment, AppPopover, PolyFormText } from "../material-ui-component-wrappers";
 import { ArrowBack, ArrowForward, DateRange as DateRangeIcon } from "../material-ui-component-wrappers/icons";
 import TextFieldInput from "./TextFieldInput";
 import { formatDatePattern, isValidDate } from "../../utils/dateFormat";
@@ -125,8 +125,8 @@ const DateRangePickerInput = ({
         slotProps={{ paper: { className: styles.calendarPopover } }}
       >
         <AppBox className={styles.pickerHeader}>
-          <AppTypography variant="body2" className={styles.pickerTitle}>Choose a date range</AppTypography>
-          <AppTypography variant="caption" className={styles.pickerHint}>{selectingEnd ? "Select an end date" : "Select a start date"}</AppTypography>
+          <PolyFormText variant="body2" className={styles.pickerTitle}>Choose a date range</PolyFormText>
+          <PolyFormText variant="caption" className={styles.pickerHint}>{selectingEnd ? "Select an end date" : "Select a start date"}</PolyFormText>
         </AppBox>
         <AppBox className={styles.monthNavigation}>
           <AppButton type="button" size="small" onClick={() => setMonth((current) => addMonths(current, -1))} aria-label="Previous month"><ArrowBack fontSize="small" /></AppButton>
@@ -159,7 +159,7 @@ const DateRangePickerInput = ({
         </div>
         <AppBox className={styles.pickerActions}>
           <AppButton type="button" size="small" variant="text" disabled={!start && !end} onClick={clearRange} className={styles.clearButton}>Clear range</AppButton>
-          <AppTypography variant="caption" className={styles.rangeSummary}>{summary}</AppTypography>
+          <PolyFormText variant="caption" className={styles.rangeSummary}>{summary}</PolyFormText>
         </AppBox>
       </AppPopover>
     </AppBox>

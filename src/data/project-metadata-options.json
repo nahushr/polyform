@@ -1,0 +1,22 @@
+{
+  "keys": [
+    { "value": "team", "label": "Team" },
+    { "value": "region", "label": "Region" },
+    { "value": "tier", "label": "Service tier" }
+  ],
+  "valueOptionsByKey": {
+    "team": [
+      { "value": "growth", "label": "Growth" },
+      { "value": "operations", "label": "Operations" }
+    ],
+    "region": [
+      { "value": "americas", "label": "Americas" },
+      { "value": "emea", "label": "EMEA" },
+      { "value": "apac", "label": "APAC" }
+    ],
+    "tier": [
+      { "value": "standard", "label": "Standard" },
+      { "value": "premium", "label": "Premium" }
+    ]
+  }
+}

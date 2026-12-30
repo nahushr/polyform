@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
-import { AppBox, AppButton, AppFormHelperText, AppMenuItem, AppTextField } from "../material-ui-component-wrappers";
+import { AppBox, AppButton, AppFormHelperText, AppMenuItem, AppTextField, PolyFormText } from "../material-ui-component-wrappers";
 import styles from "./CodeEditorInput.module.scss";
 
 import { CODE_LANGUAGES, formatCodeSource, tokenizeSource, type CodeLanguage } from "./CodeEditorSyntax";
@@ -56,6 +56,15 @@ const CodeEditorInput = ({
       return;
     }
     const shouldFormat = formatOnLoad || (formatHtmlOnLoad && activeLanguage === "html");
+    if (textareaRef.current) {
+      textareaRef.current.scrollLeft = 0;
+      textareaRef.current.scrollTop = 0;
+    }
+    if (highlightRef.current) {
+      highlightRef.current.scrollLeft = 0;
+      highlightRef.current.scrollTop = 0;
+    }
+    if (lineNumbersRef.current) lineNumbersRef.current.scrollTop = 0;
     setDisplayValue(value);
     if (shouldFormat && (activeLanguage === "html" || activeLanguage === "xml" || activeLanguage === "json")) {
       const formatted = formatCodeSource(value, activeLanguage);
@@ -92,7 +101,7 @@ const CodeEditorInput = ({
 
   return (
     <AppBox className={[styles.root, className].filter(Boolean).join(" ")}>
-      {label && <AppBox component="label" className={styles.label}>{label}{required && <span className={styles.requiredAsterisk}> *</span>}</AppBox>}
+      {label && <PolyFormText component="label" variant="fieldLabel" className={styles.label} required={required}>{label}</PolyFormText>}
       <AppBox
         className={`${styles.editorFrame} ${error ? styles.editorError : ""} ${disabled ? styles.editorDisabled : ""}`}
         style={{

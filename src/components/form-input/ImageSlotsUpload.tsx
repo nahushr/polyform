@@ -14,9 +14,8 @@ import {
   AppIconButton,
   AppStack,
   AppTooltip,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
-import PolyFormText from "../fonts/PolyFormText";
 
 import styles from "../../styles/ImageSlotsUpload.module.scss";
 
@@ -142,16 +141,16 @@ const ImageSlotsUpload = ({
     <AppBox className={`${styles["image-slots-upload"]} ${className ?? ""}`.trim()}>
       {showHeader && (
         <AppBox className={styles["image-slots-upload__header"]}>
-          <AppTypography
-            variant="body2"
+          <PolyFormText
+            variant="fieldLabel"
             className={styles["image-slots-upload__label"]}
           >
             {headerLabel} ({activeSlotIndexes.length}/{slots.length})
-          </AppTypography>
+          </PolyFormText>
           {canEdit && (
-            <AppTypography variant="caption" color="text.secondary">
+            <PolyFormText variant="caption" color="text.secondary">
               Add up to {slots.length} images · {maxSizeMB} MB max each
-            </AppTypography>
+            </PolyFormText>
           )}
         </AppBox>
       )}
@@ -189,7 +188,7 @@ const ImageSlotsUpload = ({
                   ) : (
                     <AppBox className={styles["image-slots-upload__empty"]}>
                       <AddPhotoAlternateIcon />
-                      <AppTypography variant="caption">{slot.label}</AppTypography>
+                      <PolyFormText variant="caption">{slot.label}</PolyFormText>
                     </AppBox>
                   )}
                   {canEdit && value && (
@@ -214,13 +213,13 @@ const ImageSlotsUpload = ({
                   gap={1}
                   className={styles["image-slots-upload__footer"]}
                 >
-                  <AppTypography
+                  <PolyFormText
                     variant="caption"
                     className={styles["image-slots-upload__slot-label"]}
                   >
                     {slot.label}
                     {slot.required && <PolyFormText variant="requiredAsterisk" />}
-                  </AppTypography>
+                  </PolyFormText>
                   {canEdit && (
                     <AppStack direction="row" alignItems="center" gap={0.5}>
                       {!value && (
@@ -253,7 +252,7 @@ const ImageSlotsUpload = ({
           );
         })}
       </AppGrid>
-      {helperText && <AppTypography variant="caption" color={error ? "error" : "text.secondary"} role={error ? "alert" : undefined} className={styles["image-slots-upload__helper"]}>{helperText}</AppTypography>}
+      {helperText && <PolyFormText variant="caption" color={error ? "error" : "text.secondary"} role={error ? "alert" : undefined} className={styles["image-slots-upload__helper"]}>{helperText}</PolyFormText>}
     </AppBox>
   );
 };

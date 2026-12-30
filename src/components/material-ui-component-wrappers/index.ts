@@ -26,8 +26,8 @@ export {
   Slider as AppSlider,
   Switch as AppSwitch,
   Tooltip as AppTooltip,
-  Typography as AppTypography,
 } from "@mui/material";
+export { default as PolyFormText } from "../fonts/PolyFormText";
 export { default as AppCheckbox } from "../admin-ui/AppCheckbox";
 export { default as AppRadio } from "../admin-ui/AppRadio";
 export {

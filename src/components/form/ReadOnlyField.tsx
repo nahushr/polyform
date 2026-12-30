@@ -7,8 +7,7 @@ import {
   type CurrencyOption,
 } from "../../constants/currency";
 import { getCountryCode } from "../../utils/stateCityMapper";
-import type { FieldConfig, FieldOption } from "./PolyForm";
-import type { LeadLabelOption } from "../form-input/LeadLabels";
+import type { FieldOption, PolyFormFieldConfig } from "./PolyForm";
 import type { LazyOption } from "../form-input";
 import styles from "./ReadOnlyField.module.scss";
 import { formatDatePattern, isValidDate } from "../../utils/dateFormat";
@@ -21,7 +20,7 @@ import {
 type DataRecord = Record<string, unknown>;
 
 export interface ReadOnlyFieldProps<TFieldValues extends DataRecord = DataRecord> {
-  field: FieldConfig<TFieldValues>;
+  field: PolyFormFieldConfig<TFieldValues>;
   value: unknown;
   values?: TFieldValues;
   lazyOption?: LazyOption;
@@ -236,7 +235,7 @@ const Status = ({ value, positive = true }: { value: string; positive?: boolean 
 );
 
 const renderNumberValues = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
+  field: PolyFormFieldConfig<TFieldValues>,
   value: unknown,
   values?: TFieldValues,
 ): ReactNode => {
@@ -288,7 +287,7 @@ const renderBooleanStatus = (type: FieldType, value: unknown): ReactNode => {
 };
 
 const renderChoice = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
+  field: PolyFormFieldConfig<TFieldValues>,
   value: unknown,
   label: string,
 ): ReactNode => {
@@ -301,7 +300,7 @@ const renderChoice = <TFieldValues extends DataRecord>(
 };
 
 const renderMultipleOptions = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
+  field: PolyFormFieldConfig<TFieldValues>,
   value: unknown,
 ): ReactNode => {
   const selected = Array.isArray(value) ? value : [value];
@@ -310,34 +309,6 @@ const renderMultipleOptions = <TFieldValues extends DataRecord>(
       {selected.map((item, index) => (
         <span className={styles.chip} key={`${String(item)}-${index}`}>
           {optionValue(item, field.options ?? [])}
-        </span>
-      ))}
-    </div>
-  );
-};
-
-const renderLeadLabels = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
-  value: unknown,
-): ReactNode => {
-  const selected = Array.isArray(value) ? value : [value];
-  const labels = selected.map((item) => {
-    const selectedRecord = isRecord(item) ? item : undefined;
-    const option = (field.leadLabelOptions ?? []).find((candidate) => {
-      if (selectedRecord) {
-        return (candidate.labelId != null && candidate.labelId === selectedRecord.labelId)
-          || candidate.name === selectedRecord.name;
-      }
-      return String(candidate.labelId) === String(item) || candidate.name === String(item);
-    });
-    return (selectedRecord ?? option) as LeadLabelOption | undefined;
-  });
-  return (
-    <div className={styles.chips}>
-      {labels.map((item, index) => item && (
-        <span className={styles["label-chip"]} key={`${item.labelId ?? item.name}-${index}`}>
-          {item.color && <Swatch color={item.color} />}
-          <span>{item.name ?? String(value)}</span>
         </span>
       ))}
     </div>
@@ -440,7 +411,7 @@ const renderRating = (value: unknown, maximum: number): ReactNode => {
 };
 
 const renderMetadata = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
+  field: PolyFormFieldConfig<TFieldValues>,
   value: unknown,
 ): ReactNode => {
   const isSelect = field.type === FieldType.KeyValueSelect;
@@ -488,7 +459,7 @@ const renderFallbackValue = (value: unknown): ReactNode => {
 };
 
 const renderReadOnlyContent = <TFieldValues extends DataRecord>(
-  field: FieldConfig<TFieldValues>,
+  field: PolyFormFieldConfig<TFieldValues>,
   value: unknown,
   values?: TFieldValues,
   lazyOption?: LazyOption,
@@ -540,7 +511,6 @@ const renderReadOnlyContent = <TFieldValues extends DataRecord>(
     case FieldType.MultiSelect: return renderMultipleOptions(field, value);
     case FieldType.RadioGroup:
       return <span className={styles["selected-option"]}>{optionValue(value, field.options ?? [])}</span>;
-    case FieldType.LeadLabels: return renderLeadLabels(field, value);
     case FieldType.Address: return renderAddress(value);
     case FieldType.Image:
     case FieldType.MultipleImage: {

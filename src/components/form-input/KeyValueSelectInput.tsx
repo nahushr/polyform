@@ -5,7 +5,7 @@ import {
   AppButton,
   AppFormHelperText,
   AppIconButton,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 import { Delete as DeleteIcon } from "../material-ui-component-wrappers/icons";
 
@@ -104,18 +104,18 @@ const KeyValueSelectInput = ({
   return (
     <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       {label && (
-        <AppTypography component="div" variant="body2" className={styles.label}>
-          {label}{required ? " *" : ""}
-        </AppTypography>
+        <PolyFormText component="div" variant="fieldLabel" className={styles.label} required={required}>
+          {label}
+        </PolyFormText>
       )}
       <AppBox role="table" aria-label={label || "Key-value pairs"} className={styles.table}>
         <AppBox role="row" className={styles.header}>
-          <AppTypography role="columnheader" component="div" variant="caption">
+          <PolyFormText role="columnheader" component="div" variant="fieldLabel">
             Key
-          </AppTypography>
-          <AppTypography role="columnheader" component="div" variant="caption">
+          </PolyFormText>
+          <PolyFormText role="columnheader" component="div" variant="fieldLabel">
             Value
-          </AppTypography>
+          </PolyFormText>
           <AppBox role="columnheader" aria-label="Actions" />
         </AppBox>
         {value.map((entry, index) => (

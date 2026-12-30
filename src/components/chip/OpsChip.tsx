@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Popover from "@mui/material/Popover";
-import Typography, { type TypographyProps } from "@mui/material/Typography";
+import PolyFormText, { type PolyFormTextProps } from "../fonts/PolyFormText";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
@@ -16,13 +16,13 @@ export interface GridShippingAddressCellLabels {
 
 type GridShippingAddressData = Record<string, string | boolean>;
 
-type ChipTextProps = Omit<TypographyProps, "variant" | "component"> & {
+type ChipTextProps = Omit<PolyFormTextProps, "variant" | "component"> & {
   kind?: "inherit" | "secondary";
   component?: React.ElementType;
 };
 
 function ChipText({ kind = "inherit", component = "span", ...props }: ChipTextProps): JSX.Element {
-  return <Typography {...props} component={component} variant={kind === "secondary" ? "body2" : "inherit"} />;
+  return <PolyFormText {...props} component={component} variant={kind === "secondary" ? "body2" : "inherit"} />;
 }
 
 export type GridChipTone =

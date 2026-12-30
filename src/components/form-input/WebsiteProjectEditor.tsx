@@ -9,7 +9,7 @@ import {
   AppBox,
   AppButton,
   AppIconButton,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 import {
   CancelOutlined,
@@ -1552,12 +1552,12 @@ const WebsiteProjectEditor = ({
       return (
         <div className={styles.emptyEditor}>
           <InsertDriveFile aria-hidden="true" />
-          <AppTypography variant="subtitle1">
+          <PolyFormText variant="subtitle1">
             Choose a file to edit
-          </AppTypography>
-          <AppTypography variant="body2">
+          </PolyFormText>
+          <PolyFormText variant="body2">
             Import a website folder or create your first file.
-          </AppTypography>
+          </PolyFormText>
         </div>
       );
     }
@@ -1566,17 +1566,17 @@ const WebsiteProjectEditor = ({
         return (
           <div className={styles.assetPreview}>
             <img src={toDataUrl(selectedFile)} alt={selectedFile.path} />
-            <AppTypography variant="body2">{selectedFile.path}</AppTypography>
+            <PolyFormText variant="body2">{selectedFile.path}</PolyFormText>
           </div>
         );
       }
       return (
         <div className={styles.binaryPreview}>
           <InsertDriveFile aria-hidden="true" />
-          <AppTypography variant="subtitle1">Binary asset</AppTypography>
-          <AppTypography variant="body2">
+          <PolyFormText variant="subtitle1">Binary asset</PolyFormText>
+          <PolyFormText variant="body2">
             This file is included in the published project.
-          </AppTypography>
+          </PolyFormText>
         </div>
       );
     }

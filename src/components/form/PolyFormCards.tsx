@@ -4,7 +4,7 @@ import Button, { type ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
+import PolyFormText from "../fonts/PolyFormText";
 import { useState, type ReactNode } from "react";
 
 import styles from "./PolyFormCards.module.scss";
@@ -85,21 +85,21 @@ export const PolyFormContentCard = ({
   >
     <header className={joinClasses(styles.cardHeader, headerClassName)}>
       <div className={styles.cardHeading}>
-        <Typography component="h3" className={joinClasses(styles.cardTitle, titleClassName)}>
+        <PolyFormText component="h3" className={joinClasses(styles.cardTitle, titleClassName)}>
           {title}
-        </Typography>
+        </PolyFormText>
         {subtitle != null && subtitle !== false && (
-          <Typography component="p" className={joinClasses(styles.cardSubtitle, subtitleClassName)}>
+          <PolyFormText component="p" className={joinClasses(styles.cardSubtitle, subtitleClassName)}>
             {subtitle}
-          </Typography>
+          </PolyFormText>
         )}
       </div>
       {(badge != null || headerAction != null) && (
         <div className={styles.cardHeaderAction}>
           {badge != null && (
-            <Typography component="span" className={styles.badge}>
+            <PolyFormText component="span" className={styles.badge}>
               {badge}
-            </Typography>
+            </PolyFormText>
           )}
           {headerAction}
         </div>

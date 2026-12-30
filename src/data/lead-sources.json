@@ -1,0 +1,6 @@
+[
+  { "value": "website", "label": "Website" },
+  { "value": "referral", "label": "Partner referral" },
+  { "value": "event", "label": "Industry event" },
+  { "value": "outbound", "label": "Outbound" }
+]

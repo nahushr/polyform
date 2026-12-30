@@ -50,9 +50,12 @@
   }
 
   :global(.MuiInputLabel-root) {
-    color: #4a6357;
-    font-size: 0.875rem;
-    font-weight: 600;
+    color: #405b4d;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   :global(.MuiInputLabel-root.Mui-focused) {

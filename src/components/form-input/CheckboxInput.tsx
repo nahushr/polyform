@@ -4,12 +4,11 @@ import {
   AppFormControlLabel,
   AppFormGroup,
   AppFormHelperText,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 
 import type { FieldOption } from "../form/PolyForm";
 import styles from "./CheckboxInput.module.scss";
-import PolyFormText from "../fonts/PolyFormText";
 
 export interface CheckboxInputProps {
   label?: string | React.ReactNode;
@@ -99,9 +98,9 @@ export const CheckboxGroupInput = ({
   return (
     <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       {label && (
-        <AppTypography component="div" variant="body2" className={styles.label}>
-          {label}{required && <PolyFormText variant="requiredAsterisk" />}
-        </AppTypography>
+        <PolyFormText component="div" variant="fieldLabel" className={styles.label} required={required}>
+          {label}
+        </PolyFormText>
       )}
       <AppFormGroup row={row} className={styles.group}>
         {options.map((option) => (

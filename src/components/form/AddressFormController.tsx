@@ -32,7 +32,7 @@ import {
 } from "../form-input";
 
 import type {
-  FieldConfig,
+  RHFFieldConfig,
   FieldOption,
 } from "./PolyForm";
 import { isRecord } from "../../utils/typeGuards";
@@ -82,6 +82,10 @@ export interface AddressFormControllerProps<TFieldValues extends FieldValues> {
   trigger?: UseFormTrigger<TFieldValues>;
   /** Optional country restriction for operational shipping addresses only. */
   allowedCountries?: string[];
+  /** Current address value when the parent owns this field's state. */
+  value?: AddressFormData;
+  /** Called with the updated address when one of its inputs changes. */
+  onChange?: (value: AddressFormData) => void;
 }
 
 const toAddressPath = <TFieldValues extends FieldValues>(
@@ -101,8 +105,12 @@ const AddressFormController = <TFieldValues extends FieldValues>({
   setValue,
   trigger,
   allowedCountries,
+  value,
+  onChange,
 }: AddressFormControllerProps<TFieldValues>): JSX.Element => {
   const formErrors = errors;
+  const watchedAddress = useWatch({ control, name }) as AddressFormData | undefined;
+  const currentAddress = value ?? watchedAddress;
 
   const countryFieldPath = toAddressPath(name, "country");
   const stateFieldPath = toAddressPath(name, "state");
@@ -286,8 +294,8 @@ const AddressFormController = <TFieldValues extends FieldValues>({
     }
   }, [trigger, cityValue, cityFieldPath]);
 
-  const addressFields = useMemo<Array<FieldConfig<TFieldValues>>>(() => {
-    const fields: Array<FieldConfig<TFieldValues>> = [
+  const addressFields = useMemo<Array<RHFFieldConfig<TFieldValues>>>(() => {
+    const fields: Array<RHFFieldConfig<TFieldValues>> = [
       {
         name: toAddressPath(name, "addressType"),
         label: "Address Type",
@@ -501,10 +509,33 @@ const AddressFormController = <TFieldValues extends FieldValues>({
                       )
                     : undefined;
                 const resolvedValue = matchingOption ? matchingOption.value : fieldValue;
+                const nestedName = String(field.name).slice(String(name).length + 1) as keyof AddressFormData;
+                const controlledValue = currentAddress?.[nestedName];
+                const handleAddressFieldChange = (nextValue: unknown): void => {
+                  field.onChange(nextValue);
+                  if (!onChange || !currentAddress) return;
+                  const eventTarget = isRecord(nextValue) && isRecord(nextValue.target)
+                    ? nextValue.target
+                    : undefined;
+                  const nextFieldValue = eventTarget && "value" in eventTarget
+                    ? eventTarget.value
+                    : nextValue;
+                  const nextAddress = {
+                    ...currentAddress,
+                    [nestedName]: nextFieldValue,
+                  };
+                  if (nestedName === "country") {
+                    nextAddress.state = "";
+                    nextAddress.city = "";
+                  } else if (nestedName === "state") {
+                    nextAddress.city = "";
+                  }
+                  onChange(nextAddress);
+                };
                 const controllerInputProps = {
                   name: field.name,
-                  value: resolvedValue,
-                  onChange: field.onChange,
+                  value: controlledValue ?? resolvedValue,
+                  onChange: handleAddressFieldChange,
                   onBlur: field.onBlur,
                 };
 

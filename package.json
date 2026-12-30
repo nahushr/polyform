@@ -13,7 +13,7 @@
     "README.md",
     "LICENSE",
     "assets/polyform-logo.png",
-    "src/data/font-families.json"
+    "src/data/*.json"
   ],
   "main": "./dist/polyform.js",
   "module": "./dist/polyform.js",
@@ -44,6 +44,7 @@
       "import": "./dist/icons.js"
     },
     "./data/font-families.json": "./src/data/font-families.json",
+    "./data/*.json": "./src/data/*.json",
     "./tables": {
       "types": "./dist/types/tables.d.ts",
       "import": "./dist/tables.js"

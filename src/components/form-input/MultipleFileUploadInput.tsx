@@ -6,7 +6,7 @@ import {
   AppFormHelperText,
   AppIconButton,
   AppTooltip,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 import {
   CloudUpload as CloudUploadIcon,
@@ -86,9 +86,9 @@ const MultipleFileUploadInput = ({
 
   return (
     <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
-      <AppTypography component="label" variant="body2" className={styles.label}>
-        {label}{required ? " *" : ""}
-      </AppTypography>
+      <PolyFormText component="label" variant="fieldLabel" className={styles.label} required={required}>
+        {label}
+      </PolyFormText>
       <AppBox
         className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${disabled ? styles.disabled : ""}`}
         onDragOver={(event) => {
@@ -115,9 +115,9 @@ const MultipleFileUploadInput = ({
           }}
         />
         <CloudUploadIcon className={styles.uploadIcon} />
-        <AppTypography variant="body2" className={styles.dropzoneText}>
+        <PolyFormText variant="body2" className={styles.dropzoneText}>
           Drag files here or
-        </AppTypography>
+        </PolyFormText>
         <AppButton
           type="button"
           variant="outlined"
@@ -127,9 +127,9 @@ const MultipleFileUploadInput = ({
         >
           Browse files
         </AppButton>
-        <AppTypography variant="caption" color="text.secondary">
+        <PolyFormText variant="caption" color="text.secondary">
           Up to {maxFiles} files · {maxSizeMB} MB each
-        </AppTypography>
+        </PolyFormText>
       </AppBox>
 
       {value.length > 0 && (
@@ -138,12 +138,12 @@ const MultipleFileUploadInput = ({
             <AppBox component="li" key={`${file.name}-${file.lastModified}-${index}`} className={styles.fileRow}>
               <FileIcon className={styles.fileIcon} />
               <AppBox className={styles.fileDetails}>
-                <AppTypography variant="body2" className={styles.fileName}>
+                <PolyFormText variant="body2" className={styles.fileName}>
                   {file.name}
-                </AppTypography>
-                <AppTypography variant="caption" color="text.secondary">
+                </PolyFormText>
+                <PolyFormText variant="caption" color="text.secondary">
                   {formatFileSize(file.size)}
-                </AppTypography>
+                </PolyFormText>
               </AppBox>
               <AppTooltip title={`Remove ${file.name}`}>
                 <span>

@@ -6,6 +6,7 @@ import {
 import type { PromoCurrency } from "./promoCurrency";
 import { getCurrencyForCountry as getDatasetCurrencyForCountry } from "../utils/stateCityMapper";
 import countriesData from "../data/countries-with-flags.json";
+import currenciesData from "../data/currencies.json";
 
 export interface CurrencyOption {
   value: string;
@@ -24,8 +25,19 @@ type CountryCurrencyRecord = {
   currency?: string;
 };
 
+type CurrencyDataRecord = {
+  code: string;
+  name: string;
+  symbol: string;
+  flag: string;
+};
+
 const currencyNames = new Intl.DisplayNames(["en"], { type: "currency" });
 const countryRecords = countriesData as CountryCurrencyRecord[];
+const currencyRecords = currenciesData as CurrencyDataRecord[];
+const currencyByCode = new Map(
+  currencyRecords.map((currency) => [currency.code.toUpperCase(), currency]),
+);
 const countryByCurrency = new Map<string, CountryCurrencyRecord>();
 
 for (const country of countryRecords) {
@@ -117,6 +129,7 @@ const CURRENCY_FLAG_COUNTRY_OVERRIDES: Record<string, string> = {
 
 const createCurrencyOptions = (): CurrencyOption[] => {
   const currencyCodes = new Set([
+    ...currencyByCode.keys(),
     ...getIntlCurrencyCodes(),
     ...countryByCurrency.keys(),
   ]);
@@ -124,17 +137,18 @@ const createCurrencyOptions = (): CurrencyOption[] => {
   const options = Array.from(currencyCodes, (code) => {
     const normalizedCode = code.toUpperCase();
     const country = countryByCurrency.get(normalizedCode);
-    const name = currencyNames.of(normalizedCode) ?? normalizedCode;
-    const symbol = getCurrencySymbol(normalizedCode);
+    const currency = currencyByCode.get(normalizedCode);
+    const name = currency?.name ?? currencyNames.of(normalizedCode) ?? normalizedCode;
+    const symbol = currency?.symbol ?? getCurrencySymbol(normalizedCode);
+    const flagCountry =
+      CURRENCY_FLAG_COUNTRY_OVERRIDES[normalizedCode] ?? country?.isoCode;
 
     return {
       value: normalizedCode,
       code: normalizedCode,
       name,
       symbol,
-      flag: getCountryFlag(
-        CURRENCY_FLAG_COUNTRY_OVERRIDES[normalizedCode] ?? country?.isoCode,
-      ),
+      flag: flagCountry ? getCountryFlag(flagCountry) : currency?.flag ?? "💱",
       label: `${symbol} - ${name} (${normalizedCode})`,
     };
   });

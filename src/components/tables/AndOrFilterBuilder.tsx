@@ -7,9 +7,9 @@ import {
   Button as AppButton,
   ToggleButton as AppToggleButton,
   ToggleButtonGroup as AppToggleButtonGroup,
-  Typography as AppTypography,
 } from "@mui/material";
 import IconButton from "../buttons/IconButton";
+import { PolyFormText } from "../fonts";
 import SelectInput from "../form-input/SelectInput";
 import TextFieldInput from "../form-input/TextFieldInput";
 import styles from "./AndOrFilterBuilder.module.scss";
@@ -551,7 +551,7 @@ function FilterConditionCard({
   return (
     <div className={styles.conditionCard}>
       <div className={styles.conditionHeader}>
-        <AppTypography className={styles.conditionTitle}>{labels.condition} {index + 1}</AppTypography>
+        <PolyFormText className={styles.conditionTitle}>{labels.condition} {index + 1}</PolyFormText>
         <IconButton
           aria-label={labels.removeConditionTemplate.replace("{conditionNumber}", String(index + 1))}
           className={styles.removeButton}
@@ -904,8 +904,8 @@ const AndOrFilterBuilderInner = (
 
   return (
     <section className={[styles.builder, className].filter(Boolean).join(" ")} aria-label={labels.conditionsAccessibleName}>
-      {title && <AppTypography className={styles.builderTitle}>{title}</AppTypography>}
-      {!hasConditions && emptyMessage && <AppTypography className={styles.emptyState}>{emptyMessage}</AppTypography>}
+      {title && <PolyFormText className={styles.builderTitle}>{title}</PolyFormText>}
+      {!hasConditions && emptyMessage && <PolyFormText className={styles.emptyState}>{emptyMessage}</PolyFormText>}
       <FilterGroupEditor
         group={rootGroup}
         depth={0}
@@ -927,7 +927,7 @@ const AndOrFilterBuilderInner = (
           <header className={styles.livePreviewHeader}>
             <div>
               <span className={styles.previewEyebrow}>Current query</span>
-              <AppTypography component="h3" className={styles.livePreviewTitle}>{livePreviewTitle}</AppTypography>
+              <PolyFormText component="h3" className={styles.livePreviewTitle}>{livePreviewTitle}</PolyFormText>
               <p className={styles.livePreviewDescription}>Complete conditions and nested logic update as you edit.</p>
             </div>
             <span className={styles.previewCount}>

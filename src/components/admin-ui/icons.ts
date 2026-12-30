@@ -1,5 +1,7 @@
 /** Shared MUI icon aliases used by the Admin app. */
 export type { SvgIconComponent } from "@mui/icons-material";
+export { default as PolyFormIcon } from "../icons/PolyFormIcon";
+export type { PolyFormIconProps } from "../icons/PolyFormIcon";
 
 export { default as AccessTime } from "@mui/icons-material/AccessTime";
 export { default as AccessTimeOutlined } from "@mui/icons-material/AccessTimeOutlined";

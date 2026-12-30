@@ -5,16 +5,19 @@ export { default as PolyFormTestFillButton } from "./PolyFormTestFillButton";
 export { AddressFormController, RichTextEditor } from "./PolyForm";
 export type {
   CardTypographyConfig,
+  CustomFieldRenderContext,
   CustomFormItemConfig,
   FieldConfig,
+  PolyFormFieldConfig,
+  PolyFormFieldComponentProps,
   FieldOption,
   FormCardConfig,
   PolyFormClassNames,
   PolyFormProps,
+  PolyFormRenderContext,
   PolyFormSectionItem,
   SectionConfig,
 } from "./PolyForm";
-export type { LeadLabelOption } from "../form-input/LeadLabels";
 export type {
   FormFieldControllerProps,
   TextFieldConfig,

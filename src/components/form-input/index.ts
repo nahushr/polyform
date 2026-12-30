@@ -19,8 +19,6 @@ export type {
   CheckboxGroupInputProps,
   CheckboxInputProps,
 } from "./CheckboxInput";
-export { default as LeadLabels } from "./LeadLabels";
-export type { LeadLabelOption, LeadLabelsProps } from "./LeadLabels";
 export type { CodeEditorInputProps, CodeLanguage } from "./CodeEditorInput";
 export { default as CodeEditorInput } from "./CodeEditorInput";
 export { default as CurrencyInput } from "./CurrencyInput";

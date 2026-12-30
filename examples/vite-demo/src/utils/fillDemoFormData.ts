@@ -13,7 +13,7 @@ import {
   type DateRangeValue,
   type DateTimeValue,
   type FieldOption,
-  type FieldConfig,
+  type PolyFormFieldConfig,
   type FormCardConfig,
   type LazyOption,
 } from "@simplishelf/polyform";
@@ -55,7 +55,7 @@ const randomFraction = (): number => {
 const sample = <T,>(items: readonly T[]): T | undefined =>
   items.length ? items[Math.floor(randomFraction() * items.length)] : undefined;
 
-const getFieldKey = (field: FieldConfig<FieldValues>): string =>
+const getFieldKey = (field: PolyFormFieldConfig<FieldValues>): string =>
   String(field.name).split(".").pop()?.toLowerCase() ?? "field";
 
 const getIdentity = (): { firstName: string; lastName: string; suffix: number } => ({
@@ -78,7 +78,7 @@ const makeSampleFile = (name: string, type: string, content: string): File | und
 };
 
 const getTextValue = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): string => {
   const key = getFieldKey(field);
@@ -138,7 +138,7 @@ const getCurrency = (options?: CurrencyOption[]): string =>
   sample(options?.map(({ value }) => value) ?? []) ?? "USD";
 
 const getSelectableKeyValue = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
 ): Array<{ key: string; value: string }> | typeof SKIP => {
   const keyOptions = field.keyOptions ?? [];
   const firstKey = sample(keyOptions);
@@ -165,7 +165,7 @@ const normalizeCountryName = (country: string): string => {
 };
 
 const chooseAddressCountry = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
 ): string => {
   const restricted = (field.allowedCountries ?? []).map(normalizeCountryName);
   const candidates = (restricted.length ? restricted : ["United States", "India"])
@@ -177,7 +177,7 @@ const chooseAddressCountry = (
 };
 
 const chooseAddressState = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   country: string,
 ): string => {
   const preferredState = country === "India" ? "Maharashtra" : "California";
@@ -191,7 +191,7 @@ const chooseAddressState = (
 };
 
 const chooseAddressCity = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   country: string,
   state: string,
 ): string => {
@@ -206,7 +206,7 @@ const chooseAddressCity = (
 };
 
 const getAddressTestValue = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): Record<string, string> => {
   const country = chooseAddressCountry(field);
@@ -228,7 +228,7 @@ const getAddressTestValue = (
 };
 
 const getLazyOptionTestValue = async (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
 ): Promise<unknown> => {
   if (!field.fetchOptions) return SKIP;
   try {
@@ -249,7 +249,7 @@ const getLazyOptionTestValue = async (
 };
 
 const getCustomTestValue = async (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
 ): Promise<unknown> => {
   try {
     return (await field.testValue?.()) ?? SKIP;
@@ -275,7 +275,7 @@ const getCodeTestValue = (
 
 const getTextLikeTestValue = (
   type: FieldType,
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): unknown => {
   if (type === FieldType.Email) return getEmail(identity.firstName, identity.lastName, identity.suffix);
@@ -295,7 +295,7 @@ const getTextLikeTestValue = (
 
 const getDateTestValue = (
   type: FieldType,
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   today: Date,
   currentValue: unknown,
 ): unknown => {
@@ -321,7 +321,7 @@ const getDateTestValue = (
 
 const getImageTestValue = (
   type: FieldType,
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): unknown => {
   if (type === FieldType.Image) return makeSvgDataUrl(identity.firstName);
@@ -335,7 +335,7 @@ const getImageTestValue = (
 };
 
 const getMultipleFileTestValue = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): File[] => {
   const files = [
@@ -351,7 +351,7 @@ const getMultipleFileTestValue = (
 
 const getSliderTestValue = (
   type: FieldType,
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
 ): number | number[] => {
   const min = field.sliderMin ?? 0;
   const max = field.sliderMax ?? 100;
@@ -365,7 +365,7 @@ const getSliderTestValue = (
 };
 
 const getSafeAddressTestValue = (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
 ): unknown => {
   try {
@@ -376,7 +376,7 @@ const getSafeAddressTestValue = (
 };
 
 const getTestValue = async (
-  field: FieldConfig<FieldValues>,
+  field: PolyFormFieldConfig<FieldValues>,
   identity: ReturnType<typeof getIdentity>,
   currentValue: unknown,
 ): Promise<unknown> => {
@@ -428,10 +428,6 @@ const getTestValue = async (
     case FieldType.MultiSelect: {
       const values = (field.options ?? []).slice(0, 2).map((option) => option.value);
       return values.length ? values : SKIP;
-    }
-    case FieldType.LeadLabels: {
-      const labels = (field.leadLabelOptions ?? []).slice(0, 2);
-      return labels.length ? labels : SKIP;
     }
     case FieldType.Slider:
     case FieldType.RangeSlider:
@@ -487,14 +483,17 @@ export const fillDemoFormData = async <
   const fields = cards.flatMap((card) =>
     card.sections.flatMap((section) =>
       section.fields.filter(
-        (field): field is FieldConfig<TFieldValues> => !("component" in field),
+        (field): field is PolyFormFieldConfig<TFieldValues> =>
+          !("type" in field && field.type === FieldType.Custom && "id" in field),
       ),
     ),
   );
   if (
     fields.length > 0 &&
     !setValue &&
-    fields.every((field) => !field.setValue)
+    fields.every((field) =>
+      !field.setValue && !("value" in field && typeof field.onChange === "function"),
+    )
   ) {
     return {
       filled: 0,
@@ -508,7 +507,7 @@ export const fillDemoFormData = async <
     fields.map(async (field) => ({
       field,
       value: await getTestValue(
-        field as unknown as FieldConfig<FieldValues>,
+        field as unknown as PolyFormFieldConfig<FieldValues>,
         identity,
         get(values, field.name),
       ),
@@ -521,12 +520,16 @@ export const fillDemoFormData = async <
 
   prepared.forEach(({ field, value }) => {
     const setter = field.setValue ?? setValue;
+    const controlledChange =
+      "value" in field && typeof field.onChange === "function"
+        ? field.onChange
+        : undefined;
     if (
       value === SKIP ||
       disabled ||
       isView ||
       field.disabled ||
-      !setter
+      (!setter && !controlledChange)
     ) {
       skipped += 1;
       return;
@@ -534,11 +537,15 @@ export const fillDemoFormData = async <
 
     if (field.type === FieldType.LazyAutocomplete && typeof value === "object" && value) {
       onLazyOption?.(String(field.name), value as { value: string | number; label: string });
-      setter(
-        field.name,
-        (value as { value: string | number }).value as PathValue<TFieldValues, Path<TFieldValues>>,
-        { shouldDirty: true, shouldTouch: true, shouldValidate: true },
-      );
+      if (setter) {
+        setter(
+          field.name,
+          (value as { value: string | number }).value as PathValue<TFieldValues, Path<TFieldValues>>,
+          { shouldDirty: true, shouldTouch: true, shouldValidate: true },
+        );
+      } else {
+        controlledChange?.((value as { value: string | number }).value);
+      }
     } else {
       if (field.type === FieldType.Address && typeof value === "object" && value) {
         const address = value as { state?: string };
@@ -547,11 +554,15 @@ export const fillDemoFormData = async <
       if (field.type === FieldType.Image && typeof value === "string") {
         field.onImageChange?.(value);
       }
-      setter(
-        field.name,
-        value as PathValue<TFieldValues, Path<TFieldValues>>,
-        { shouldDirty: true, shouldTouch: true, shouldValidate: true },
-      );
+      if (setter) {
+        setter(
+          field.name,
+          value as PathValue<TFieldValues, Path<TFieldValues>>,
+          { shouldDirty: true, shouldTouch: true, shouldValidate: true },
+        );
+      } else {
+        controlledChange?.(value);
+      }
     }
     changedNames.push(field.name);
     filled += 1;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
@@ -7,7 +7,9 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import { CodeEditorInput, PolyFormText } from "@simplishelf/polyform";
 import polyformLogo from "../../../../assets/polyform-logo.png";
+import { compileShowcaseComponent } from "./compileShowcaseCode";
 import "../styles/PolyFormShowcaseShell.css";
 
 export interface ShowcaseComponentItem {
@@ -26,6 +28,7 @@ export interface ShowcaseSection {
   description: string;
   icon: ReactNode;
   verified?: boolean;
+  showCount?: boolean;
   items: readonly ShowcaseComponentItem[];
 }
 
@@ -34,111 +37,62 @@ export interface PolyFormShowcaseShellProps {
   version?: string;
 }
 
-const KEYWORDS = new Set([
-  "import", "export", "from", "const", "let", "var", "function", "return",
-  "type", "interface", "as", "new", "async", "await", "true", "false",
-  "null", "undefined", "default",
-]);
-
-const isIdentifierStart = (character: string): boolean =>
-  /[A-Za-z_$]/.test(character);
-const isIdentifierPart = (character: string): boolean =>
-  /[A-Za-z0-9_$]/.test(character);
-const isDigit = (character: string): boolean => character >= "0" && character <= "9";
-
-interface HighlightToken {
-  end: number;
-  className: string;
-}
-
-function findQuotedTokenEnd(code: string, start: number, quote: string): number {
-  let end = start + 1;
-  while (end < code.length) {
-    if (code[end] === "\\") {
-      end += 2;
-      continue;
-    }
-    if (code[end] === quote) return end + 1;
-    end += 1;
-  }
-  return code.length;
-}
-
-function findTagTokenEnd(code: string, start: number): HighlightToken {
-  const closingTag = code[start + 1] === "/";
-  let end = start + (closingTag ? 2 : 1);
-  const nameStart = end;
-  while (end < code.length && /[A-Za-z0-9_.-]/.test(code[end] ?? "")) end += 1;
-  const name = code.slice(nameStart, end);
-  return { end, className: /^[A-Z]/.test(name) ? "pf-tok-comp" : "pf-tok-tag" };
-}
-
-function findIdentifierToken(code: string, start: number): HighlightToken {
-  let end = start + 1;
-  while (end < code.length && isIdentifierPart(code[end] ?? "")) end += 1;
-  const token = code.slice(start, end);
-  if (KEYWORDS.has(token)) return { end, className: "pf-tok-kw" };
-  let next = end;
-  while (next < code.length && /\s/.test(code[next] ?? "")) next += 1;
-  return code[next] === "=" ? { end, className: "pf-tok-prop" } : { end, className: "" };
-}
-
-function findHighlightToken(code: string, index: number): HighlightToken | undefined {
-  const current = code[index] ?? "";
-  if (code.startsWith("//", index)) {
-    const newline = code.indexOf("\n", index);
-    return { end: newline < 0 ? code.length : newline, className: "pf-tok-comment" };
-  }
-  if (code.startsWith("/*", index)) {
-    const close = code.indexOf("*/", index + 2);
-    return { end: close < 0 ? code.length : close + 2, className: "pf-tok-comment" };
-  }
-  if (["\"", "'", "`"].includes(current)) {
-    return { end: findQuotedTokenEnd(code, index, current), className: "pf-tok-str" };
-  }
-  if (current === "<" && (code[index + 1] === "/" || isIdentifierStart(code[index + 1] ?? ""))) {
-    return findTagTokenEnd(code, index);
-  }
-  if (isDigit(current)) {
-    let end = index + 1;
-    while (end < code.length && (isDigit(code[end] ?? "") || code[end] === ".")) end += 1;
-    return { end, className: "pf-tok-num" };
-  }
-  return isIdentifierStart(current) ? findIdentifierToken(code, index) : undefined;
-}
-
-function renderHighlightedTsx(code: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let plainStart = 0;
-  let index = 0;
-  let key = 0;
-  while (index < code.length) {
-    const token = findHighlightToken(code, index);
-    if (!token?.className || token.end <= index) {
-      index += 1;
-      continue;
-    }
-    if (index > plainStart) nodes.push(code.slice(plainStart, index));
-    nodes.push(<span key={key++} className={token.className}>{code.slice(index, token.end)}</span>);
-    index = token.end;
-    plainStart = token.end;
-  }
-  if (plainStart < code.length) nodes.push(code.slice(plainStart));
-  return nodes;
-}
-
 function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.Element {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
+  const [code, setCode] = useState(item.code ?? "");
+  const [editedComponent, setEditedComponent] = useState<ComponentType | null>(null);
+  const [compileError, setCompileError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [previewRevision, setPreviewRevision] = useState(0);
+
+  useEffect(() => {
+    setCode(item.code ?? "");
+    setEditedComponent(null);
+    setCompileError(null);
+    setPreviewRevision(0);
+  }, [item.code, item.id]);
 
   const handleCopy = async (): Promise<void> => {
-    if (!item.code) return;
+    if (!code) return;
     try {
-      await navigator.clipboard.writeText(item.code);
+      await navigator.clipboard.writeText(code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const handleReset = (): void => {
+    setCode(item.code ?? "");
+    setEditedComponent(null);
+    setCompileError(null);
+    setPreviewRevision((revision) => revision + 1);
+  };
+
+  const showPreview = async (): Promise<void> => {
+    if (!item.code || code === item.code) {
+      setEditedComponent(null);
+      setCompileError(null);
+      setTab("preview");
+      return;
+    }
+
+    setRunning(true);
+    setCompileError(null);
+    try {
+      const component = await compileShowcaseComponent(code);
+      if (!component) {
+        throw new Error("This example is not an exported React component, so it cannot be run in Preview.");
+      }
+      setEditedComponent(() => component);
+      setPreviewRevision((revision) => revision + 1);
+      setTab("preview");
+    } catch (error) {
+      setCompileError(error instanceof Error ? error.message : "Could not compile this component.");
+    } finally {
+      setRunning(false);
     }
   };
 
@@ -159,7 +113,7 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
               role="tab"
               aria-selected={tab === "preview"}
               className={`pf-card-tab ${tab === "preview" ? "pf-card-tab--active" : ""}`}
-              onClick={() => setTab("preview")}
+              onClick={() => void showPreview()}
             >
               <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
               Preview
@@ -179,25 +133,49 @@ function ShowcaseCard({ item }: Readonly<{ item: ShowcaseComponentItem }>): JSX.
       </header>
 
       <div className="pf-card-body">
-        {(() => {
-    if (tab === "code" && item.code) {
-        return (<div className="pf-code-wrap">
+        {tab === "code" && item.code ? (
+          <div className="pf-code-wrap">
             <div className="pf-code-toolbar">
               <span>TSX · @simplishelf/polyform</span>
-              <button type="button" className="pf-copy-btn" onClick={() => void handleCopy()}>
-                {copied ? <CheckRoundedIcon sx={{ fontSize: 14 }}/> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }}/>}
-                {copied ? "Copied" : "Copy code"}
-              </button>
+              <div className="pf-code-actions">
+                {code !== item.code && (
+                  <button type="button" className="pf-copy-btn" onClick={handleReset}>
+                    Reset
+                  </button>
+                )}
+                <button type="button" className="pf-copy-btn" onClick={() => void handleCopy()}>
+                  {copied ? <CheckRoundedIcon sx={{ fontSize: 14 }} /> : <ContentCopyOutlinedIcon sx={{ fontSize: 14 }} />}
+                  {copied ? "Copied" : "Copy code"}
+                </button>
+                <button type="button" className="pf-copy-btn" onClick={() => void showPreview()} disabled={running}>
+                  {running ? "Running…" : "Run in Preview"}
+                </button>
+              </div>
             </div>
-            <pre className="pf-code-pre">
-              <code>{renderHighlightedTsx(item.code)}</code>
-            </pre>
-          </div>);
-    }
-    else {
-        return (item.render());
-    }
-})()}
+            <CodeEditorInput
+              className="pf-editable-code"
+              value={code}
+              onChange={(nextCode) => {
+                setCode(nextCode);
+                setCompileError(null);
+              }}
+              language="typescript"
+              showLanguageSelector={false}
+              showToolbar
+              maxHeight="680px"
+            />
+            {compileError && (
+              <PolyFormText component="p" variant="caption" color="error" className="pf-code-error">
+                {compileError}
+              </PolyFormText>
+            )}
+          </div>
+        ) : editedComponent ? (
+          (() => {
+            const EditedComponent = editedComponent;
+            return <EditedComponent key={previewRevision} />;
+          })()
+        ) : item.render()}
       </div>
     </article>
   );
@@ -368,7 +346,9 @@ export function PolyFormShowcaseShell({
                         {sec.icon}
                         <span className="pf-nav-btn-label">{sec.label}</span>
                       </span>
-                      <span className="pf-nav-count">{sec.items.length}</span>
+                      {sec.showCount !== false && (
+                        <span className="pf-nav-count">{sec.items.length}</span>
+                      )}
                     </button>
                   );
                 })}

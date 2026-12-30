@@ -23,7 +23,6 @@ export enum FieldType {
   Radio = "radio",
   RadioGroup = "radio-group",
   MultiSelect = "multi-select",
-  LeadLabels = "lead-labels",
   Address = "address",
   Switch = "switch",
   Currency = "currency",

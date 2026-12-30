@@ -5,7 +5,7 @@ import {
   AppBox,
   AppPagination,
   AppPaginationItem,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 
 import styles from "./PaginationComponent.module.scss";
@@ -55,9 +55,9 @@ export const PaginationComponent = ({
       data-test-id={dataTestId}
     >
       <AppBox className={styles["pagination-component__page-size-controls"]}>
-        <AppTypography variant="body2" className={styles["pagination-component__label"]}>
+        <PolyFormText variant="body2" className={styles["pagination-component__label"]}>
           Rows per page:
-        </AppTypography>
+        </PolyFormText>
         <Select
           size="small"
           value={safePageSize}
@@ -82,9 +82,9 @@ export const PaginationComponent = ({
             </MenuItem>
           ))}
         </Select>
-        <AppTypography variant="body2" className={styles["pagination-component__row-range"]}>
+        <PolyFormText variant="body2" className={styles["pagination-component__row-range"]}>
           {firstItem}–{lastItem} of {totalItems} {itemLabel}
-        </AppTypography>
+        </PolyFormText>
       </AppBox>
 
       <AppPagination

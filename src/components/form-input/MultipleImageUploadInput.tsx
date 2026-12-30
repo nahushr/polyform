@@ -6,7 +6,7 @@ import {
   AppFormHelperText,
   AppIconButton,
   AppTooltip,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 import {
   CloudUpload as CloudUploadIcon,
@@ -125,9 +125,9 @@ const MultipleImageUploadInput = ({
 
   return (
     <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
-      <AppTypography component="div" variant="body2" className={styles.label}>
+      <PolyFormText component="div" variant="fieldLabel" className={styles.label}>
         {label}
-      </AppTypography>
+      </PolyFormText>
       <AppBox
         className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${disabled ? styles.disabled : ""}`}
         onDragOver={(event) => {
@@ -154,9 +154,9 @@ const MultipleImageUploadInput = ({
           }}
         />
         <CloudUploadIcon className={styles.uploadIcon} />
-        <AppTypography variant="body2" className={styles.dropzoneText}>
+        <PolyFormText variant="body2" className={styles.dropzoneText}>
           Select multiple images or drag them here
-        </AppTypography>
+        </PolyFormText>
         <AppButton
           type="button"
           variant="outlined"
@@ -166,9 +166,9 @@ const MultipleImageUploadInput = ({
         >
           Browse images
         </AppButton>
-        <AppTypography variant="caption" color="text.secondary">
+        <PolyFormText variant="caption" color="text.secondary">
           Up to {maxFiles} images · {maxSizeMB} MB each
-        </AppTypography>
+        </PolyFormText>
       </AppBox>
 
       {entries.length > 0 && (
@@ -176,9 +176,9 @@ const MultipleImageUploadInput = ({
           {entries.map(([name, src]) => (
             <AppBox component="li" key={name} className={styles.imageCard}>
               <img className={styles.preview} src={src} alt={name} />
-              <AppTypography variant="caption" className={styles.imageName} title={name}>
+              <PolyFormText variant="caption" className={styles.imageName} title={name}>
                 {name}
-              </AppTypography>
+              </PolyFormText>
               <AppTooltip title={`Remove ${name}`}>
                 <span className={styles.removeButton}>
                   <AppIconButton

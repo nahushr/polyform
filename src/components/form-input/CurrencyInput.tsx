@@ -9,11 +9,10 @@ import {
   AppButtonBase,
   AppInputAdornment,
   AppListItemIcon,
-  AppListItemText,
   AppMenuItem,
   AppPopover,
   AppTextField,
-  AppTypography,
+  PolyFormText,
   type TextFieldProps,
 } from "../material-ui-component-wrappers";
 
@@ -161,13 +160,13 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
                   data-test-id="currency-selector-btn"
                   className={styles["currency-selector-button"]}
                 >
-                  <AppTypography
+                  <PolyFormText
                     component="span"
                     className={styles["currency-flag"]}
                   >
                     {selectedCurrency?.flag ?? ""}
-                  </AppTypography>
-                  <AppTypography
+                  </PolyFormText>
+                  <PolyFormText
                     component="span"
                     variant="body2"
                     className={styles["currency-name"]}
@@ -175,7 +174,7 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
                     {selectedCurrency
                       ? `${selectedCurrency.symbol} ${selectedCurrency.name}`
                       : "Select currency"}
-                  </AppTypography>
+                  </PolyFormText>
                 </AppButtonBase>
               </AppInputAdornment>
             ),
@@ -239,9 +238,9 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
           <AppBox className={styles["currency-options"]}>
             {filteredCurrencies.length === 0 ? (
               <AppBox className={styles["currency-empty-state"]}>
-                <AppTypography variant="body2" color="text.secondary">
+                <PolyFormText variant="body2" color="text.secondary">
                   No currencies found
-                </AppTypography>
+                </PolyFormText>
               </AppBox>
             ) : (
               filteredCurrencies.map((currency) => {
@@ -257,21 +256,21 @@ const CurrencyInput = forwardRef<HTMLDivElement, CurrencyInputProps>(
                       <AppListItemIcon className={styles["currency-option-flag"]}>
                         {currency.flag}
                       </AppListItemIcon>
-                      <AppListItemText
-                        primary={currency.name}
-                        primaryTypographyProps={{
-                          variant: "body2",
-                          noWrap: true,
-                          className: `${styles["currency-option-name"]} ${isSelected ? styles["currency-option-selected"] : ""}`.trim(),
-                        }}
-                      />
+                      <PolyFormText
+                        component="span"
+                        variant="body2"
+                        noWrap
+                        className={`${styles["currency-option-name"]} ${isSelected ? styles["currency-option-selected"] : ""}`.trim()}
+                      >
+                        {currency.name}
+                      </PolyFormText>
                     </AppBox>
-                    <AppTypography
+                    <PolyFormText
                       variant="caption"
                       className={`${styles["currency-option-meta"]} ${isSelected ? styles["currency-option-selected"] : ""}`.trim()}
                     >
                       {currency.symbol} {currency.code}
-                    </AppTypography>
+                    </PolyFormText>
                   </AppMenuItem>
                 );
               })

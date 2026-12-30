@@ -3,7 +3,7 @@ import {
   AppBox,
   AppFormHelperText,
   AppSlider,
-  AppTypography,
+  PolyFormText,
 } from "../material-ui-component-wrappers";
 
 import styles from "./SliderInput.module.scss";
@@ -74,12 +74,12 @@ const SliderInput = ({
   return (
     <AppBox className={`${styles.root} ${className ?? ""}`.trim()}>
       <AppBox className={styles.heading}>
-        <AppTypography component="div" variant="body2" className={styles.label}>
-          {label}{required ? " *" : ""}
-        </AppTypography>
-        <AppTypography component="output" variant="body2" className={styles.value}>
+        <PolyFormText component="div" variant="fieldLabel" className={styles.label} required={required}>
+          {label}
+        </PolyFormText>
+        <PolyFormText component="output" variant="body2" className={styles.value}>
           {displayValue}
-        </AppTypography>
+        </PolyFormText>
       </AppBox>
       <AppSlider
         aria-label={range ? undefined : label}

@@ -1,0 +1,85 @@
+.root {
+  width: 100%;
+  min-width: 0;
+}
+
+.polyForm {
+  width: 100%;
+  min-width: 0;
+}
+
+.masterCard:global(.MuiPaper-root) {
+  padding: 12px 14px 18px;
+  border: 1px solid #e3ece7;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(24 49 39 / 4%);
+}
+
+.masterCardTitle:global(.MuiTypography-root) {
+  margin: 0;
+  color: #2c4037;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.masterHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.masterIcon {
+  width: 16px;
+  height: 16px;
+  color: #087f70;
+}
+
+.masterCardSubtitle:global(.MuiTypography-root) {
+  margin-top: 2px;
+  color: #73847a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.customCodeField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.customCodeTextarea {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.75rem;
+  border: 1px solid #d5e5d9;
+  border-radius: 10px;
+  background: #fcfdfa;
+  color: #173e2c;
+  font: 0.875rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  resize: vertical;
+
+  &:focus {
+    border-color: #087d70;
+    outline: 3px solid rgb(8 125 112 / 14%);
+  }
+
+  &:disabled {
+    background: #f4f7f5;
+    cursor: not-allowed;
+  }
+}
+
+.customCodeHint {
+  margin: 0;
+  color: #718377;
+}
+
+@media (max-width: 620px) {
+  .masterCard:global(.MuiPaper-root) {
+    padding: 11px 10px 15px;
+  }
+}

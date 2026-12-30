@@ -823,6 +823,8 @@
 }
 
 .currency-option-name {
+  flex: 1;
+  min-width: 0;
   color: var(--app-text, #0f172a);
   font-weight: 400;
 }
@@ -946,6 +948,8 @@
 }
 
 .phone-option-name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   color: var(--app-text, #0f172a);
   font-weight: 400;
