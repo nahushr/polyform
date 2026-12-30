@@ -108,7 +108,7 @@ export function PolyFormNavigationBar({
           {brand.mark ?? brand.name.slice(0, 1)}
         </span>
       )}
-      <span className={styles.topBrandName}>{brand.name}</span>
+      {brand.name && <span className={styles.topBrandName}>{brand.name}</span>}
     </>
   );
 
