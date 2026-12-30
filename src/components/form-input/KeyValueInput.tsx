@@ -2,12 +2,12 @@ import { useId, useRef } from "react";
 
 import {
   AppBox,
-  AppButton,
   AppFormHelperText,
-  AppIconButton,
   PolyFormText,
 } from "../material-ui-component-wrappers";
 import { Delete as DeleteIcon } from "../material-ui-component-wrappers/icons";
+import PolyFormButton from "../buttons/PolyFormButton";
+import PolyFormIconButton from "../buttons/IconButton";
 
 import TextFieldInput from "./TextFieldInput";
 import styles from "./KeyValueInput.module.scss";
@@ -111,27 +111,26 @@ const KeyValueInput = ({
               inputProps={{ "aria-label": `Value ${index + 1}` }}
               onChange={(event) => updateEntry(index, "value", event.target.value)}
             />
-            <AppIconButton
+            <PolyFormIconButton
               aria-label={`Remove pair ${index + 1}`}
               disabled={disabled}
+              color="error"
               onClick={() => removeEntry(index)}
-              className={styles.removeButton}
             >
               <DeleteIcon fontSize="small" />
-            </AppIconButton>
+            </PolyFormIconButton>
           </AppBox>
         ))}
       </AppBox>
-      <AppButton
+      <PolyFormButton
         type="button"
         variant="outlined"
         size="small"
         disabled={disabled}
         onClick={addEntry}
-        className={styles.addButton}
       >
         {addButtonLabel}
-      </AppButton>
+      </PolyFormButton>
       {helperText && (
         <AppFormHelperText error={error}>{helperText}</AppFormHelperText>
       )}
