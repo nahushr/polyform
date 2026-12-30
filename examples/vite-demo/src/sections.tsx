@@ -58,6 +58,7 @@ import { ImageSlotsDemo } from "./components/ImageSlotsDemo";
 import { MultipleImageUploadDemo } from "./components/MultipleImageUploadDemo";
 import { MultipleFileUploadDemo } from "./components/MultipleFileUploadDemo";
 import { CodeEditorDemo } from "./components/CodeEditorDemo";
+import { PolyFormComponentCardDemo } from "./components/PolyFormComponentCardDemo";
 import { PaginationDemo } from "./components/PaginationDemo";
 import { TableAsJsonDemo } from "./components/TableAsJsonDemo";
 import { AndOrFilterBuilderDemo } from "./components/AndOrFilterBuilderDemo";
@@ -93,6 +94,7 @@ import checkboxInputDemoCode from "./components/CheckboxInputDemo.tsx?raw";
 import checkboxPermissionCardDemoCode from "./components/CheckboxPermissionCardDemo.tsx?raw";
 import choiceChipGroupDemoCode from "./components/ChoiceChipGroupDemo.tsx?raw";
 import codeEditorDemoCode from "./components/CodeEditorDemo.tsx?raw";
+import polyFormComponentCardDemoCode from "./components/PolyFormComponentCardDemo.tsx?raw";
 import colorPickerDemoCode from "./components/ColorPickerDemo.tsx?raw";
 import creditCardPaymentFormDemoCode from "./components/CreditCardPaymentFormDemo.tsx?raw";
 import consolidatedFormDemoCode from "./components/ConsolidatedFormDemo.tsx?raw";
@@ -608,10 +610,18 @@ export function buildPolyFormSections(): ShowcaseSection[] {
       id: "editors",
       group: "Editors & Messaging",
       label: "Editors & Form Helpers",
-      description: "CodeMirror code editor, TipTap rich text editor, notes field, and structured address controller.",
+      description: "Editable code and rich text editors, responsive React component cards, notes fields, and structured address helpers.",
       icon: <CodeOutlinedIcon sx={{ fontSize: 18 }} />,
       verified: true,
       items: [
+        {
+          id: "polyform-component-card",
+          name: "PolyFormComponentCard",
+          description: "Reusable card for previewing editable React code with desktop, tablet, and mobile layouts.",
+          tags: ["React Preview", "Code Editor", "Responsive"],
+          code: polyFormComponentCardDemoCode,
+          render: () => <PolyFormComponentCardDemo />,
+        },
         {
           id: "code-editor-input",
           name: "CodeEditorInput",

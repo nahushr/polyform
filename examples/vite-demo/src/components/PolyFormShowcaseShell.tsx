@@ -4,7 +4,11 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import { PolyFormComponentCard } from "@simplishelf/polyform";
+import {
+  PolyFormComponentCard,
+  PolyFormSidebarNavigation,
+  type NavigationSection,
+} from "@simplishelf/polyform";
 import polyformLogo from "../../../../assets/polyform-logo.png";
 import { compileShowcaseComponent } from "./compileShowcaseCode";
 import "../styles/PolyFormShowcaseShell.css";
@@ -87,14 +91,30 @@ export function PolyFormShowcaseShell({
     [sections],
   );
 
-  const groupedSections = useMemo(() => {
+  const navSections = useMemo<NavigationSection[]>(() => {
     const map = new Map<string, ShowcaseSection[]>();
     for (const sec of sections) {
       const list = map.get(sec.group) ?? [];
       list.push(sec);
       map.set(sec.group, list);
     }
-    return Array.from(map.entries());
+    return Array.from(map.entries()).map(([groupLabel, groupItems]) => ({
+      id: groupLabel.toLowerCase().replace(/\s+/g, "-"),
+      label: groupLabel,
+      entries: groupItems.map((sec) => ({
+        id: sec.id,
+        label: sec.label,
+        count: sec.showCount === false ? undefined : sec.items.length,
+        customIcon: sec.verified ? (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <CheckRoundedIcon sx={{ fontSize: 14, color: "#16a34a" }} />
+            {sec.icon}
+          </span>
+        ) : (
+          sec.icon
+        ),
+      })),
+    }));
   }, [sections]);
 
   const query = searchQuery.trim().toLowerCase();
@@ -182,48 +202,32 @@ export function PolyFormShowcaseShell({
             onClick={() => setMobileNavOpen(false)}
           />
         )}
-        <aside
+        <div
           id="pf-section-navigation"
           className={`pf-sidebar ${mobileNavOpen ? "pf-sidebar--open" : ""}`}
-          aria-label="PolyForm sections"
+          style={{ padding: 0 }}
         >
-          {groupedSections.map(([groupLabel, groupItems]) => (
-            <div key={groupLabel}>
-              <div className="pf-nav-group-label">{groupLabel}</div>
-              <nav className="pf-nav-list">
-                {groupItems.map((sec) => {
-                  const isActive = !query && sec.id === activeSection?.id;
-                  return (
-                    <button
-                      key={sec.id}
-                      type="button"
-                      className={`pf-nav-btn ${isActive ? "pf-nav-btn--active" : ""}`}
-                      onClick={() => {
-                        setSearchQuery("");
-                        setActiveSectionId(sec.id);
-                        setMobileNavOpen(false);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                    >
-                      <span className="pf-nav-btn-left">
-                        {sec.verified && (
-                          <span className="pf-nav-check" title="Reviewed & verified" aria-label="Verified">
-                            <CheckRoundedIcon sx={{ fontSize: 14 }} />
-                          </span>
-                        )}
-                        {sec.icon}
-                        <span className="pf-nav-btn-label">{sec.label}</span>
-                      </span>
-                      {sec.showCount !== false && (
-                        <span className="pf-nav-count">{sec.items.length}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          ))}
-        </aside>
+          <PolyFormSidebarNavigation
+            sections={navSections}
+            activeEntryId={query ? "" : activeSection?.id}
+            labels={{ navigation: "PolyForm sections" }}
+            sidebarMaxHeight="calc(100vh - 58px)"
+            theme={{
+              accentColor: "#087d70",
+              accentSoftColor: "#eef8f3",
+              textColor: "#173e2c",
+              mutedColor: "#5c7268",
+              borderColor: "#dce9df",
+              surfaceColor: "#ffffff",
+            }}
+            onNavigate={(entry) => {
+              setSearchQuery("");
+              setActiveSectionId(entry.id);
+              setMobileNavOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </div>
 
         <main className="pf-main">
           <div className="pf-section-header">
@@ -232,14 +236,9 @@ export function PolyFormShowcaseShell({
                 {query ? `Search results for "${searchQuery.trim()}"` : activeSection?.label}
               </h1>
               <p className="pf-section-desc">
-                {(() => {
-    if (query) {
-        return `Showing ${visibleItems.length} matching component${visibleItems.length === 1 ? "" : "s"} across all sections.`;
-    }
-    else {
-        return activeSection?.description;
-    }
-})()}
+                {query
+                  ? `Showing ${visibleItems.length} matching component${visibleItems.length === 1 ? "" : "s"} across all sections.`
+                  : activeSection?.description}
               </p>
             </div>
           </div>

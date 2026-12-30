@@ -3,7 +3,7 @@ import * as ReactJsxRuntime from "react/jsx-runtime";
 import * as PolyForm from "../../index";
 import type { ComponentType } from "react";
 
-export type PolyFormShowcaseModuleResolver = (specifier: string) => unknown | Promise<unknown>;
+export type PolyFormShowcaseModuleResolver = (specifier: string) => unknown;
 export type PolyFormShowcaseCompiler = (source: string) => Promise<ComponentType | null>;
 
 const restrictedIdentifiers = new Set([

@@ -100,6 +100,12 @@ function getSlotClass(
   return [styles[slot], classes?.[slot]].filter(Boolean).join(" ");
 }
 
+const viewportClasses: Record<PolyFormPreviewViewport, string> = {
+  desktop: styles.viewportDesktop,
+  tablet: styles.viewportTablet,
+  mobile: styles.viewportMobile,
+};
+
 export function PolyFormComponentCard({
   title,
   subtitle,
@@ -196,24 +202,43 @@ export function PolyFormComponentCard({
               </PolyFormText>
             </div>
           )}
-          {showModeTabs && (
-            <div className={styles.modeTabs} role="tablist" aria-label={`${title} view`}>
-              <PolyFormPressable
-                className={`${styles.modeTab} ${mode === "preview" ? styles.modeTabActive : ""}`}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === "preview" }}
-                onPress={() => setMode("preview")}
-              >
-                Preview
-              </PolyFormPressable>
-              <PolyFormPressable
-                className={`${styles.modeTab} ${mode === "code" ? styles.modeTabActive : ""}`}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === "code" }}
-                onPress={() => setMode("code")}
-              >
-                React Code
-              </PolyFormPressable>
+          {(showModeTabs || showDeviceTabs) && (
+            <div className={styles.headerControls}>
+              {showModeTabs && (
+                <div className={styles.modeTabs} role="tablist" aria-label={`${title} view`}>
+                  <PolyFormPressable
+                    className={`${styles.modeTab} ${mode === "preview" ? styles.modeTabActive : ""}`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === "preview" }}
+                    onPress={() => setMode("preview")}
+                  >
+                    Preview
+                  </PolyFormPressable>
+                  <PolyFormPressable
+                    className={`${styles.modeTab} ${mode === "code" ? styles.modeTabActive : ""}`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === "code" }}
+                    onPress={() => setMode("code")}
+                  >
+                    React Code
+                  </PolyFormPressable>
+                </div>
+              )}
+              {showDeviceTabs && (
+                <div className={getSlotClass("toolbar", classes)} style={slotStyles?.toolbar} role="tablist" aria-label="Preview device size">
+                  {(["desktop", "tablet", "mobile"] as const).map((device) => (
+                    <PolyFormPressable
+                      key={device}
+                      className={`${styles.deviceTab} ${viewport === device ? styles.deviceTabActive : ""}`}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: viewport === device }}
+                      onPress={() => setViewport(device)}
+                    >
+                      {device === "mobile" ? "Mobile" : device[0]?.toUpperCase() + device.slice(1)}
+                    </PolyFormPressable>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </header>
@@ -222,23 +247,8 @@ export function PolyFormComponentCard({
       <div className={getSlotClass("body", classes)} style={slotStyles?.body}>
         {mode === "preview" ? (
           <div className={getSlotClass("preview", classes)} style={slotStyles?.preview}>
-            {showDeviceTabs && (
-              <div className={getSlotClass("toolbar", classes)} style={slotStyles?.toolbar} role="tablist" aria-label="Preview device size">
-                {(["desktop", "tablet", "mobile"] as const).map((device) => (
-                  <PolyFormPressable
-                    key={device}
-                    className={`${styles.deviceTab} ${viewport === device ? styles.deviceTabActive : ""}`}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: viewport === device }}
-                    onPress={() => setViewport(device)}
-                  >
-                    {device === "mobile" ? "Mobile" : device[0]?.toUpperCase() + device.slice(1)}
-                  </PolyFormPressable>
-                ))}
-              </div>
-            )}
             <div
-              className={`${getSlotClass("viewport", classes)} ${styles[`viewport${viewport[0]?.toUpperCase()}${viewport.slice(1)}`]}`}
+              className={`${getSlotClass("viewport", classes)} ${viewportClasses[viewport]}`}
               style={slotStyles?.viewport}
               data-viewport={viewport}
             >

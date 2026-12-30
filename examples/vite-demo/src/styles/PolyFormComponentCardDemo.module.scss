@@ -1,0 +1,37 @@
+.preview {
+  align-items: center;
+  background: #f7faf8;
+  border: 1px solid #d9e7df;
+  border-radius: 12px;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-height: 104px;
+  padding: 20px 24px;
+}
+
+.previewCopy,
+.previewMeta {
+  display: grid;
+  gap: 6px;
+}
+
+.previewMeta {
+  border-left: 1px solid #d9e7df;
+  min-width: 120px;
+  padding-left: 20px;
+}
+
+@media (max-width: 560px) {
+  .preview {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .previewMeta {
+    border-left: 0;
+    border-top: 1px solid #d9e7df;
+    padding-left: 0;
+    padding-top: 14px;
+  }
+}
