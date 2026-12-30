@@ -7,7 +7,7 @@
   --nav-surface: #fff;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: clip;
   border: 1px solid var(--nav-border);
   border-radius: 16px;
   color: var(--nav-text);
@@ -28,11 +28,14 @@
 }
 
 .navigationBody > .sidebar {
+  position: sticky;
+  top: 60px;
   flex: 0 0 280px;
   align-self: flex-start;
   max-width: 280px;
   min-height: 0;
-  max-height: min(70vh, 640px);
+  height: calc(100vh - 60px);
+  max-height: calc(100vh - 60px);
   border: 0;
   border-right: 1px solid var(--nav-border);
   border-radius: 0 0 0 16px;
@@ -51,6 +54,9 @@
 }
 
 .navigationLayout > .topNavigation {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   border-radius: 16px 16px 0 0;
 }
 
