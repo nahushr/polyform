@@ -51,6 +51,17 @@
   text-transform: none;
 }
 
+.addButton:global(.MuiButton-outlined:not(.Mui-disabled)) {
+  color: #087d70;
+  border-color: #087d70;
+}
+
+.addButton:global(.MuiButton-outlined:not(.Mui-disabled):hover) {
+  color: #066a60;
+  border-color: #066a60;
+  background-color: #eef8f3;
+}
+
 @media (max-width: 480px) {
   .header,
   .row {
